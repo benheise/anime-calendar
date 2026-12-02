@@ -432,12 +432,8 @@ and nothing put them on a page.
 
 **Rule: when an update belongs to a year that has no workbook, create that year's workbook
 and record the update in it, in the same run.** Don't park it in a caveat or a report.
-
-**This overrides the scheduled sweep prompts.** The sweep and lineup-sweep tasks were
-written before this rule and still say "do not do the rollover in this run… list those
-titles for Ben" and "No year rollover". Those prompts also say CLAUDE.md wins where the two
-disagree, so follow this rule: create the workbook and record the update. "Rollover" there
-meant replacing the old year; `--new-year` adds a year beside it and changes nothing else.
+The scheduled sweep and lineup-sweep tasks follow this rule too (their prompts were
+updated on Dec 1). `--new-year` adds a year beside the old one and changes nothing else.
 ```
 python3 build_calendar.py --new-year 2028 --today <today>   # from the latest workbook
 ```

@@ -1,14 +1,17 @@
 # Common tasks. `make` builds; `make test` runs everything CI runs.
 PY ?= python3
 SWEEP_DATE ?= 2026-12-01
+# One workbook per calendar year: anime-calendar-data.xlsx is 2026, later years are
+# anime-calendar-data-<year>.xlsx, each building anime-calendar-<year>.html.
+BOOKS := $(sort $(wildcard anime-calendar-data*.xlsx))
 
 .PHONY: build check test unit verify install clean covers
 
 build:
-	$(PY) build_calendar.py
+	@for b in $(BOOKS); do $(PY) build_calendar.py --data $$b || exit 1; done
 
 check:
-	$(PY) build_calendar.py --check
+	@for b in $(BOOKS); do $(PY) build_calendar.py --check --data $$b || exit 1; done
 
 unit:
 	$(PY) -m pytest -q
@@ -16,12 +19,16 @@ unit:
 verify:
 	$(PY) build_calendar.py --today $(SWEEP_DATE) --out /tmp/anime-calendar-verify.html
 	node verify.js /tmp/anime-calendar-verify.html $(SWEEP_DATE)
+	@for b in $(filter-out anime-calendar-data.xlsx,$(BOOKS)); do \
+	  y=$${b#anime-calendar-data-}; y=$${y%.xlsx}; \
+	  $(PY) build_calendar.py --data $$b --today $(SWEEP_DATE) --out /tmp/anime-calendar-$$y-verify.html >/dev/null && \
+	  node smoke.js /tmp/anime-calendar-$$y-verify.html $(SWEEP_DATE) || exit 1; done
 
 test: unit check verify
 
 # Match new rows on AniList and measure their covers (needs network). Review what it prints.
 covers:
-	$(PY) build_calendar.py --fetch-covers
+	@for b in $(BOOKS); do $(PY) build_calendar.py --fetch-covers --data $$b || exit 1; done
 
 install:
 	pip install -r requirements.txt

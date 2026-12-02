@@ -519,6 +519,19 @@
   "scrim": 0.59,
   "worst_title_contrast": 4.75
  },
+ "187303": {
+  "title": "Giant Ojosama",
+  "romaji": "Giant Ojou-sama",
+  "format": "TV",
+  "year": 2027,
+  "url": "https://anilist.co/anime/187303",
+  "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx187303-ZY8i5D8JA5cB.jpg",
+  "xl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx187303-ZY8i5D8JA5cB.jpg",
+  "color": "#3586e4",
+  "fetched": "2026-12-02",
+  "scrim": 0.59,
+  "worst_title_contrast": 4.72
+ },
  "187316": {
   "title": "Suikoden",
   "romaji": "Gensou Suikoden",
@@ -1897,6 +1910,19 @@
   "scrim": 0.59,
   "worst_title_contrast": 4.76
  },
+ "213752": {
+  "title": "MARRIAGETOXIN 2nd Season",
+  "romaji": "MARRIAGETOXIN 2nd Season",
+  "format": "TV",
+  "year": 2027,
+  "url": "https://anilist.co/anime/213752",
+  "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx213752-UNsERPORVGfJ.jpg",
+  "xl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx213752-UNsERPORVGfJ.jpg",
+  "color": "#f150bb",
+  "fetched": "2026-12-02",
+  "scrim": 0.59,
+  "worst_title_contrast": 4.72
+ },
  "213805": {
   "title": "The Ramparts of Ice Season 2",
   "romaji": "Koori no Jouheki 2nd Season",
@@ -1935,6 +1961,32 @@
   "fetched": "2026-11-07",
   "scrim": 0.59,
   "worst_title_contrast": 4.72
+ },
+ "217330": {
+  "title": "Tensei Shitara Slime Datta Ken: Clayman REVENGE",
+  "romaji": "Tensei Shitara Slime Datta Ken: Clayman REVENGE",
+  "format": "TV",
+  "year": 2027,
+  "url": "https://anilist.co/anime/217330",
+  "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx217330-sk1dvlFIsM2O.png",
+  "xl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx217330-sk1dvlFIsM2O.png",
+  "color": null,
+  "fetched": "2026-12-02",
+  "scrim": 0.59,
+  "worst_title_contrast": 4.72
+ },
+ "217331": {
+  "title": "Tensei Shitara Slime Datta Ken 4th Season Part 3",
+  "romaji": "Tensei Shitara Slime Datta Ken 4th Season Part 3",
+  "format": "TV",
+  "year": 2027,
+  "url": "https://anilist.co/anime/217331",
+  "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx217331-iennFNPU2f7K.png",
+  "xl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx217331-iennFNPU2f7K.png",
+  "color": "#e4ae35",
+  "fetched": "2026-12-02",
+  "scrim": 0.53,
+  "worst_title_contrast": 4.73
  },
  "219548": {
   "title": "Spirit Circle",

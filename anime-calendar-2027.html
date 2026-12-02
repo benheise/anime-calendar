@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anime Release Calendar · 2027</title>
+<meta name="description" content="When new anime episodes release on Crunchyroll, HIDIVE, Netflix, Hulu, Prime Video and Disney+ in North America, shown in your time zone. 2027.">
+<meta name="theme-color" content="#15101f">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Anime Release Calendar · 2027">
+<meta property="og:description" content="Weekly anime release schedule for North American streaming, in your time zone.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23211934'/%3E%3Crect x='6' y='8' width='20' height='3' rx='1.5' fill='%23ffc24b'/%3E%3Crect x='6' y='14.5' width='13' height='3' rx='1.5' fill='%23f47521'/%3E%3Crect x='6' y='21' width='16' height='3' rx='1.5' fill='%233b87f7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:ital,wght@0,400..800;1,400&family=Sofia+Sans+Condensed:wght@500..800&display=swap" rel="stylesheet">
+<script>document.documentElement.className = "js";</script>
+<style>
+/* ── Tokens ─────────────────────────────────────────────────────────────── */
+:root{
+  --ink:#15101f;            /* page */
+  --panel:#211934;          /* columns, sheets: the surface the platform colours were validated on */
+  --raise:#2a2142;          /* hover, selected */
+  --line:rgba(243,238,255,.09);
+  --line-2:rgba(243,238,255,.17);
+  --text:#f3eeff;
+  --muted:#aaa0c8;
+  --live:#ffc24b;           /* now, next, today */
+  /* Platform identity colours. Validated with the dataviz palette checker against #211934:
+     worst all-pairs normal-vision ΔE 15.0, HIDIVE↔Prime 27.7. Don't hand-edit — see CLAUDE.md §7.
+     --tba is deliberately near-neutral (it means "platform unknown"). */
+  --cr:#f47521; --hidive:#c94f9e; --netflix:#e50914; --hulu:#1ce783; --prime:#3b87f7; --disney:#199e70; --tba:#9aa0b4;
+  --sans:"Sofia Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --cond:"Sofia Sans Condensed", "Sofia Sans", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --r-sm:5px; --r-md:9px; --r-lg:14px;
+  --gutter:clamp(16px, 3vw, 32px);
+  --mh:104px;               /* masthead height, for sticky offsets */
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--ink); -webkit-text-size-adjust:100%; scroll-padding-top:calc(var(--mh) + 12px)}
+body{margin:0; accent-color:var(--live); background:var(--ink); color:var(--text); font:400 15px/1.5 var(--sans);
+  font-feature-settings:"kern"; -webkit-font-smoothing:antialiased; min-height:100vh}
+a{color:inherit}
+button,input,select{font:inherit; color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--live); outline-offset:2px; border-radius:4px}
+[hidden]{display:none !important}
+.no-js .js-only{display:none !important}
+.js .nojs-only{display:none !important}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.wrap{max-width:1480px; margin:0 auto; padding:0 var(--gutter)}
+.skip{position:absolute; left:8px; top:-60px; background:var(--live); color:#1b1426; padding:8px 12px; border-radius:var(--r-sm); z-index:100; font-weight:700; text-decoration:none}
+.skip:focus{top:8px}
+
+/* ── Masthead ───────────────────────────────────────────────────────────── */
+.masthead{position:sticky; top:0; z-index:40; background:rgba(21,16,31,.94); border-bottom:1px solid var(--line)}
+@supports (backdrop-filter:blur(8px)){.masthead{background:rgba(21,16,31,.82); backdrop-filter:blur(14px) saturate(1.2)}}
+.mh{display:flex; align-items:center; gap:16px; min-height:58px}
+.brand{display:flex; align-items:center; gap:10px; text-decoration:none; min-width:0}
+.brand svg{flex:0 0 auto}
+.brand-name{font-weight:750; font-size:17px; letter-spacing:-.01em; white-space:nowrap}
+.brand-season{color:var(--muted); font-size:14px; white-space:nowrap}
+.mh-tools{margin-left:auto; display:flex; align-items:center; gap:8px}
+.search{position:relative; display:flex; align-items:center}
+.search svg{position:absolute; left:11px; width:16px; height:16px; stroke:var(--muted); pointer-events:none}
+.search input{width:min(300px, 34vw); padding:8px 34px 8px 34px; border-radius:var(--r-md); border:1px solid var(--line-2);
+  background:rgba(243,238,255,.04); outline:none; font-size:14px}
+.search input::placeholder{color:var(--muted); opacity:.85}
+.search input:focus{border-color:var(--live); background:rgba(243,238,255,.06)}
+.search kbd{position:absolute; right:9px; font:600 11px/1 var(--sans); color:var(--muted); border:1px solid var(--line-2); border-radius:4px; padding:3px 5px}
+.search input:focus + kbd, .search input:not(:placeholder-shown) + kbd{display:none}
+.tz-btn{display:inline-flex; align-items:center; gap:6px; padding:8px 11px; border-radius:var(--r-md); border:1px solid var(--line-2); background:transparent; font-size:14px; white-space:nowrap}
+.tz-btn:hover{background:var(--raise)}
+.tz-btn svg{width:16px; height:16px; stroke:var(--muted)}
+.tabs{display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; margin-top:-2px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative; padding:10px 12px 12px; text-decoration:none; color:var(--muted); font-weight:600; font-size:15px; white-space:nowrap; border-radius:var(--r-sm) var(--r-sm) 0 0}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{color:var(--text)}
+.tab[aria-selected="true"]::after{content:""; position:absolute; left:12px; right:12px; bottom:0; height:2px; border-radius:2px; background:var(--text)}
+.tab-n{font-weight:500; color:var(--muted); margin-left:4px; font-size:13px}
+
+/* ── Filter bar ─────────────────────────────────────────────────────────── */
+.filters{display:flex; align-items:center; gap:8px; padding:14px 0 6px; overflow-x:auto; scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto; display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:999px;
+  border:1px solid var(--line-2); background:transparent; color:var(--muted); font-size:14px; font-weight:550; white-space:nowrap}
+.chip:hover{color:var(--text); background:rgba(243,238,255,.04)}
+.chip[aria-pressed="true"]{color:var(--text); background:var(--raise); border-color:var(--pc, var(--text))}
+.chip .dot{width:9px; height:9px; border-radius:50%; background:var(--pc)}
+.chip .n{color:var(--muted); font-weight:500; font-size:12.5px}
+.chip-star svg{width:14px; height:14px}
+.chip-star[aria-pressed="true"]{border-color:var(--live)}
+.chip-star[aria-pressed="true"] svg{fill:var(--live); stroke:var(--live)}
+.filters .sep{flex:0 0 1px; align-self:stretch; background:var(--line-2); margin:4px 4px}
+.clear-btn{flex:0 0 auto; border:0; background:none; color:var(--live); font-size:14px; font-weight:600; padding:6px 8px}
+
+/* ── Panels ─────────────────────────────────────────────────────────────── */
+main{padding-bottom:48px}
+main:focus{outline:none}
+.panel{padding-top:10px}
+.panel-h{font-size:26px; line-height:1.15; font-weight:750; letter-spacing:-.015em; margin:14px 0 4px}
+.panel-sub{color:var(--muted); margin:0 0 18px; max-width:70ch}
+#upcoming .panel-sub{max-width:860px}
+.no-js .panel + .panel{border-top:1px solid var(--line); margin-top:36px; padding-top:28px}
+
+/* Sweep notice (maintainer cadence, worded for viewers) */
+.sweep{display:flex; gap:10px; align-items:flex-start; margin:12px 0 4px; padding:10px 14px; border-radius:var(--r-md);
+  background:rgba(255,194,75,.08); border:1px solid rgba(255,194,75,.35); color:#f7ecd8; font-size:14px}
+.sweep b{color:var(--live)}
+
+/* Next up — the opening hook */
+.nextup{display:grid; grid-template-columns:auto repeat(3, minmax(0,1fr)); gap:0; margin:12px 0 18px;
+  border:1px solid var(--line); border-radius:var(--r-lg); background:linear-gradient(180deg, rgba(255,194,75,.06), rgba(255,194,75,0) 70%), var(--panel); overflow:hidden}
+.nextup-label{display:flex; flex-direction:column; justify-content:center; padding:14px 18px; border-right:1px solid var(--line); min-width:120px}
+.nextup-label b{font-size:17px; font-weight:750}
+.nextup-label span{color:var(--muted); font-size:13px}
+.nu{all:unset; box-sizing:border-box; cursor:pointer; display:grid; grid-template-columns:3px 1fr; column-gap:12px; padding:14px 16px; min-width:0; border-left:1px solid var(--line)}
+.nu:first-of-type{border-left:0}
+.nu:hover{background:rgba(243,238,255,.035)}
+.nu:focus-visible{outline:2px solid var(--live); outline-offset:-2px}
+.nu-bar{grid-row:1 / span 3; background:var(--pc); border-radius:2px}
+.nu-cd{font:700 22px/1.1 var(--cond); color:var(--live); font-variant-numeric:tabular-nums; letter-spacing:.01em}
+.nu-title{font-weight:650; font-size:15px; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.nu-meta{color:var(--muted); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+/* Week navigation */
+.weekbar{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:6px 0 12px}
+.wk-range{font:750 26px/1.1 var(--cond); letter-spacing:.005em; margin:0 8px 0 6px; font-variant-numeric:tabular-nums}
+.icon-btn{display:inline-grid; place-items:center; width:38px; height:38px; border-radius:var(--r-md); border:1px solid var(--line-2); background:transparent}
+.icon-btn:hover:not(:disabled){background:var(--raise)}
+.icon-btn:disabled{opacity:.35; cursor:default}
+.icon-btn svg{width:18px; height:18px}
+.text-btn{padding:8px 12px; border-radius:var(--r-md); border:1px solid var(--line-2); background:transparent; font-weight:600; font-size:14px}
+.text-btn:hover:not(:disabled){background:var(--raise)}
+.text-btn:disabled{opacity:.4; cursor:default}
+.wk-meta{flex:1 1 260px; margin:0; color:var(--muted); font-size:14px; text-align:right}
+
+/* Day strip (narrow screens) */
+.daystrip{display:none}
+
+/* ── Week grid: hour bands, after Japanese TV listings ─────────────────── */
+.week{display:grid; grid-template-columns:4.25rem repeat(7, minmax(0,1fr)); column-gap:6px; align-items:stretch}
+.band-labels,.day{display:flex; flex-direction:column}
+@supports (grid-template-rows:subgrid){
+  .week{grid-template-rows:auto repeat(var(--bands, 1), auto)}
+  .band-labels,.day{display:grid; grid-row:1 / -1; grid-template-rows:subgrid}
+}
+.band-labels{grid-column:1}
+.band-labels .band-label{grid-row-end:span 1; padding:9px 8px 0 0; text-align:right; font:700 15px/1 var(--cond); color:var(--muted); font-variant-numeric:tabular-nums; border-top:1px solid var(--line)}
+.band-labels .bl-head{grid-row:1}
+.day{background:var(--panel); border-radius:var(--r-md); min-width:0; border:1px solid transparent}
+.day.is-today{border-color:rgba(255,194,75,.42); background:linear-gradient(180deg, rgba(255,194,75,.07), rgba(255,194,75,0) 160px), var(--panel)}
+.day-h{grid-row:1; display:flex; align-items:baseline; gap:6px; margin:0; padding:10px 10px 9px; font-size:15px; font-weight:700; position:sticky; top:var(--mh); z-index:2; background:inherit; border-radius:var(--r-md) var(--r-md) 0 0}
+.day-date{color:var(--muted); font-weight:500}
+.day.is-today .day-name,.day.is-today .day-date{color:var(--live)}
+.day-today{font-size:12px; font-weight:700; color:#1b1426; background:var(--live); border-radius:4px; padding:1px 6px}
+.day-count{margin-left:auto; color:var(--muted); font-weight:500; font-size:13px}
+.band{border-top:1px solid var(--line); padding:4px 4px 6px; min-width:0}
+.band-h{display:none; margin:0; font:700 14px/1 var(--cond); color:var(--muted)}
+.day-empty{margin:0; padding:14px 10px; color:var(--muted); font-size:13px}
+.eps{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px}
+.ep{--pc:var(--tba)}
+.ep-btn{display:grid; grid-template-columns:1fr; gap:1px; width:100%; text-align:left; padding:6px 8px 7px 10px; border-radius:var(--r-sm);
+  border:0; background:transparent; text-decoration:none; position:relative; color:inherit}
+.ep-btn::before{content:""; position:absolute; left:0; top:6px; bottom:6px; width:3px; border-radius:2px; background:var(--pc)}
+.ep-btn:hover{background:var(--raise)}
+.ep-time{font:700 15px/1.2 var(--cond); font-variant-numeric:tabular-nums; letter-spacing:.01em}
+.ep-time.tba{color:var(--muted); font-weight:600}
+.ep-title{font-size:14px; line-height:1.28; font-weight:550; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+.ep-meta{display:flex; flex-wrap:wrap; gap:3px 7px; align-items:center; font-size:12.5px; color:var(--muted); margin-top:1px}
+.ep-num{color:var(--text); opacity:.85; font-weight:600}
+.ep.is-past .ep-btn{opacity:.5}
+.ep.is-past .ep-btn:hover{opacity:.85}
+/* Cover art filling a slot. --scrim is measured per cover at build time (covers.py): the
+   lightest ink overlay at which the white text keeps 4.5:1 over the brightest 2% of the art
+   the slot shows. The overlay is never lighter than that; the left edge, where text starts,
+   gets a little more. Tags sit on solid chips, so they never depend on the art. */
+.ep-btn{isolation:isolate; overflow:hidden}
+.has-art .ep-btn{background:var(--raise); background:color-mix(in srgb, var(--tone) 28%, var(--panel)); color:#fff; text-shadow:0 1px 2px rgb(8 5 14 / .55)}
+.has-art .ep-btn::after{content:""; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(90deg, rgb(21 16 31 / calc(var(--scrim) + .14)) 0%, rgb(21 16 31 / var(--scrim)) 78%)}
+.ep-art,.thumb img{display:block; object-fit:cover; object-position:50% 22%}
+.ep-art{position:absolute; inset:0; width:100%; height:100%; z-index:-2; pointer-events:none; transition:transform .3s ease}
+.has-art .ep-time,.has-art .ep-time.tba,.has-art .ep-title,.has-art .ep-meta,.has-art .ep-num{color:#fff; opacity:1}
+.has-art .ep-meta{font-weight:550}
+.has-art .tag{background:rgb(21 16 31 / .88); text-shadow:none}
+.has-art .ep-btn:hover{box-shadow:inset 0 0 0 1px rgb(255 255 255 / .45)}
+.has-art .ep-btn:hover .ep-art{transform:scale(1.05)}
+.has-art.is-past .ep-art{filter:grayscale(.8)}
+.no-art .ep-art,.no-art .thumb{display:none}
+.no-art .has-art .ep-btn{background:transparent; text-shadow:none}
+.no-art .has-art .ep-btn::after{content:none}
+.no-art .has-art .ep-time.tba,.no-art .has-art .ep-meta{color:var(--muted)}
+.no-art .has-art .ep-title,.no-art .has-art .ep-time{color:var(--text)}
+.no-art .has-art .ep-num{color:var(--text); opacity:.85}
+.no-art .has-art .ep-meta{font-weight:400}
+.no-art .has-art .tag{background:none}
+/* Poster thumbnails (Up next, All shows, the show sheet). Text sits beside them, never on top. */
+.thumb{flex:0 0 auto; width:34px; aspect-ratio:23/32; border-radius:4px; overflow:hidden; background:var(--raise); background:color-mix(in srgb, var(--tone, var(--raise)) 35%, var(--panel))}
+.thumb img{width:100%; height:100%; object-position:50% 30%}
+.thumb.lg{width:104px; border-radius:var(--r-md)}
+.ep.is-mine .ep-title::after{content:" ★"; color:var(--live); font-size:12px}
+.nowline{display:flex; align-items:center; gap:6px; margin:4px 0; font:700 12.5px/1 var(--cond); color:var(--live); font-variant-numeric:tabular-nums}
+.nowline::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--live); box-shadow:0 0 0 3px rgba(255,194,75,.18)}
+.nowline::after{content:""; flex:1; height:2px; background:var(--live); border-radius:2px}
+.tag{display:inline-block; font-size:11.5px; font-weight:650; line-height:1.35; padding:0 6px; border-radius:var(--r-sm); border:1px solid var(--line-2); color:var(--muted)}
+.tag-new{color:#ffd88a; border-color:rgba(255,194,75,.5)}
+.tag-end{color:var(--text); border-color:rgba(243,238,255,.45)}
+.tag-end.est{border-style:dashed}
+.tag-batch{color:var(--text)}
+
+.unscheduled{margin-top:18px; padding:14px 16px; border:1px dashed var(--line-2); border-radius:var(--r-md); color:var(--muted); font-size:14px}
+.unscheduled b{color:var(--text)}
+.unscheduled ul{list-style:none; margin:6px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px 14px}
+.unscheduled a{color:var(--text); text-decoration:underline; text-decoration-color:var(--line-2); text-underline-offset:3px}
+.empty{padding:40px 16px; text-align:center; color:var(--muted)}
+.empty b{display:block; color:var(--text); font-size:17px; margin-bottom:4px}
+.empty button{margin-top:12px}
+
+/* ── Up next ────────────────────────────────────────────────────────────── */
+.agenda-day{margin:0 0 22px; max-width:860px}
+.agenda-h{font-size:17px; font-weight:750; margin:0 0 8px; padding-bottom:6px; border-bottom:1px solid var(--line)}
+.agenda-h span{color:var(--muted); font-weight:500}
+.agenda{list-style:none; margin:0; padding:0}
+.ag{--pc:var(--tba)}
+.ag-btn{display:grid; grid-template-columns:5.5rem 3px minmax(0,1fr) auto; gap:4px 14px; align-items:center; width:100%; padding:9px 10px; border:0; background:transparent; text-align:left; border-radius:var(--r-sm); text-decoration:none; color:inherit}
+.ag-btn:hover{background:var(--raise)}
+.ag-time{font:700 17px/1.2 var(--cond); font-variant-numeric:tabular-nums}
+.ag-time.tba{color:var(--muted); font-size:14px}
+.ag-bar{align-self:stretch; background:var(--pc); border-radius:2px}
+.ag-main{display:flex; align-items:center; gap:12px; min-width:0}
+.ag-text{min-width:0}
+.ag-title{font-weight:650; line-height:1.3}
+.ag-sub{display:flex; flex-wrap:wrap; gap:3px 8px; color:var(--muted); font-size:13px; margin-top:2px}
+.ag-cd{font:600 15px/1.2 var(--cond); color:var(--muted); font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap}
+.ag-cd.soon{color:var(--live)}
+.ag.is-past .ag-btn{opacity:.6}
+
+/* ── All shows ──────────────────────────────────────────────────────────── */
+.toolbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:6px 0 14px}
+.seg{display:inline-flex; border:1px solid var(--line-2); border-radius:var(--r-md); padding:3px; gap:2px; overflow-x:auto; max-width:100%}
+.seg button{border:0; background:transparent; padding:6px 11px; border-radius:6px; color:var(--muted); font-weight:600; font-size:14px; white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--raise); color:var(--text)}
+.seg .n{font-weight:500; opacity:.8; margin-left:3px}
+.sort{display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:14px}
+.sort select{background:var(--panel); border:1px solid var(--line-2); border-radius:var(--r-md); padding:6px 10px}
+.toolbar .grow{flex:1}
+.dir-group{margin:0 0 26px}
+.dir-h{font-size:17px; font-weight:750; margin:0 0 6px; padding-bottom:6px; border-bottom:1px solid var(--line)}
+.dir-count{color:var(--muted); font-weight:500}
+.dir{list-style:none; margin:0; padding:0}
+.dir-row{--pc:var(--tba); display:grid; grid-template-columns:34px minmax(0,1fr) 8.5rem 15rem 9rem; align-items:center; gap:12px; padding:8px 6px; border-bottom:1px solid var(--line)}
+.no-js .dir-row{grid-template-columns:minmax(0,1fr) 8.5rem 15rem}
+.dir-row:hover{background:rgba(243,238,255,.025)}
+.dir-row:target{background:var(--raise)}
+.star{display:grid; place-items:center; width:32px; height:32px; border-radius:50%; border:0; background:transparent; color:var(--muted)}
+.star svg{width:18px; height:18px}
+.star:hover{background:var(--raise); color:var(--text)}
+.star[aria-pressed="true"]{color:var(--live)}
+.star[aria-pressed="true"] svg{fill:var(--live)}
+.dir-link{display:flex; align-items:center; gap:12px; min-width:0; text-decoration:none; border:0; background:none; padding:0; text-align:left; color:inherit}
+.dir-link .thumb{width:30px}
+.dir-text{display:flex; flex-direction:column; min-width:0}
+.dir-title{font-weight:650; line-height:1.3}
+.dir-link:hover .dir-title{text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--line-2)}
+.dir-sub{display:flex; gap:12px; color:var(--muted); font-size:13px; white-space:nowrap; overflow:hidden}
+.dir-sub span{overflow:hidden; text-overflow:ellipsis}
+.dir-sub span:first-child{flex:0 0 auto; color:#c9c0e2}
+.dir-plat{display:flex; align-items:center; gap:7px; font-size:14px; color:var(--muted)}
+.dir-plat::before{content:""; flex:0 0 9px; height:9px; border-radius:50%; background:var(--pc)}
+.dir-when{font-size:14px; font-variant-numeric:tabular-nums}
+.dir-when .soon{color:var(--live)}
+.prog{display:flex; flex-direction:column; gap:4px; font-size:12.5px; color:var(--muted)}
+.prog-bar{height:4px; border-radius:2px; background:var(--line-2); overflow:hidden}
+.prog-bar i{display:block; height:100%; background:var(--pc); border-radius:2px}
+
+/* ── Guide ──────────────────────────────────────────────────────────────── */
+.guide-wrap{display:grid; grid-template-columns:minmax(0,72ch); gap:56px}
+@media (min-width:1100px){.guide-wrap{grid-template-columns:minmax(0,72ch) 220px}}
+.guide{padding-bottom:20px; min-width:0}
+.guide .panel-h{font-size:26px; margin:14px 0 8px}
+.toc{display:none}
+@media (min-width:1100px){.toc{display:block; position:sticky; top:calc(var(--mh) + 24px); align-self:start; margin-top:22px; font-size:14px}}
+.toc b{display:block; margin-bottom:8px}
+.toc ol{list-style:none; margin:0; padding:0; border-left:1px solid var(--line-2)}
+.toc a{display:block; padding:4px 0 4px 14px; color:var(--muted); text-decoration:none}
+.toc a:hover{color:var(--text)}
+.guide h2{font-size:21px; font-weight:750; margin:34px 0 8px; letter-spacing:-.01em}
+.guide h2:first-of-type{margin-top:22px}
+.guide p,.guide li{color:#ddd6f0; line-height:1.6}
+.guide ul{padding-left:1.15em}
+.guide li{margin:5px 0}
+.guide a{color:var(--live); text-underline-offset:3px}
+.legend{list-style:none; padding:0 !important; display:grid; grid-template-columns:max-content 1fr; gap:10px 16px; align-items:baseline}
+.legend li{display:contents}
+.legend li > :first-child{justify-self:start}
+.swatches{list-style:none; padding:0 !important; display:flex; flex-wrap:wrap; gap:8px 18px}
+.swatches li{display:flex; align-items:center; gap:8px}
+.swatches i{width:12px; height:12px; border-radius:3px; background:var(--pc)}
+.guide .stamp{color:var(--muted); font-size:14px; margin-top:28px}
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+.print-title{display:none}
+.foot{border-top:1px solid var(--line); padding:22px 0 40px; color:var(--muted); font-size:13.5px}
+.foot p{margin:0 0 6px; max-width:80ch}
+.foot a{color:var(--text)}
+
+/* ── Detail sheet ───────────────────────────────────────────────────────── */
+dialog{color:var(--text)}
+dialog::backdrop{background:rgba(8,5,14,.62); backdrop-filter:blur(2px)}
+.sheet{position:fixed; inset:0 0 0 auto; margin:0; height:100%; max-height:100%; max-width:100%; width:min(480px, 100%); padding:0; border:0;
+  border-left:1px solid var(--line-2); background:var(--panel); overflow:auto; overscroll-behavior:contain}
+.sheet[open]{animation:sheet-in .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes sheet-in{from{transform:translateX(24px); opacity:.4}}
+.sh-top{position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:10px; padding:14px 18px; background:var(--panel); border-bottom:1px solid var(--line)}
+.sh-plat{display:inline-flex; align-items:center; gap:8px; font-weight:650; font-size:14px}
+.sh-plat i{width:10px; height:10px; border-radius:50%; background:var(--pc)}
+.sh-close{margin-left:auto}
+.sh-body{padding:18px 20px 28px}
+.sh-hero{display:flex; gap:16px; align-items:flex-end; margin:0 0 14px}
+.sh-hero .sh-status{margin:0}
+.sh-title{font-size:25px; line-height:1.15; font-weight:780; letter-spacing:-.015em; margin:0 0 6px}
+.sh-status{color:var(--muted); margin:0 0 16px}
+.sh-next{display:grid; grid-template-columns:3px 1fr; column-gap:12px; padding:12px 14px; border-radius:var(--r-md); background:var(--ink); margin:0 0 16px}
+.sh-next .bar{grid-row:1 / span 3; background:var(--pc); border-radius:2px}
+.sh-next .cd{font:750 26px/1.1 var(--cond); color:var(--live); font-variant-numeric:tabular-nums}
+.sh-next .when{font-weight:600}
+.sh-next .sub{color:var(--muted); font-size:14px}
+.sh-actions{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px}
+.btn{display:inline-flex; align-items:center; gap:7px; padding:9px 13px; border-radius:var(--r-md); border:1px solid var(--line-2); background:transparent; font-weight:650; font-size:14px; text-decoration:none; color:var(--text)}
+.btn:hover{background:var(--raise)}
+.btn-primary{background:var(--text); color:#1b1426; border-color:var(--text)}
+.btn-primary:hover{background:#fff}
+.btn svg{width:16px; height:16px}
+.btn[aria-pressed="true"] svg{fill:var(--live); stroke:var(--live)}
+.facts{display:grid; grid-template-columns:max-content 1fr; gap:7px 16px; margin:0 0 18px; font-size:14.5px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0}
+.sh-h{font-size:15px; font-weight:750; margin:20px 0 8px}
+.syn{color:#ddd6f0; line-height:1.6; margin:0}
+.rel{list-style:none; margin:0; padding:0; font-size:14.5px}
+.rel li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums}
+.rel li.is-past{color:var(--muted)}
+.rel .r-ep{color:var(--muted)}
+.links{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:14px}
+.links a{color:var(--live); text-underline-offset:3px}
+details.notes{margin-top:18px; border-top:1px solid var(--line); padding-top:12px; font-size:14px; color:var(--muted)}
+details.notes summary{cursor:pointer; color:var(--text); font-weight:600}
+details.notes p{line-height:1.55}
+.toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--text); color:#1b1426; font-weight:650; padding:10px 16px; border-radius:var(--r-md); z-index:200; box-shadow:0 10px 30px rgba(0,0,0,.4)}
+
+/* Settings */
+.pop{width:min(420px, calc(100% - 32px)); padding:0; border:1px solid var(--line-2); border-radius:var(--r-lg); background:var(--panel)}
+.pop form{padding:20px}
+.pop h2{margin:0 0 14px; font-size:19px}
+.field{display:flex; flex-direction:column; gap:6px; margin-bottom:16px}
+.field label,.field legend{font-weight:650; font-size:14px}
+.field select{background:var(--ink); border:1px solid var(--line-2); border-radius:var(--r-md); padding:9px 10px}
+.field .hint{color:var(--muted); font-size:13px}
+fieldset.field{border:0; padding:0; margin:0 0 16px}
+.radios{display:flex; gap:16px}
+.radios label,.check{font-weight:500; display:flex; gap:6px; align-items:center}
+.pop-actions{display:flex; justify-content:flex-end; gap:8px}
+
+/* ── Narrow screens ─────────────────────────────────────────────────────── */
+@media (max-width:1100px){
+  .dir-row{grid-template-columns:34px minmax(0,1fr) 8rem 12rem}
+  .dir-row .prog{display:none}
+}
+@media (max-width:1023px){
+  :root{--mh:100px}
+  .js .daystrip{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 0 10px; padding-bottom:2px}
+  .daystrip::-webkit-scrollbar{display:none}
+  .ds{flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:1px; padding:7px 8px; border-radius:var(--r-md); border:1px solid var(--line-2); background:transparent}
+  .ds b{font-size:14px} .ds span{font:700 18px/1 var(--cond)} .ds small{color:var(--muted); font-size:12px}
+  .ds[aria-selected="true"]{background:var(--text); color:#1b1426; border-color:var(--text)}
+  .ds[aria-selected="true"] small{color:#4b4060}
+  .ds.is-today:not([aria-selected="true"]) span{color:var(--live)}
+  .week{display:block}
+  .band-labels{display:none}
+  .js .day:not(.is-selected){display:none}
+  .day{display:block; margin-bottom:12px}
+  .js .day-h{display:none}
+  .band{display:grid; grid-template-columns:3.4rem minmax(0,1fr); gap:8px; padding:8px 8px 8px 10px}
+  .band.is-empty{display:none}
+  .band-h{display:block; padding-top:7px}
+  .ep-btn{grid-template-columns:4.6rem minmax(0,1fr); column-gap:10px; padding:7px 8px 7px 12px}
+  .ep-time{grid-row:1 / span 2}
+  .ep-title{-webkit-line-clamp:2}
+  .nextup{grid-template-columns:repeat(3, minmax(220px, 1fr)); overflow-x:auto}
+  .nextup-label{display:none}
+  .nu:first-of-type{border-left:0}
+  .wk-meta{text-align:left; flex-basis:100%}
+}
+@media (max-width:700px){
+  :root{--mh:0px}
+  .masthead{position:static}
+  .mh{flex-wrap:wrap; row-gap:4px; padding-top:8px}
+  .brand-season{display:none}
+  .mh-tools{display:contents}
+  .tz-btn{order:2; margin-left:auto}
+  .search{order:3; flex:1 0 100%}
+  .search input{width:100%}
+  .band{display:block; padding:6px 6px 6px 4px}
+  .band-h{display:none}
+  .dir-row{grid-template-columns:34px minmax(0,1fr); grid-template-areas:"star main" ". plat" ". when"; row-gap:2px}
+  .dir-row .star{grid-area:star; align-self:start}
+  .dir-row .dir-link{grid-area:main}
+  .dir-row .dir-plat{grid-area:plat; font-size:13px}
+  .dir-row .dir-when{grid-area:when; font-size:13px; color:var(--muted)}
+  .no-js .dir-row{grid-template-columns:1fr; grid-template-areas:"main" "plat" "when"}
+  .ag-btn{grid-template-columns:4.6rem 3px minmax(0,1fr)}
+  .ag-cd{grid-column:3; text-align:left}
+  .wk-range{font-size:22px; min-width:0}
+  .sheet{inset:auto 0 0 0; width:100%; height:92%; border-left:0; border-top:1px solid var(--line-2); border-radius:var(--r-lg) var(--r-lg) 0 0}
+  .sheet[open]{animation:sheet-up .24s cubic-bezier(.2,.8,.2,1)}
+  @keyframes sheet-up{from{transform:translateY(30px); opacity:.4}}
+}
+@media (max-width:420px){
+  .brand-name{font-size:15px}
+  .tz-btn span{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important; transition:none !important; scroll-behavior:auto !important}}
+
+/* ── Print: the week on paper ───────────────────────────────────────────── */
+@media print{
+  :root{--ink:#fff; --panel:#fff; --raise:#fff; --text:#111; --muted:#555; --line:#ccc; --line-2:#999; --live:#a06800}
+  body{font-size:10pt}
+  .masthead,.filters,.nextup,.weekbar button,.daystrip,.sweep,.foot,dialog,.star,#upcoming,#shows,#guide{display:none !important}
+  .week{display:grid !important}
+  .day{display:grid !important; border:1px solid #ccc}
+  .day-h{display:flex !important; position:static}
+  .band-labels{display:grid !important}
+  .band-h{display:none !important}
+  .ep-btn{padding:3px 4px 3px 7px; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+  .ep.is-past .ep-btn{opacity:1}
+  .nowline{display:none}
+  .ep-art,.thumb{display:none !important}
+  .has-art .ep-btn{background:none !important; text-shadow:none}
+  .has-art .ep-btn::after{content:none}
+  .has-art .ep-time,.has-art .ep-title,.has-art .ep-num{color:#111}
+  .has-art .ep-meta,.has-art .ep-time.tba{color:#555}
+  .has-art .tag{background:none}
+  .print-title{display:block; margin:0 0 4px; font-weight:700}
+  a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the schedule</a>
+
+<header class="masthead">
+  <div class="wrap mh">
+    <a class="brand" href="#schedule" aria-label="Anime Release Calendar, 2027">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2a2142"/><rect x="6" y="8" width="20" height="3" rx="1.5" fill="#ffc24b"/><rect x="6" y="14.5" width="13" height="3" rx="1.5" fill="#f47521"/><rect x="6" y="21" width="16" height="3" rx="1.5" fill="#3b87f7"/></svg>
+      <span class="brand-name">Anime Release Calendar</span>
+      <span class="brand-season">2027</span>
+    </a>
+    <div class="mh-tools js-only">
+      <label class="search">
+        <span class="sr-only">Search shows</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input id="q" type="search" placeholder="Search shows" autocomplete="off" spellcheck="false">
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+      <button id="tz-btn" class="tz-btn" type="button" aria-haspopup="dialog" aria-controls="settings" title="Time zone and clock">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span id="tz-label">ET</span>
+      </button>
+    </div>
+  </div>
+  <nav class="wrap tabs" aria-label="Views">
+    <a class="tab" id="tab-schedule" href="#schedule">Schedule</a>
+    <a class="tab js-only" id="tab-upcoming" href="#upcoming">Up next</a>
+    <a class="tab" id="tab-shows" href="#shows">All shows<span class="tab-n">21</span></a>
+    <a class="tab" id="tab-guide" href="#guide">Guide</a>
+  </nav>
+</header>
+
+<div class="wrap js-only">
+  <div class="filters" id="filters" role="group" aria-label="Filter by platform"></div>
+</div>
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<main id="main" class="wrap" tabindex="-1">
+  <p class="print-title" aria-hidden="true">Anime Release Calendar, 2027</p>
+
+  <!-- Schedule -->
+  <section id="schedule" class="panel" aria-labelledby="tab-schedule">
+    <div id="sweep" class="sweep" hidden></div>
+    <div id="nextup" class="nextup js-only" hidden></div>
+    <div class="weekbar">
+      <button class="icon-btn js-only" id="wk-prev" type="button" aria-label="Previous week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="icon-btn js-only" id="wk-next" type="button" aria-label="Next week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <h2 class="wk-range" id="wk-range">Dec 28 – Jan 3, 2027</h2>
+      <button class="text-btn js-only" id="wk-today" type="button">This week</button>
+      <p class="wk-meta" id="wk-meta"><span class="nojs-only">7 releases. A snapshot in Eastern Time, built Dec 2, 2026. Open the page in a browser with JavaScript for live times in your time zone.</span></p>
+    </div>
+    <div class="daystrip" id="daystrip" role="tablist" aria-label="Day of the week"></div>
+    <div id="week-wrap"><div class="week" style="--bands:4"><div class="band-labels" aria-hidden="true"><div class="band-label" style="grid-row:2">4 AM</div><div class="band-label" style="grid-row:3">7 AM</div><div class="band-label" style="grid-row:4">10 AM</div><div class="band-label" style="grid-row:5">8 PM</div></div><section class="day" data-day="2026-12-28" aria-labelledby="d0"><h3 class="day-h" id="d0"><span class="day-name">Mon</span> <span class="day-date">Dec 28</span><span class="day-count">0</span></h3><p class=day-empty>No releases</p></section><section class="day" data-day="2026-12-29" aria-labelledby="d1"><h3 class="day-h" id="d1"><span class="day-name">Tue</span> <span class="day-date">Dec 29</span><span class="day-count">0</span></h3><p class=day-empty>No releases</p></section><section class="day" data-day="2026-12-30" aria-labelledby="d2"><h3 class="day-h" id="d2"><span class="day-name">Wed</span> <span class="day-date">Dec 30</span><span class="day-count">0</span></h3><p class=day-empty>No releases</p></section><section class="day" data-day="2026-12-31" aria-labelledby="d3"><h3 class="day-h" id="d3"><span class="day-name">Thu</span> <span class="day-date">Dec 31</span><span class="day-count">0</span></h3><p class=day-empty>No releases</p></section><section class="day" data-day="2027-01-01" aria-labelledby="d4"><h3 class="day-h" id="d4"><span class="day-name">Fri</span> <span class="day-date">Jan 1</span><span class="day-count">2</span></h3><div class="band" style="grid-row:3"><h4 class="band-h">7 AM</h4><ol class="eps"><li class="ep has-art" style="--pc:var(--prime);--scrim:0.59;--tone:#0da1e4"><a class="ep-btn" href="#show:devils-crest"><img class="ep-art" src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b203275-YyNHygkzIjMC.jpg" srcset="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b203275-YyNHygkzIjMC.jpg 230w, https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b203275-YyNHygkzIjMC.jpg 460w" sizes="(max-width:1023px) 100vw, 13vw" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ep-time">7:00 AM</span><span class="ep-title">Devils&#x27; Crest</span><span class="ep-meta"><span class="ep-num">Ep 10</span><span class="ep-plat">Prime Video</span></span></a></li></ol></div><div class="band" style="grid-row:5"><h4 class="band-h">8 PM</h4><ol class="eps"><li class="ep has-art" style="--pc:var(--cr);--scrim:0.59;--tone:#28c9e4"><a class="ep-btn" href="#show:rilakkuma"><img class="ep-art" src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b183231-z7SgjmXZBcoX.png" srcset="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b183231-z7SgjmXZBcoX.png 230w, https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b183231-z7SgjmXZBcoX.png 460w" sizes="(max-width:1023px) 100vw, 13vw" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ep-time">8:00 PM</span><span class="ep-title">Rilakkuma</span><span class="ep-meta"><span class="ep-plat">Crunchyroll</span></span></a></li></ol></div></section><section class="day" data-day="2027-01-02" aria-labelledby="d5"><h3 class="day-h" id="d5"><span class="day-name">Sat</span> <span class="day-date">Jan 2</span><span class="day-count">4</span></h3><div class="band" style="grid-row:3"><h4 class="band-h">7 AM</h4><ol class="eps"><li class="ep has-art" style="--pc:var(--cr);--scrim:0.57;--tone:#28a1e4"><a class="ep-btn" href="#show:case-closed-detective-conan"><img class="ep-art" src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx235-MyYT7K3chBdO.jpg" srcset="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx235-MyYT7K3chBdO.jpg 230w, https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx235-MyYT7K3chBdO.jpg 460w" sizes="(max-width:1023px) 100vw, 13vw" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ep-time">7:30 AM</span><span class="ep-title">Case Closed (Detective Conan)</span><span class="ep-meta"><span class="ep-plat">Crunchyroll</span></span></a></li></ol></div><div class="band" style="grid-row:4"><h4 class="band-h">10 AM</h4><ol class="eps"><li class="ep has-art" style="--pc:var(--cr);--scrim:0.49;--tone:#f1a143"><a class="ep-btn" href="#show:black-clover-season-2"><img class="ep-art" src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx195604-tSZcfKbVqSEG.jpg" srcset="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx195604-tSZcfKbVqSEG.jpg 230w, https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx195604-tSZcfKbVqSEG.jpg 460w" sizes="(max-width:1023px) 100vw, 13vw" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ep-time">10:00 AM</span><span class="ep-title">Black Clover Season 2</span><span class="ep-meta"><span class="ep-num">Ep 14</span><span class="ep-plat">Crunchyroll</span></span></a></li><li class="ep has-art" style="--pc:var(--prime);--scrim:0.59;--tone:#e46b5d"><a class="ep-btn" href="#show:the-seven-knights-of-marronnier-kingdom"><img class="ep-art" src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx212799-n7WDdic7IL1z.png" srcset="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx212799-n7WDdic7IL1z.png 230w, https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx212799-n7WDdic7IL1z.png 460w" sizes="(max-width:1023px) 100vw, 13vw" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ep-time">10:00 AM</span><span class="ep-title">The Seven Knights of Marronnier Kingdom</span><span class="ep-meta"><span class="ep-num">Ep 14</span><span class="ep-plat">Prime Video</span></span></a></li></ol></div><div class="band" style="grid-row:5"><h4 class="band-h">8 PM</h4><ol class="eps"><li class="ep has-art" style="--pc:var(--cr);--scrim:0.58;--tone:#d6ae1a"><a class="ep-btn" href="#show:star-detective-precure"><img class="ep-art" src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx202957-fxZGgJTvwXzP.jpg" srcset="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx202957-fxZGgJTvwXzP.jpg 230w, https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx202957-fxZGgJTvwXzP.jpg 460w" sizes="(max-width:1023px) 100vw, 13vw" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ep-time">8:30 PM</span><span class="ep-title">Star Detective Precure!</span><span class="ep-meta"><span class="ep-plat">Crunchyroll</span></span></a></li></ol></div></section><section class="day" data-day="2027-01-03" aria-labelledby="d6"><h3 class="day-h" id="d6"><span class="day-name">Sun</span> <span class="day-date">Jan 3</span><span class="day-count">1</span></h3><div class="band" style="grid-row:2"><h4 class="band-h">4 AM</h4><ol class="eps"><li class="ep has-art" style="--pc:var(--cr);--scrim:0.59;--tone:#e4ae50"><a class="ep-btn" href="#show:aoashi-season-2"><img class="ep-art" src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx191788-XC6F24LdX6a4.jpg" srcset="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx191788-XC6F24LdX6a4.jpg 230w, https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx191788-XC6F24LdX6a4.jpg 460w" sizes="(max-width:1023px) 100vw, 13vw" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ep-time">4:00 AM</span><span class="ep-title">Aoashi Season 2</span><span class="ep-meta"><span class="ep-num">Ep 14</span><span class="ep-plat">Crunchyroll</span></span></a></li></ol></div></section></div></div>
+    <div id="unscheduled"></div>
+  </section>
+
+  <!-- Up next -->
+  <section id="upcoming" class="panel js-only" aria-labelledby="tab-upcoming" hidden>
+    <h2 class="panel-h">Up next</h2>
+    <p class="panel-sub" id="up-sub">Releases in the next seven days, with what came out in the last 24 hours.</p>
+    <div id="agenda"></div>
+  </section>
+
+  <!-- All shows -->
+  <section id="shows" class="panel" aria-labelledby="tab-shows">
+    <h2 class="panel-h">All shows</h2>
+    <p class="panel-sub">21 titles, from new simulcasts to series continuing from earlier seasons.</p>
+    <div class="toolbar js-only">
+      <div class="seg" id="status-seg" role="group" aria-label="Show status"></div>
+      <span class="grow"></span>
+      <label class="sort">Sort
+        <select id="sort">
+          <option value="next">Next release</option>
+          <option value="title">Title</option>
+          <option value="start">Premiere date</option>
+        </select>
+      </label>
+      <button class="btn" id="export-mine" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5 12 18l2.5-2.5"/></svg>
+        <span>Export my list</span>
+      </button>
+    </div>
+    <div id="dir-wrap"><section class="dir-group" data-status="airing"><h3 class="dir-h">Airing now <span class="dir-count">13</span></h3><ul class="dir"><li class="dir-row" id="show:aoashi-season-2" style="--pc:var(--cr)"><a class="dir-link" href="#show:aoashi-season-2"><span class="dir-text"><span class="dir-title">Aoashi Season 2</span><span class="dir-sub"><span>Sequel (S2)</span><span>Sports, Drama</span></span></span></a><span class="dir-plat">Crunchyroll</span><span class="dir-when">Next Sun Jan 3, 4:00 AM ET</span></li><li class="dir-row" id="show:battle-spirits-re-zekkai-no-ku" style="--pc:var(--cr)"><a class="dir-link" href="#show:battle-spirits-re-zekkai-no-ku"><span class="dir-text"><span class="dir-title">Battle Spirits [Re] ZEKKAI NO KU</span><span class="dir-sub"><span>New series (original)</span><span>Card game, Historical fantasy, Action</span></span></span></a><span class="dir-plat">Crunchyroll</span><span class="dir-when">Next Tue Jan 5, 9:30 AM ET</span></li><li class="dir-row" id="show:black-clover-season-2" style="--pc:var(--cr)"><a class="dir-link" href="#show:black-clover-season-2"><span class="dir-text"><span class="dir-title">Black Clover Season 2</span><span class="dir-sub"><span>Sequel (S2)</span><span>Action, Comedy, Fantasy</span></span></span></a><span class="dir-plat">Crunchyroll</span><span class="dir-when">Next Sat Jan 2, 10:00 AM ET</span></li><li class="dir-row" id="show:case-closed-detective-conan" style="--pc:var(--cr)"><a class="dir-link" href="#show:case-closed-detective-conan"><span class="dir-text"><span class="dir-title">Case Closed (Detective Conan)</span><span class="dir-sub"><span>Continuing series</span><span>Mystery</span></span></span></a><span class="dir-plat">Crunchyroll</span><span class="dir-when">Next Sat Jan 2, 7:30 AM ET</span></li><li class="dir-row" id="show:devils-crest" style="--pc:var(--prime)"><a class="dir-link" href="#show:devils-crest"><span class="dir-text"><span class="dir-title">Devils&#x27; Crest</span><span class="dir-sub"><span>New series</span><span>Action, Fantasy, Isekai</span></span></span></a><span class="dir-plat">Prime Video</span><span class="dir-when">Next Fri Jan 1, 7:00 AM ET</span></li><li class="dir-row" id="show:disney-twisted-wonderland-the-animation-episode-of-savanacla" style="--pc:var(--disney)"><a class="dir-link" href="#show:disney-twisted-wonderland-the-animation-episode-of-savanacla"><span class="dir-text"><span class="dir-title">Disney Twisted-Wonderland The Animation: Episode of Savanaclaw</span><span class="dir-sub"><span>Season 2 (game)</span><span>Fantasy, School, Drama</span></span></span></a><span class="dir-plat">Disney+</span><span class="dir-when">Next Wed Jan 6, 9:45 AM ET</span></li><li class="dir-row" id="show:magic-knight-rayearth-2026" style="--pc:var(--cr)"><a class="dir-link" href="#show:magic-knight-rayearth-2026"><span class="dir-text"><span class="dir-title">Magic Knight Rayearth (2026)</span><span class="dir-sub"><span>New series (remake)</span><span>Fantasy, Isekai, Mecha, Magical Girl</span></span></span></a><span class="dir-plat">Crunchyroll</span><span class="dir-when">Next Wed Jan 6, 10:15 AM ET</span></li><li class="dir-row" id="show:nia-liston-the-merciless-maiden" style="--pc:var(--hidive)"><a class="dir-link" href="#show:nia-liston-the-merciless-maiden"><span class="dir-text"><span class="dir-title">Nia Liston, the Merciless Maiden</span><span class="dir-sub"><span>New series</span><span>Fantasy, Reincarnation, Action</span></span></span></a><span class="dir-plat">HIDIVE</span><span class="dir-when">Next Tue Jan 5, 7:55 AM ET</span></li><li class="dir-row" id="show:psyren" style="--pc:var(--cr)"><a class="dir-link" href="#show:psyren"><span class="dir-text"><span class="dir-title">Psyren</span><span class="dir-sub"><span>New series</span><span>Action, Sci-Fi, Suspense</span></span></span></a><span class="dir-plat">Crunchyroll</span><span class="dir-when">Next Mon Jan 4, 9:30 AM ET</span></li><li class="dir-row" id="show:rilakkuma" style="--pc:var(--cr)"><a class="dir-link" href="#show:rilakkuma"><span class="dir-text"><span class="dir-title">Rilakkuma</span><span class="dir-sub"><span>Continuing series</span><span>Slice of Life</span></span></span></a><span class="dir-plat">Crunchyroll</span><span class="dir-when">Next Fri Jan 1, 8:00 PM ET</span></li><li class="dir-row" id="show:star-detective-precure" style="--pc:var(--cr)"><a class="dir-link" href="#show:star-detective-precure"><span class="dir-text"><span class="dir-title">Star Detective Precure!</span><span class="dir-sub"><span>Continuing series</span><span>Magical Girl</span></span></span></a><span class="dir-plat">Crunchyroll</span><span class="dir-when">Next Sat Jan 2, 8:30 PM ET</span></li><li class="dir-row" id="show:suikoden-the-anime" style="--pc:var(--cr)"><a class="dir-link" href="#show:suikoden-the-anime"><span class="dir-text"><span class="dir-title">Suikoden: The Anime</span><span class="dir-sub"><span>New series (game)</span><span>Action, Adventure, Fantasy</span></span></span></a><span class="dir-plat">Crunchyroll</span><span class="dir-when">Next Tue Jan 5, 9:30 AM ET</span></li><li class="dir-row" id="show:the-seven-knights-of-marronnier-kingdom" style="--pc:var(--prime)"><a class="dir-link" href="#show:the-seven-knights-of-marronnier-kingdom"><span class="dir-text"><span class="dir-title">The Seven Knights of Marronnier Kingdom</span><span class="dir-sub"><span>New series</span><span>Comedy, Historical</span></span></span></a><span class="dir-plat">Prime Video</span><span class="dir-when">Next Sat Jan 2, 10:00 AM ET</span></li></ul></section><section class="dir-group" data-status="tba"><h3 class="dir-h">Date not announced <span class="dir-count">8</span></h3><ul class="dir"><li class="dir-row" id="show:giant-ojosama" style="--pc:var(--hidive)"><a class="dir-link" href="#show:giant-ojosama"><span class="dir-text"><span class="dir-title">Giant Ojosama</span><span class="dir-sub"><span>New series (manga)</span><span>Comedy</span></span></span></a><span class="dir-plat">HIDIVE</span><span class="dir-when">January 2027</span></li><li class="dir-row" id="show:marriagetoxin-season-2" style="--pc:var(--tba)"><a class="dir-link" href="#show:marriagetoxin-season-2"><span class="dir-text"><span class="dir-title">MARRIAGETOXIN Season 2</span><span class="dir-sub"><span>Sequel (S2)</span><span>Action, Romantic comedy</span></span></span></a><span class="dir-plat">Platform TBA</span><span class="dir-when">January 2027</span></li><li class="dir-row" id="show:one-piece" style="--pc:var(--cr)"><a class="dir-link" href="#show:one-piece"><span class="dir-text"><span class="dir-title">One Piece</span><span class="dir-sub"><span>Continuing series</span><span>Action, Adventure</span></span></span></a><span class="dir-plat">Crunchyroll</span><span class="dir-when">2027</span></li><li class="dir-row" id="show:romelia-war-chronicle" style="--pc:var(--cr)"><a class="dir-link" href="#show:romelia-war-chronicle"><span class="dir-text"><span class="dir-title">Romelia War Chronicle</span><span class="dir-sub"><span>Sequel (Part 2)</span><span>Fantasy, Military</span></span></span></a><span class="dir-plat">Crunchyroll</span><span class="dir-when">April 2027</span></li><li class="dir-row" id="show:sgt-frog-keroro" style="--pc:var(--cr)"><a class="dir-link" href="#show:sgt-frog-keroro"><span class="dir-text"><span class="dir-title">Sgt. Frog (KERORO☆)</span><span class="dir-sub"><span>New series (cour 2)</span><span>Comedy, Sci-Fi</span></span></span></a><span class="dir-plat">Crunchyroll</span><span class="dir-when">2027</span></li><li class="dir-row" id="show:spirit-circle" style="--pc:var(--tba)"><a class="dir-link" href="#show:spirit-circle"><span class="dir-text"><span class="dir-title">Spirit Circle</span><span class="dir-sub"><span>New series (manga)</span><span>Supernatural, Reincarnation, Drama</span></span></span></a><span class="dir-plat">Platform TBA</span><span class="dir-when">December 2026</span></li><li class="dir-row" id="show:that-time-i-got-reincarnated-as-a-slime-season-4" style="--pc:var(--cr)"><a class="dir-link" href="#show:that-time-i-got-reincarnated-as-a-slime-season-4"><span class="dir-text"><span class="dir-title">That Time I Got Reincarnated as a Slime Season 4</span><span class="dir-sub"><span>Sequel (Part 3)</span><span>Isekai, Fantasy, Action</span></span></span></a><span class="dir-plat">Crunchyroll</span><span class="dir-when">July 2027</span></li><li class="dir-row" id="show:that-time-i-got-reincarnated-as-a-slime-clayman-s-revenge" style="--pc:var(--tba)"><a class="dir-link" href="#show:that-time-i-got-reincarnated-as-a-slime-clayman-s-revenge"><span class="dir-text"><span class="dir-title">That Time I Got Reincarnated as a Slime: Clayman&#x27;s Revenge</span><span class="dir-sub"><span>Spinoff (manga)</span><span>Isekai, Fantasy</span></span></span></a><span class="dir-plat">Platform TBA</span><span class="dir-when">April 2027</span></li></ul></section></div>
+  </section>
+
+  <!-- Guide -->
+  <section id="guide" class="panel" aria-labelledby="tab-guide">
+    <div class="guide-wrap">
+    <article class="guide">
+      <h2 class="panel-h">Guide</h2>
+      <p>This calendar shows when new anime episodes release on Crunchyroll, HIDIVE, Netflix, Hulu, Prime Video and Disney+ in North America. It covers 2027 and tracks 21 titles: new simulcasts, streaming premieres, and series continuing from earlier seasons.</p>
+
+      <h2 id="g-reading">Reading the schedule</h2>
+      <ul>
+        <li>Each entry is one release: the moment a subtitled episode goes live on the platform. That is usually 30 to 90 minutes after the episode airs on Japanese TV.</li>
+        <li>Releases are grouped into hour rows, so the whole week lines up by time of day. Today's column is highlighted, a line marks the current time, and releases that are already out are dimmed.</li>
+        <li>Select any entry for the show's details, its upcoming episodes, where to watch it, and a file you can add to your own calendar.</li>
+        <li>Each release shows the show's cover art behind it, darkened just enough to keep the text readable on that particular cover. To see a plain schedule, turn off cover art with the clock button at the top of the page.</li>
+        <li>On a phone, pick a day from the strip above the schedule.</li>
+        <li><b>Up next</b> lists the next seven days in order with a countdown to each release. <b>All shows</b> lists every title by status: airing now, starting soon, date not announced, or finished.</li>
+      </ul>
+
+      <h2 id="g-time">Times and time zones</h2>
+      <ul>
+        <li>Times are shown in your device's time zone. To use a different one, or a 24-hour clock, use the clock button at the top of the page.</li>
+        <li>Most simulcasts are tied to Japan's broadcast clock, and Japan doesn't observe daylight saving time. When US clocks fall back on the first Sunday of November, those releases move one hour earlier on US clocks, and one hour later when clocks spring forward in March. Releases scheduled on a US clock, like Netflix's all-at-once drops at midnight Pacific, keep the same local time. The calendar handles both automatically.</li>
+        <li>When a release time hasn't been published yet, the entry says Time TBA and is listed on its US Eastern date.</li>
+        <li>With JavaScript turned off, the page shows a snapshot of the week it was built, in Eastern Time.</li>
+      </ul>
+
+      <h2 id="g-episodes">Episodes, premieres and finales</h2>
+      <p>Episode numbers count from the season's first episode. The second half of a split season shows no numbers unless its starting episode is known. A run ends after its announced episode count; if no count has been announced, the calendar assumes a 12-episode season and labels the last one as a likely finale. Recap weeks and broadcast breaks are skipped, so a show can miss a week and still finish on the right date.</p>
+      <ul class="legend">
+        <li><span class="tag tag-new">Premiere</span><span>First episode of a new series or season.</span></li>
+        <li><span class="tag tag-new">Returns</span><span>First release of the second half of a season.</span></li>
+        <li><span class="tag tag-end">Finale</span><span>Last episode, from an announced episode count or end date.</span></li>
+        <li><span class="tag tag-end est">Likely finale</span><span>Last episode if the season runs a standard 12 episodes. The count hasn't been announced.</span></li>
+        <li><span class="tag tag-batch">All 10 episodes</span><span>The whole season releases at once.</span></li>
+        <li><span class="tag tag-batch">Film</span><span>A feature film or one-off special.</span></li>
+        <li><span class="ep-time tba">Time TBA</span><span>The date is known but the release time isn't.</span></li>
+      </ul>
+
+      <h2 id="g-platforms">Platforms</h2>
+      <p>Each release carries its platform's colour and name. Platform TBA means the show is announced for the season but its North American streaming service hasn't been confirmed. Some shows stream on two services at once; selecting either platform's filter includes them.</p>
+      <ul class="swatches">
+        <li style="--pc:var(--cr)"><i></i>Crunchyroll</li>
+        <li style="--pc:var(--hidive)"><i></i>HIDIVE</li>
+        <li style="--pc:var(--netflix)"><i></i>Netflix</li>
+        <li style="--pc:var(--hulu)"><i></i>Hulu</li>
+        <li style="--pc:var(--prime)"><i></i>Prime Video</li>
+        <li style="--pc:var(--disney)"><i></i>Disney+</li>
+        <li style="--pc:var(--tba)"><i></i>Platform TBA</li>
+      </ul>
+      <p>Shows that stream only on services outside these six, such as YouTube channels, OceanVeil or Ani-One Asia, aren't listed.</p>
+
+      <h2 id="g-list">My list and calendar files</h2>
+      <ul>
+        <li>Star a show to add it to My list, then turn on the My list filter to see only those shows. My list and your settings are saved in this browser only.</li>
+        <li>Add to calendar downloads an .ics file with every upcoming release of that show, for Apple Calendar, Google Calendar or Outlook. Export my list does the same for every starred show. Calendar apps don't update these files on their own, so download a fresh copy when the schedule changes.</li>
+      </ul>
+
+      <h2 id="g-sources">Where the information comes from</h2>
+      <ul>
+        <li>Platform announcements: Crunchyroll's seasonal lineups and news, HIDIVE's simulcast lineup, and Netflix, Prime Video and Disney+ listings.</li>
+        <li>Release times: AnimeSchedule's tracked subtitle release times, checked against releases as they happen.</li>
+        <li>Episode counts and endings: Anime News Network, official sites and Wikipedia episode lists.</li>
+        <li>Cross-platform checks: the Anime UK News simulcast line-up thread, What's on Netflix and What's on Disney Plus.</li>
+        <li>Cover art and show links: <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a>. Images load from AniList when the page opens; without a connection the schedule shows without them.</li>
+      </ul>
+      <p>Schedules change often: delays, recap weeks, early drops, double episodes. Check the platform before a premiere.</p>
+
+      <h2 id="g-current">How it's kept current</h2>
+      <p>The schedule is re-checked against these sources regularly, and whenever a release doesn't match what was observed on the platform. Crunchyroll usually announces each season's lineup around March 24, June 17, September 18 and December 14, and the calendar picks up the new season about a week later.</p>
+
+      <h2 id="g-about">About</h2>
+      <p>An unofficial fan reference, not affiliated with any streaming service or studio. Synopses are summarized from official descriptions. Cover art belongs to its rights holders and is shown from AniList.</p>
+      <p class="stamp">Last updated <time datetime="2026-12-02">Dec 2, 2026</time>.</p>
+    </article>
+    <nav class="toc" aria-label="On this page">
+      <b>On this page</b>
+      <ol>
+        <li><a href="#g-reading">Reading the schedule</a></li>
+        <li><a href="#g-time">Times and time zones</a></li>
+        <li><a href="#g-episodes">Episodes, premieres and finales</a></li>
+        <li><a href="#g-platforms">Platforms</a></li>
+        <li><a href="#g-list">My list and calendar files</a></li>
+        <li><a href="#g-sources">Where the information comes from</a></li>
+        <li><a href="#g-current">How it's kept current</a></li>
+        <li><a href="#g-about">About</a></li>
+      </ol>
+    </nav>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Last updated Dec 2, 2026. Release times are for North American streaming and change often; check the platform before a premiere.</p>
+    <p>An unofficial fan reference, not affiliated with any streaming service. <a href="#guide">How to read this calendar</a></p>
+  </div>
+</footer>
+
+<dialog id="detail" class="sheet" aria-labelledby="sh-title"></dialog>
+
+<dialog id="settings" class="pop" aria-labelledby="set-title">
+  <form method="dialog" id="settings-form">
+    <h2 id="set-title">Time zone and clock</h2>
+    <div class="field">
+      <label for="tz-select">Show times in</label>
+      <select id="tz-select"></select>
+      <span class="hint" id="tz-hint"></span>
+    </div>
+    <fieldset class="field">
+      <legend>Clock</legend>
+      <div class="radios">
+        <label><input type="radio" name="clock" value="12"> 12-hour</label>
+        <label><input type="radio" name="clock" value="24"> 24-hour</label>
+      </div>
+    </fieldset>
+    <fieldset class="field">
+      <legend>Cover art</legend>
+      <label class="check"><input type="checkbox" id="art-toggle"> Show cover art</label>
+      <span class="hint">Turn off for a plain schedule. Off by default when your system asks for more contrast.</span>
+    </fieldset>
+    <div class="pop-actions">
+      <button class="btn btn-primary" value="ok">Done</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const PAYLOAD = {"built":"2026-12-02","year":2027,"label":"2027","win":["2026-12-28","2027-12-31"],"platforms":["Crunchyroll","HIDIVE","Prime Video","Disney+","TBA"],"shows":[{"i":"aoashi-season-2","t":"Aoashi Season 2","p":"Crunchyroll","s":"Gifted, instinct-driven striker Ashito Aoi keeps clawing for a place in Tokyo City Esperion's cutthroat youth academy, chasing the pros in the second season of the acclaimed soccer drama.","k":"dated","ty":"Sequel (S2)","st":"TMS Entertainment","g":"Sports, Drama","c":1,"e":24,"cv":"Carried over from the 2026 workbook on 2026-12-01, restarted at its first 2027 release (episode 14). Sub time from AnimeSchedule's post-airing seasonal read; the earlier value was the Japanese broadcast. 24 episodes across two back-to-back cours per AniList and AnimeSchedule, running to Mar 14, 2027; no break announced.","fin":"2027-03-14","num":1,"ai":191788,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx191788-XC6F24LdX6a4.jpg","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx191788-XC6F24LdX6a4.jpg","sa":0.59,"ic":"#e4ae50"},{"i":"magic-knight-rayearth-2026","t":"Magic Knight Rayearth (2026)","p":"Crunchyroll","s":"A brand-new adaptation of CLAMP's classic for its 30th anniversary: three ordinary schoolgirls are pulled into the crumbling world of Cephiro and must awaken as the legendary Magic Knights to save it.","k":"dated","ty":"New series (remake)","st":"E&H production","g":"Fantasy, Isekai, Mecha, Magical Girl","c":1,"e":24,"ec":1,"cv":"Carried over from the 2026 workbook on 2026-12-01, restarted at its first 2027 release (episode 14). Sub time 11:15 AM from the post-airing seasonal read; the earlier 10:45 AM was the Japanese broadcast. Two-cour run (24 eps), assumed back-to-back across the new year; no cour break announced.","fin":"2027-03-17","num":1,"ai":178868,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx178868-mfp0HIHNJNAm.jpg","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx178868-mfp0HIHNJNAm.jpg","sa":0.59,"ic":"#e4a150"},{"i":"devils-crest","t":"Devils' Crest","p":"Prime Video","s":"When the VR MMO \"Actual Magic\" violently fuses with the real world, sixth-grader Yuuma and his twin sister are trapped in a deadly game where classmates twist into monsters. A Prime Video original.","k":"dated","ty":"New series","st":"Production I.G","g":"Action, Fantasy, Isekai","c":1,"n":"Prime exclusive","e":12,"us":1,"cv":"Carried over from the 2026 workbook on 2026-12-01, restarted at its first 2027 release (episode 10). Prime Video's announced premiere is FRIDAY Nov 6 (Japan's Prime Video PR and Amazon's November lineup both say 11月6日(金)), weekly on Fridays. AnimeSchedule post-premiere: episodes 1–2 together at 7:01 AM EST. The earlier Thu Nov 5 10:01 AM was AnimeSchedule's pre-premiere placeholder and contradicted the platform's own date. The whole run is after DST, so the row is US-anchored to show 7:00 AM as-is. Episode count not announced. Listed here as \"Demons' Crest\" until Nov 6; Prime Video's English title is Devils' Crest.","fin":"2027-01-15","num":1,"ai":203275,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b203275-YyNHygkzIjMC.jpg","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b203275-YyNHygkzIjMC.jpg","sa":0.59,"ic":"#0da1e4"},{"i":"nia-liston-the-merciless-maiden","t":"Nia Liston, the Merciless Maiden","p":"HIDIVE","s":"A legendary warrior dies in bed, robbed of the battlefield death she wanted — and wakes as Nia Liston, a frail noble child. Given a second life, she intends to spend it fighting.","k":"dated","ty":"New series","st":"KONAMI animation","g":"Fantasy, Reincarnation, Action","c":1,"e":24,"ec":1,"tc":1,"cv":"Carried over from the 2026 workbook on 2026-12-01, restarted at its first 2027 release (episode 14). Time is HIDIVE's own published 8:55 AM, not LiveChart's 8:25 AM — that earlier figure is the Japanese broadcast, not the HIDIVE release. Two-cour run (24 eps). AniList and AnimeSchedule now list 25 episodes; the row keeps 24 until a first-party count settles it (it only moves the March 2027 finale).","fin":"2027-03-16","num":1,"ai":206949,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx206949-4HYI3YuP0eLI.png","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx206949-4HYI3YuP0eLI.png","sa":0.58,"ic":"#f15dbb"},{"i":"black-clover-season-2","t":"Black Clover Season 2","p":"Crunchyroll","s":"Magicless underdog Asta and the Black Bulls return as the war against the devil-wielding Spade Kingdom resumes in a fresh season of the shonen favorite.","k":"dated","ty":"Sequel (S2)","st":"studio Pierrot","g":"Action, Comedy, Fantasy","c":1,"e":24,"cv":"Carried over from the 2026 workbook on 2026-12-01, restarted at its first 2027 release (episode 14). Crunchyroll Saturdays 10:00 AM EST (11:00 AM EDT reference; per-show page raw 10:00, sub 11:00 EDT). Final Weapon (Nov 14): 24 to 26 episodes across two cours, no break announced; AnimeSchedule projects episode 13 on Dec 26. The row assumes 24 back-to-back with no year-end break, unconfirmed; it previously ended at 12 by default on Dec 19, which would have dropped the show silently. If a cour break is announced, set Explicit end.","fin":"2027-03-13","num":1,"ai":195604,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx195604-tSZcfKbVqSEG.jpg","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx195604-tSZcfKbVqSEG.jpg","sa":0.49,"ic":"#f1a143"},{"i":"psyren","t":"Psyren","p":"Crunchyroll","s":"High schooler Ageha picks up a mysterious red phone card — and when his classmate Sakurako vanishes, dialing in drags him into \"Psyren,\" a deadly game behind a nationwide wave of disappearances. October 2026 in Japan; streaming on Crunchyroll.","k":"dated","ty":"New series","g":"Action, Sci-Fi, Suspense","c":1,"e":13,"cv":"Carried over from the 2026 workbook on 2026-12-01, restarted at its first 2027 release (episode 11). The sub lands 9:30 AM EST (10:30 AM EDT reference), 30 minutes after the raw: AnimeSchedule's aired entries for Oct 19 and 26 (10:30 AM EDT) and Nov 9 and 16 (9:30 AM EST) agree, and so does Crunchyroll's announced 10:30 AM ET slot. Nov 2 was a recap. Episode 7 is now delayed two weeks, to Dec 7 (AnimeSchedule notice, Dec 1), so Nov 23 and Nov 30 are both skipped; the Nov 19 sweep had only Nov 23. First cour is 13 episodes (Final Weapon); whether the next cour follows straight on is unannounced.","fin":"2027-01-18","num":1,"ai":204011,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx204011-j45RZoqYbdZK.jpg","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx204011-j45RZoqYbdZK.jpg","sa":0.59,"ic":"#0dd6e4"},{"i":"case-closed-detective-conan","t":"Case Closed (Detective Conan)","p":"Crunchyroll","s":"Shrunk to a child by a mysterious poison, master detective Shinichi keeps solving cases as \"Conan\" while hunting the shadowy Black Organization. The long-running mystery rolls on.","k":"weekly","ty":"Continuing series","st":"TMS","g":"Mystery","c":1,"us":1,"cv":"AnimeSchedule's aired entries put the Crunchyroll sub at 7:30 AM both before and after DST (Oct 24 and 31 in EDT, Nov 7 and 14 in EST) while the Japanese broadcast moved from 5:00 to 4:00 AM, so the sub runs on a US clock. The Nov 6 note's '6:30 AM EST' was AnimeSchedule's forward projection, not an aired time. No episode on Nov 28 (AnimeSchedule marks it delayed; episode 1222 moved to Dec 5), so that date is skipped. Perpetual weekly series with no end; no liveness concern.","ai":235,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx235-MyYT7K3chBdO.jpg","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx235-MyYT7K3chBdO.jpg","sa":0.57,"ic":"#28a1e4"},{"i":"star-detective-precure","t":"Star Detective Precure!","p":"Crunchyroll","s":"The newest Pretty Cure team solves cosmic mysteries and protects the day in the latest chapter of the magical-girl institution.","k":"weekly","ty":"Continuing series","st":"Toei","g":"Magical Girl","c":1,"u":"https://www.crunchyroll.com/series/GT00369409/star-detective-precure","us":1,"cv":"AnimeSchedule's aired entries put the Crunchyroll sub at 8:30 PM both before and after DST, so the sub runs on a US clock. Ends Sat Jan 23, 2027 with episode 51: AnimeSchedule and AniList both list 51 episodes, and AniList's last node is Jan 23 (Sunday morning JST). Unconfirmed by Crunchyroll; Precure seasons hand over to the next series in late January or early February, which will need its own row.","fin":"2027-01-23","ai":202957,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx202957-fxZGgJTvwXzP.jpg","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx202957-fxZGgJTvwXzP.jpg","sa":0.58,"ic":"#d6ae1a"},{"i":"rilakkuma","t":"Rilakkuma","p":"Crunchyroll","s":"The beloved easygoing bear and his friends star in a run of gentle, low-key slice-of-life shorts.","k":"weekly","ty":"Continuing series","st":"Production I.G","g":"Slice of Life","c":1,"u":"https://www.crunchyroll.com/series/GT00374493/rilakkuma","cv":"Short-form series, still running — a 3rd season was announced Sep 11 2026 after season 2 began in June.","ai":183231,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b183231-z7SgjmXZBcoX.png","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b183231-z7SgjmXZBcoX.png","sa":0.59,"ic":"#28c9e4"},{"i":"the-seven-knights-of-marronnier-kingdom","t":"The Seven Knights of Marronnier Kingdom","p":"Prime Video","s":"General Baribara's seven sons each command a knight order and share one noble ambition: to heroically rescue a princess, someday. They set out as goodwill ambassadors to seven neighboring kingdoms.","k":"dated","ty":"New series","st":"J.C.STAFF","g":"Comedy, Historical","c":1,"e":20,"cv":"Carried over from the 2026 workbook on 2026-12-01, restarted at its first 2027 release (episode 14). Prime Video Japan's own announcement: worldwide release every Sunday at 0:00 JST — Saturday 11:00 AM EDT / 10:00 AM EST. Japan-anchored, so it steps back to 10:00 AM from Nov 7. (The '8:00 AM PT' figure was just 0:00 JST converted during PDT, not a US-clock schedule.) 20 episodes across two cours per AniList and AnimeSchedule (runs to Feb 13, 2027); not officially announced.","fin":"2027-02-13","num":1,"ai":212799,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx212799-n7WDdic7IL1z.png","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx212799-n7WDdic7IL1z.png","sa":0.59,"ic":"#e46b5d"},{"i":"disney-twisted-wonderland-the-animation-episode-of-savanacla","t":"Disney Twisted-Wonderland The Animation: Episode of Savanaclaw","p":"Disney+","s":"The Savanaclaw dorm takes its turn at Night Raven College, where a scholarship of savagery and a very bad case of sibling rivalry set the term’s disasters in motion.","k":"dated","ty":"Season 2 (game)","st":"Yumeta Company × Graphinica","g":"Fantasy, School, Drama","c":1,"e":8,"ec":1,"us":1,"cv":"Carried over from the 2026 workbook on 2026-12-01, restarted at its first 2027 release (episode 3). Disney+ confirmed Wednesday Dec 23, weekly, 8 episodes; also on Hulu. Time assumed from season 1, which released Wednesdays 9:45 AM ET (23:45 JST). The whole run is after DST, so the row is US-anchored to show 9:45 AM as-is.","fin":"2027-02-10","num":1,"ai":202282,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx202282-WOXxDA9Wwey5.jpg","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx202282-WOXxDA9Wwey5.jpg","sa":0.59,"ic":"#e4bb35"},{"i":"battle-spirits-re-zekkai-no-ku","t":"Battle Spirits [Re] ZEKKAI NO KU","p":"Crunchyroll","s":"In Eito, capital of an alternate Japan called Hinomoto, during the stormy age that will come to be known as the Bakumatsu, card battles shape history — and the meeting of two young battlers, Kū Bashin and Zetsu Ajara, opens a new chapter.","k":"dated","ty":"New series (original)","st":"Bandai Namco Pictures","g":"Card game, Historical fantasy, Action","c":1,"u":"https://finalweapon.net/2026/10/27/battle-spirits-re-zekkai-no-ku-release-dates-schedule-episodes-crunchyroll/","e":24,"cv":"Carried over from the 2026 workbook on 2026-12-01, restarted at its first 2027 release (episode 13). Crunchyroll sub Tuesdays at 10:30 AM EDT / 9:30 AM EST (AnimeSchedule aired entries: raw 9:00, sub 9:30 EST; Final Weapon 10:30 ET). Episode 10 is delayed a week to Dec 15 (AnimeSchedule notice), so Dec 8 is skipped. 24 episodes expected across two cours — whether they run back-to-back is not yet known. Airing since Oct 6; found on the AnimeSchedule week timetable.","fin":"2027-03-23","num":1,"ai":187990,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx187990-tNyQPmr9TkYi.png","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx187990-tNyQPmr9TkYi.png","sa":0.51,"ic":"#f17835"},{"i":"spirit-circle","t":"Spirit Circle","p":"TBA","s":"Fuuta Okeya can see ghosts. When the new transfer student Kouko attacks him with a burning 'spirit circle', he is hurled into the memories of his past lives — and starts to unravel the grudge that has bound the two of them for centuries.","k":"undated","ty":"New series (manga)","st":"NAGOMI × EOTA","g":"Supernatural, Reincarnation, Drama","cv":"TV anime announced Nov 5 to stream globally in December 2026; Crunchyroll News says streaming platforms 'will be confirmed at a later date'. Still no platform, date or time as of Nov 19; 18 episodes reported, unconfirmed.","nt":1,"w":"December 2026","num":1,"ai":219548,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx219548-TJDkwN6I2ahO.png","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx219548-TJDkwN6I2ahO.png","sa":0.59,"ic":"#e4865d"},{"i":"suikoden-the-anime","t":"Suikoden: The Anime","p":"Crunchyroll","s":"Riliu and his childhood friend Jowy are young recruits in the Highland Kingdom's army when their own commanders wipe out their unit to restart the war with the City-States of Jowston. Bound by the two halves of the Rune of the Beginning, the friends are pulled to opposite sides of the war as the 108 Stars of Destiny gather. Adapts Konami's Suikoden II.","k":"dated","ty":"New series (game)","st":"KONAMI animation","g":"Action, Adventure, Fantasy","c":1,"u":"https://www.crunchyroll.com/series/GT00393473","e":23,"ec":1,"tc":1,"us":1,"cv":"Carried over from the 2026 workbook on 2026-12-01, restarted at its first 2027 release (episode 13). Crunchyroll picked this up mid-season: episodes 1–6 went up together on Nov 10 and new episodes follow on Tuesdays at 6:30 AM PT / 9:30 AM ET (Crunchyroll's announcement via Final Weapon, Nov 10; AnimeSchedule shows the same slot). That tracks the 23:30 JST Tokyo MX broadcast, but the whole run is after DST, so the row is US-anchored to show 9:30 AM as-is (after US DST starts on Mar 14, 2027 it will really land 10:30 AM EDT). 23 episodes over two consecutive cours (Blu-ray listing). Episode 13's date is TBA, so Dec 29 is treated as the year-end break. Was removed in October as Genso Suikoden when it streamed only on Konami's YouTube channel and Ani-One Asia.","fin":"2027-03-16","num":1,"ai":187316,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx187316-jucYCojVTjSY.jpg","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx187316-jucYCojVTjSY.jpg","sa":0.59,"ic":"#e4bb5d"},{"i":"romelia-war-chronicle","t":"Romelia War Chronicle","p":"Crunchyroll","s":"Betrayed and executed after her fiancé the prince discards her, Romelia wakes up back in the past and uses everything she knows to remake herself as a military strategist and save the kingdom on her own terms.","k":"undated","ty":"Sequel (Part 2)","st":"Atra","g":"Fantasy, Military","e":24,"cv":"Part 2 (second cour, episodes 13–24) premieres April 2027: the official site's announcement, reported by Final Weapon on Oct 31, 2026. No date or time yet. Part 1 (12 episodes) ran on Crunchyroll Oct 3 – Dec 19, 2026, and Crunchyroll licensed the two-cour series, so the platform carries over; confirm against Crunchyroll's Spring 2027 lineup. Title kept as Crunchyroll lists Part 1.","nt":1,"w":"April 2027","num":1,"ai":180894,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx180894-o3pz4DWFm3je.png","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx180894-o3pz4DWFm3je.png","sa":0.56,"ic":"#4393e4"},{"i":"that-time-i-got-reincarnated-as-a-slime-season-4","t":"That Time I Got Reincarnated as a Slime Season 4","p":"Crunchyroll","s":"Rimuru Tempest's nation keeps growing as the slime-turned-demon-lord navigates diplomacy, rivals and new threats in the next stretch of the fourth season.","k":"undated","ty":"Sequel (Part 3)","st":"8bit","g":"Isekai, Fantasy, Action","cv":"Season 4 Part 3 (third cour) premieres July 2027 (ANN, Sep 25, 2026, via Final Weapon). No date, time or count yet; Season 4 is expected to run 60 episodes over five cours. Parts 1 and 2 streamed on Crunchyroll (part 2 ended Sep 25, 2026), so the platform carries over; confirm against Crunchyroll's Summer 2027 lineup.","nt":1,"w":"July 2027","ai":217331,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx217331-iennFNPU2f7K.png","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx217331-iennFNPU2f7K.png","sa":0.53,"ic":"#e4ae35"},{"i":"that-time-i-got-reincarnated-as-a-slime-clayman-s-revenge","t":"That Time I Got Reincarnated as a Slime: Clayman's Revenge","p":"TBA","s":"A spinoff following the demon lord Clayman, given another chance after his downfall in the main story.","k":"undated","ty":"Spinoff (manga)","g":"Isekai, Fantasy","cv":"Spinoff anime of the Clayman REVENGE manga, announced Sep 25, 2026 for April 2027 (ANN via Final Weapon, Anime Corner). No streaming platform announced yet, so TBA rather than assumed Crunchyroll. Title is the announcement's English name until a platform lists it.","nt":1,"w":"April 2027","num":1,"ai":217330,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx217330-sk1dvlFIsM2O.png","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx217330-sk1dvlFIsM2O.png","sa":0.59},{"i":"giant-ojosama","t":"Giant Ojosama","p":"HIDIVE","s":"","k":"undated","ty":"New series (manga)","g":"Comedy","cv":"HIDIVE exclusive simulcast beginning January 2027 in the US, Canada, UK, Ireland, Australia and New Zealand (Anime Corner exclusive, Nov 17, 2026). No date or time yet. The Dec 4, 2026 showing at Anime Frontier was a convention premiere, not a stream.","nt":1,"w":"January 2027","num":1,"ai":187303,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx187303-ZY8i5D8JA5cB.jpg","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx187303-ZY8i5D8JA5cB.jpg","sa":0.59,"ic":"#3586e4"},{"i":"marriagetoxin-season-2","t":"MARRIAGETOXIN Season 2","p":"TBA","s":"Hikaru Gero, heir to a clan of poison-wielding assassins, wants out of the family business and into a marriage, and teams up with a cross-dressing marriage swindler to learn how to find a partner.","k":"undated","ty":"Sequel (S2)","st":"Bones Film","g":"Action, Romantic comedy","cv":"Season 2 premieres January 2027 on Tuesdays at 11:00 PM JST in Fuji TV's Ka-anival!! block (official account, via Final Weapon and Pixel Twelve); Crunchyroll News also reports a Jan 5 premiere. Season 1 streamed on Crunchyroll, but no Season 2 streaming service has been confirmed, so TBA. If Crunchyroll carries it, expect Tuesdays around 9:00–10:00 AM EST.","nt":1,"w":"January 2027","num":1,"ai":213752,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx213752-UNsERPORVGfJ.jpg","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx213752-UNsERPORVGfJ.jpg","sa":0.59,"ic":"#f150bb"},{"i":"one-piece","t":"One Piece","p":"Crunchyroll","s":"Monkey D. Luffy and the Straw Hat Pirates continue their voyage toward the One Piece, picking up the Elbaph arc.","k":"undated","ty":"Continuing series","st":"Toei","g":"Action, Adventure","c":1,"cv":"The anime went on break after episode 1180 (Sep 27, 2026) and returns in 2027 with episode 1181; no month announced (Toei, reported by ANN Sep 28, 2026). Was \"One Piece – Elbaph Arc Part 2\" on the 2026 calendar. LiveChart's grid lists placeholder Sunday episodes; those are projections, not airings.","nt":1,"w":"2027","ai":21,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21-ELSYx3yMPcKM.jpg","sa":0.58,"ic":"#e49335"},{"i":"sgt-frog-keroro","t":"Sgt. Frog (KERORO☆)","p":"Crunchyroll","s":"Frog-like alien invader Sergeant Keroro is stranded on Earth, living as a houseguest with the Hinata family and plotting a conquest that never quite gets past his plastic-model hobby.","k":"undated","ty":"New series (cour 2)","st":"Bandai Namco Pictures","g":"Comedy, Sci-Fi","e":24,"cv":"24 episodes across two cours (Final Weapon, Nov 28, 2026); cour 1 (episodes 1–12) ended Dec 18, 2026 on Crunchyroll, and cour 2's start is TBA. AniList's and AnimeSchedule's weekly entries after Dec 18 are projections. When dated, set Schedule to the Friday (Eastern) of the first cour-2 episode: the Saturday-morning TV Tokyo slot lands Friday evening ET.","nt":1,"w":"2027","num":1,"ai":216557,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx216557-b72dAqbVEDO7.jpg","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx216557-b72dAqbVEDO7.jpg","sa":0.59,"ic":"#f1e450"}],"airs":[[0,1798966800000,14,14,0],[0,1799571600000,15,15,0],[0,1800176400000,16,16,0],[0,1800781200000,17,17,0],[0,1801386000000,18,18,0],[0,1801990800000,19,19,0],[0,1802595600000,20,20,0],[0,1803200400000,21,21,0],[0,1803805200000,22,22,0],[0,1804410000000,23,23,0],[0,1805014800000,24,24,6],[1,1799248500000,14,14,0],[1,1799853300000,15,15,0],[1,1800458100000,16,16,0],[1,1801062900000,17,17,0],[1,1801667700000,18,18,0],[1,1802272500000,19,19,0],[1,1802877300000,20,20,0],[1,1803482100000,21,21,0],[1,1804086900000,22,22,0],[1,1804691700000,23,23,0],[1,1805296500000,24,24,2],[2,1798804800000,10,10,0],[2,1799409600000,11,11,0],[2,1800014400000,12,12,6],[3,1799153700000,14,14,0],[3,1799758500000,15,15,0],[3,1800363300000,16,16,0],[3,1800968100000,17,17,0],[3,1801572900000,18,18,0],[3,1802177700000,19,19,0],[3,1802782500000,20,20,0],[3,1803387300000,21,21,0],[3,1803992100000,22,22,0],[3,1804596900000,23,23,0],[3,1805201700000,24,24,2],[4,1798902000000,14,14,0],[4,1799506800000,15,15,0],[4,1800111600000,16,16,0],[4,1800716400000,17,17,0],[4,1801321200000,18,18,0],[4,1801926000000,19,19,0],[4,1802530800000,20,20,0],[4,1803135600000,21,21,0],[4,1803740400000,22,22,0],[4,1804345200000,23,23,0],[4,1804950000000,24,24,6],[5,1799073000000,11,11,0],[5,1799677800000,12,12,0],[5,1800282600000,13,13,6],[6,1798893000000,0,0,0],[6,1799497800000,0,0,0],[6,1800102600000,0,0,0],[6,1800707400000,0,0,0],[6,1801312200000,0,0,0],[6,1801917000000,0,0,0],[6,1802521800000,0,0,0],[6,1803126600000,0,0,0],[6,1803731400000,0,0,0],[6,1804336200000,0,0,0],[6,1804941000000,0,0,0],[6,1805542200000,0,0,0],[6,1806147000000,0,0,0],[6,1806751800000,0,0,0],[6,1807356600000,0,0,0],[6,1807961400000,0,0,0],[6,1808566200000,0,0,0],[6,1809171000000,0,0,0],[6,1809775800000,0,0,0],[6,1810380600000,0,0,0],[6,1810985400000,0,0,0],[6,1811590200000,0,0,0],[6,1812195000000,0,0,0],[6,1812799800000,0,0,0],[6,1813404600000,0,0,0],[6,1814009400000,0,0,0],[6,1814614200000,0,0,0],[6,1815219000000,0,0,0],[6,1815823800000,0,0,0],[6,1816428600000,0,0,0],[6,1817033400000,0,0,0],[6,1817638200000,0,0,0],[6,1818243000000,0,0,0],[6,1818847800000,0,0,0],[6,1819452600000,0,0,0],[6,1820057400000,0,0,0],[6,1820662200000,0,0,0],[6,1821267000000,0,0,0],[6,1821871800000,0,0,0],[6,1822476600000,0,0,0],[6,1823081400000,0,0,0],[6,1823686200000,0,0,0],[6,1824291000000,0,0,0],[6,1824895800000,0,0,0],[6,1825500600000,0,0,0],[6,1826109000000,0,0,0],[6,1826713800000,0,0,0],[6,1827318600000,0,0,0],[6,1827923400000,0,0,0],[6,1828528200000,0,0,0],[6,1829133000000,0,0,0],[6,1829737800000,0,0,0],[6,1830342600000,0,0,0],[6,1830947400000,0,0,0],[6,1831552200000,0,0,0],[6,1832157000000,0,0,0],[6,1832761800000,0,0,0],[6,1833366600000,0,0,0],[6,1833971400000,0,0,0],[6,1834576200000,0,0,0],[6,1835181000000,0,0,0],[6,1835785800000,0,0,0],[6,1836390600000,0,0,0],[6,1836991800000,0,0,0],[6,1837596600000,0,0,0],[7,1798939800000,0,0,0],[7,1799544600000,0,0,0],[7,1800149400000,0,0,0],[7,1800754200000,0,0,2],[8,1798851600000,0,0,0],[8,1799456400000,0,0,0],[8,1800061200000,0,0,0],[8,1800666000000,0,0,0],[8,1801270800000,0,0,0],[8,1801875600000,0,0,0],[8,1802480400000,0,0,0],[8,1803085200000,0,0,0],[8,1803690000000,0,0,0],[8,1804294800000,0,0,0],[8,1804899600000,0,0,0],[8,1805504400000,0,0,0],[8,1806109200000,0,0,0],[8,1806714000000,0,0,0],[8,1807318800000,0,0,0],[8,1807923600000,0,0,0],[8,1808528400000,0,0,0],[8,1809133200000,0,0,0],[8,1809738000000,0,0,0],[8,1810342800000,0,0,0],[8,1810947600000,0,0,0],[8,1811552400000,0,0,0],[8,1812157200000,0,0,0],[8,1812762000000,0,0,0],[8,1813366800000,0,0,0],[8,1813971600000,0,0,0],[8,1814576400000,0,0,0],[8,1815181200000,0,0,0],[8,1815786000000,0,0,0],[8,1816390800000,0,0,0],[8,1816995600000,0,0,0],[8,1817600400000,0,0,0],[8,1818205200000,0,0,0],[8,1818810000000,0,0,0],[8,1819414800000,0,0,0],[8,1820019600000,0,0,0],[8,1820624400000,0,0,0],[8,1821229200000,0,0,0],[8,1821834000000,0,0,0],[8,1822438800000,0,0,0],[8,1823043600000,0,0,0],[8,1823648400000,0,0,0],[8,1824253200000,0,0,0],[8,1824858000000,0,0,0],[8,1825462800000,0,0,0],[8,1826067600000,0,0,0],[8,1826672400000,0,0,0],[8,1827277200000,0,0,0],[8,1827882000000,0,0,0],[8,1828486800000,0,0,0],[8,1829091600000,0,0,0],[8,1829696400000,0,0,0],[8,1830301200000,0,0,0],[8,1830906000000,0,0,0],[8,1831510800000,0,0,0],[8,1832115600000,0,0,0],[8,1832720400000,0,0,0],[8,1833325200000,0,0,0],[8,1833930000000,0,0,0],[8,1834534800000,0,0,0],[8,1835139600000,0,0,0],[8,1835744400000,0,0,0],[8,1836349200000,0,0,0],[8,1836954000000,0,0,0],[8,1837558800000,0,0,0],[8,1838163600000,0,0,0],[9,1798902000000,14,14,0],[9,1799506800000,15,15,0],[9,1800111600000,16,16,0],[9,1800716400000,17,17,0],[9,1801321200000,18,18,0],[9,1801926000000,19,19,0],[9,1802530800000,20,20,6],[10,1799246700000,3,3,0],[10,1799851500000,4,4,0],[10,1800456300000,5,5,0],[10,1801061100000,6,6,0],[10,1801665900000,7,7,0],[10,1802270700000,8,8,2],[11,1799159400000,13,13,0],[11,1799764200000,14,14,0],[11,1800369000000,15,15,0],[11,1800973800000,16,16,0],[11,1801578600000,17,17,0],[11,1802183400000,18,18,0],[11,1802788200000,19,19,0],[11,1803393000000,20,20,0],[11,1803997800000,21,21,0],[11,1804602600000,22,22,0],[11,1805207400000,23,23,0],[11,1805812200000,24,24,6],[13,1799159400000,13,13,0],[13,1799764200000,14,14,0],[13,1800369000000,15,15,0],[13,1800973800000,16,16,0],[13,1801578600000,17,17,0],[13,1802183400000,18,18,0],[13,1802788200000,19,19,0],[13,1803393000000,20,20,0],[13,1803997800000,21,21,0],[13,1804602600000,22,22,0],[13,1805203800000,23,23,2]],"markers":[{"date":"2027-03-24","season":"Spring 2027","sweepBy":"Mar 31"},{"date":"2027-06-17","season":"Summer 2027","sweepBy":"Jun 24"},{"date":"2027-09-18","season":"Fall 2027","sweepBy":"Sep 25"},{"date":"2027-12-14","season":"Winter 2028","sweepBy":"Dec 21"}]};
+</script>
+<script>
+(() => {
+"use strict";
+
+/* ── Data ──────────────────────────────────────────────────────────────── */
+const P = PAYLOAD;
+const SHOWS = P.shows;
+const F = {PREMIERE:1, FINALE:2, EST:4, BATCH:8, RETURN:16, FILM:32, EXTRA:64};
+const PLAT_VAR = {"Crunchyroll":"--cr","HIDIVE":"--hidive","Netflix":"--netflix","Hulu":"--hulu","Prime Video":"--prime","Disney+":"--disney","TBA":"--tba"};
+const PLAT_NAME = p => p === "TBA" ? "Platform TBA" : p;
+const byId = new Map(SHOWS.map((s, i) => [s.i, i]));
+// Releases: {si, s, ms (UTC epoch) | null, date ("YYYY-MM-DD" ET, when the time is TBA), a, b, fl}
+const AIRS = P.airs.map(([si, when, a, b, fl]) => ({
+  si, s: SHOWS[si], ms: typeof when === "number" ? when : null,
+  date: typeof when === "string" ? when : null, a, b, fl}));
+const BY_SHOW = SHOWS.map(() => []);
+AIRS.forEach(x => BY_SHOW[x.si].push(x));
+
+/* ── Small helpers ─────────────────────────────────────────────────────── */
+const $ = (sel, el = document) => el.querySelector(sel);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("arc." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("arc." + k, JSON.stringify(v)); } catch (e) { /* storage off */ } }
+};
+const now = () => Date.now();
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const WDS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const WDL = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const ICON = {
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5 12 18l2.5-2.5"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>'
+};
+
+/* ── State (persisted conveniences only) ───────────────────────────────── */
+const state = {
+  view: "schedule",
+  tz: store.get("tz", "auto"),
+  h24: store.get("h24", false),
+  art: store.get("art", null),   // null = automatic (on, unless the system asks for more contrast)
+  plats: new Set(store.get("plats", []).filter(p => PLAT_VAR[p])),
+  mine: new Set(store.get("mine", []).filter(id => byId.has(id))),
+  mineOnly: store.get("mineOnly", false),
+  q: "",
+  week: null,          // Monday key of the week shown
+  day: null,           // selected day key (narrow screens)
+  status: store.get("status", "all"),
+  sort: store.get("sort", "next")
+};
+
+/* ── Time zones ────────────────────────────────────────────────────────── */
+const DETECTED = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York"; } catch (e) { return "America/New_York"; } })();
+const tzName = () => state.tz === "auto" ? DETECTED : state.tz;
+let FM = null;
+function fm() {
+  const tz = tzName();
+  if (FM && FM.tz === tz && FM.h24 === state.h24) return FM;
+  const hc = state.h24 ? "h23" : "h12";
+  let safeTz = tz;
+  try { new Intl.DateTimeFormat("en-US", {timeZone: tz}); } catch (e) { safeTz = "America/New_York"; }
+  FM = {
+    tz: safeTz, h24: state.h24, cache: new Map(),
+    parts: new Intl.DateTimeFormat("en-US", {timeZone: safeTz, year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hourCycle:"h23"}),
+    time: new Intl.DateTimeFormat("en-US", {timeZone: safeTz, hour:"numeric", minute:"2-digit", hourCycle: hc}),
+    hour: new Intl.DateTimeFormat("en-US", {timeZone: safeTz, hour:"numeric", hourCycle: hc}),
+    abbr: new Intl.DateTimeFormat("en-US", {timeZone: safeTz, timeZoneName:"short"}),
+    long: new Intl.DateTimeFormat("en-US", {timeZone: safeTz, timeZoneName:"long"})
+  };
+  return FM;
+}
+// Local calendar parts of an instant in the chosen zone.
+function zp(ms) {
+  const f = fm();
+  let v = f.cache.get(ms);
+  if (v) return v;
+  const o = {};
+  for (const p of f.parts.formatToParts(new Date(ms))) o[p.type] = p.value;
+  const h = +o.hour % 24;
+  v = {key: `${o.year}-${o.month}-${o.day}`, h, mi: +o.minute};
+  f.cache.set(ms, v);
+  return v;
+}
+const keyOf = x => x.ms != null ? zp(x.ms).key : x.date;
+const fmtTime = ms => fm().time.format(new Date(ms)).replace(/\u202f/g, " ");
+const fmtHour = h => {  // label for an hour band
+  if (h === 99) return "Time TBA";
+  if (state.h24) return String(h).padStart(2, "0") + ":00";
+  return `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
+};
+function tzAbbr(ms) {
+  const p = fm().abbr.formatToParts(new Date(ms || now())).find(x => x.type === "timeZoneName");
+  return p ? p.value : tzName();
+}
+function tzLong(ms) {
+  const p = fm().long.formatToParts(new Date(ms || now())).find(x => x.type === "timeZoneName");
+  return p ? p.value : tzName();
+}
+
+/* Calendar-date arithmetic on "YYYY-MM-DD" keys (zone-free). */
+const kd = k => { const [y, m, d] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const dk = d => d.toISOString().slice(0, 10);
+const addDays = (k, n) => { const d = kd(k); d.setUTCDate(d.getUTCDate() + n); return dk(d); };
+const wdIdx = k => (kd(k).getUTCDay() + 6) % 7;        // Mon = 0
+const mondayOf = k => addDays(k, -wdIdx(k));
+const md = k => { const d = kd(k); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`; };
+const todayKey = () => zp(now()).key;
+const MIN_WEEK = mondayOf(P.win[0]), MAX_WEEK = mondayOf(P.win[1]);
+const clampWeek = k => { const m = mondayOf(k); return m < MIN_WEEK ? MIN_WEEK : m > MAX_WEEK ? MAX_WEEK : m; };
+
+function countdown(ms) {
+  const d = ms - now();
+  if (d <= 0) {
+    const ago = -d;
+    if (ago < 60 * 60e3) return {txt: "Out now", soon: true};
+    if (ago < 24 * 3600e3) return {txt: `Out ${Math.round(ago / 3600e3)} h ago`, soon: false};
+    return {txt: "Out", soon: false};
+  }
+  const m = Math.round(d / 60e3);
+  if (m < 60) return {txt: `in ${m} min`, soon: true};
+  const h = Math.floor(m / 60), mm = m % 60;
+  if (h < 24) return {txt: mm && h < 10 ? `in ${h} h ${mm} min` : `in ${h} h`, soon: h < 3};
+  const days = Math.round(d / 86400e3);
+  return {txt: `in ${days} day${days === 1 ? "" : "s"}`, soon: false};
+}
+const epLabel = (a, b) => !a ? "" : (a === b ? `Ep ${a}` : `Ep ${a}–${b}`);
+function tagsHtml(x) {
+  const out = [];
+  if (x.fl & F.PREMIERE) out.push('<span class="tag tag-new">Premiere</span>');
+  if (x.fl & F.RETURN) out.push('<span class="tag tag-new">Returns</span>');
+  if (x.fl & F.FINALE) out.push(x.fl & F.EST ? '<span class="tag tag-end est">Likely finale</span>' : '<span class="tag tag-end">Finale</span>');
+  if (x.fl & F.BATCH) out.push(`<span class="tag tag-batch">All ${x.s.e ? x.s.e + " " : ""}episodes</span>`);
+  if (x.fl & F.FILM) out.push('<span class="tag tag-batch">Film</span>');
+  return out.join("");
+}
+const isPast = x => x.ms != null ? x.ms <= now() : x.date < todayKey();
+
+/* ── Filtering ─────────────────────────────────────────────────────────── */
+function matches(s) {
+  if (state.plats.size && !state.plats.has(s.p) && !(s.al || []).some(p => state.plats.has(p))) return false;
+  if (state.mineOnly && !state.mine.has(s.i)) return false;
+  if (state.q) {
+    const hay = [s.t, s.ty, s.st, s.g, s.s].filter(Boolean).join(" ").toLowerCase();
+    if (!state.q.split(/\s+/).every(w => hay.includes(w))) return false;
+  }
+  return true;
+}
+const filtersActive = () => state.plats.size || state.mineOnly || state.q;
+
+function renderFilters() {
+  const counts = {};
+  SHOWS.forEach(s => { counts[s.p] = (counts[s.p] || 0) + 1; });
+  const chips = P.platforms.map(p => `<button type="button" class="chip" data-plat="${esc(p)}" aria-pressed="${state.plats.has(p)}" style="--pc:var(${PLAT_VAR[p]})"><span class="dot" aria-hidden="true"></span>${esc(PLAT_NAME(p))}<span class="n">${counts[p] || 0}</span></button>`).join("");
+  $("#filters").innerHTML =
+    `<button type="button" class="chip" data-plat="" aria-pressed="${!state.plats.size}">All platforms</button>${chips}` +
+    `<span class="sep" aria-hidden="true"></span>` +
+    `<button type="button" class="chip chip-star" id="mine-chip" aria-pressed="${state.mineOnly}">${ICON.star}My list<span class="n">${state.mine.size}</span></button>` +
+    (filtersActive() ? `<button type="button" class="clear-btn" id="clear-filters">Clear filters</button>` : "");
+}
+
+/* ── Schedule ──────────────────────────────────────────────────────────── */
+/* Cover art. Images load from AniList's CDN; one that fails is remembered and the slot falls
+   back to the plain design, which has its own validated contrast. */
+const ART_FAILED = new Set();
+const prefersMore = () => { try { return matchMedia("(prefers-contrast: more)").matches; } catch (e) { return false; } };
+const artOn = () => state.art == null ? !prefersMore() : !!state.art;
+const hasArt = s => !!(s.im && !ART_FAILED.has(s.im));
+function artBits(s) {
+  if (!hasArt(s)) return {cls: "", style: "", img: ""};
+  const srcset = s.ix ? ` srcset="${esc(s.im)} 230w, ${esc(s.ix)} 460w" sizes="(max-width:1023px) 100vw, 13vw"` : "";
+  return {cls: " has-art", style: `;--scrim:${s.sa};--tone:${esc(s.ic || "#2a2142")}`,
+          img: `<img class="ep-art" src="${esc(s.im)}"${srcset} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`};
+}
+function thumbHtml(s, large) {
+  const img = hasArt(s) ? `<img src="${esc(large && s.ix ? s.ix : s.im)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : "";
+  return `<span class="thumb${large ? " lg" : ""}" style="--tone:${esc(s.ic || "#2a2142")}" aria-hidden="true">${img}</span>`;
+}
+document.addEventListener("error", e => {
+  const im = e.target;
+  if (!im || im.tagName !== "IMG" || !(im.classList.contains("ep-art") || im.closest(".thumb"))) return;
+  ART_FAILED.add(im.getAttribute("src"));
+  const li = im.closest(".has-art"); if (li) li.classList.remove("has-art");
+  im.remove();
+}, true);
+
+function entryHtml(x, past) {
+  const s = x.s, ep = epLabel(x.a, x.b), art = artBits(s);
+  const time = x.ms != null ? fmtTime(x.ms) : "Time TBA";
+  const label = `${s.t}${ep ? ", " + ep : ""}, ${time}${x.ms == null ? "" : " " + tzAbbr(x.ms)}, ${PLAT_NAME(s.p)}`;
+  return `<li class="ep${past ? " is-past" : ""}${state.mine.has(s.i) ? " is-mine" : ""}${art.cls}" style="--pc:var(${PLAT_VAR[s.p] || "--tba"})${art.style}">` +
+    `<a class="ep-btn" href="#show:${esc(s.i)}" data-show="${esc(s.i)}" aria-label="${esc(label)}">${art.img}` +
+    `<span class="ep-time${x.ms == null ? " tba" : ""}">${esc(time)}</span>` +
+    `<span class="ep-title">${esc(s.t)}</span>` +
+    `<span class="ep-meta">${ep ? `<span class="ep-num">${esc(ep)}</span>` : ""}<span class="ep-plat">${esc(PLAT_NAME(s.p))}</span>${tagsHtml(x)}</span>` +
+    `</a></li>`;
+}
+
+function weekItems(weekKey) {
+  const days = Array.from({length: 7}, (_, i) => addDays(weekKey, i));
+  const set = new Set(days);
+  const items = AIRS.filter(x => matches(x.s) && set.has(keyOf(x)));
+  return {days, items};
+}
+
+function renderSweep(days) {
+  const el = $("#sweep");
+  const hit = (P.markers || []).find(m => m.date >= days[0] && m.date <= days[6]);
+  if (!hit) { el.hidden = true; el.innerHTML = ""; return; }
+  el.hidden = false;
+  el.innerHTML = `<span aria-hidden="true">🔔</span><span>Crunchyroll usually announces its <b>${esc(hit.season)}</b> lineup around ${esc(md(hit.date))}. New titles for that season are added here by about ${esc(hit.sweepBy)}.</span>`;
+}
+
+function renderNextUp(inThisWeek) {
+  const el = $("#nextup");
+  if (!inThisWeek) { el.hidden = true; return; }
+  const t = now();
+  const next = AIRS.filter(x => x.ms != null && x.ms > t && matches(x.s)).sort((a, b) => a.ms - b.ms).slice(0, 3);
+  if (!next.length) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `<div class="nextup-label"><b>Next up</b><span>${esc(tzLong())}</span></div>` +
+    next.map(x => {
+      const cd = countdown(x.ms), ep = epLabel(x.a, x.b);
+      return `<a class="nu" href="#show:${esc(x.s.i)}" data-show="${esc(x.s.i)}" style="--pc:var(${PLAT_VAR[x.s.p]})">` +
+        `<span class="nu-bar" aria-hidden="true"></span><span class="nu-cd" data-cd="${x.ms}">${esc(cd.txt)}</span>` +
+        `<span class="nu-title">${esc(x.s.t)}</span>` +
+        `<span class="nu-meta">${esc([fmtTime(x.ms), ep, PLAT_NAME(x.s.p)].filter(Boolean).join(", "))}</span></a>`;
+    }).join("");
+}
+
+function renderSchedule() {
+  const tk = todayKey();
+  if (!state.week) state.week = clampWeek(tk);
+  const {days, items} = weekItems(state.week);
+  const inThisWeek = days.includes(tk);
+  if (!state.day || !days.includes(state.day)) state.day = inThisWeek ? tk : days[0];
+
+  // Bands = local hours that have at least one release this week; Time TBA last.
+  const band = x => x.ms != null ? zp(x.ms).h : 99;
+  const bands = [...new Set(items.map(band))].sort((a, b) => a - b);
+  const sortKey = x => x.ms != null ? zp(x.ms).h * 60 + zp(x.ms).mi : 9999;
+  const cells = new Map();
+  items.forEach(x => {
+    const k = keyOf(x) + "|" + band(x);
+    if (!cells.has(k)) cells.set(k, []);
+    cells.get(k).push(x);
+  });
+  cells.forEach(a => a.sort((p, q) => sortKey(p) - sortKey(q) || p.s.t.localeCompare(q.s.t)));
+
+  const t = now();
+  let html;
+  if (!items.length) {
+    html = emptyHtml(filtersActive() ? "Nothing matches these filters this week." : "No releases this week.", filtersActive());
+  } else {
+    const labels = `<div class="band-labels" aria-hidden="true"><div class="bl-head"></div>` +
+      bands.map((b, n) => `<div class="band-label" style="grid-row:${n + 2}">${esc(fmtHour(b))}</div>`).join("") + `</div>`;
+    const cols = days.map((d, di) => {
+      const isToday = d === tk;
+      let nowPlaced = !isToday;
+      const nDay = items.filter(x => keyOf(x) === d).length;
+      const groups = bands.map((b, n) => {
+        const list = cells.get(d + "|" + b) || [];
+        let lis = "";
+        list.forEach(x => {
+          if (!nowPlaced && x.ms != null && x.ms > t) {
+            lis += `<li class="nowline" aria-hidden="true">Now ${esc(fmtTime(t))}</li>`;
+            nowPlaced = true;
+          }
+          lis += entryHtml(x, isPast(x));
+        });
+        const isLastBand = n === bands.length - 1;
+        if (!nowPlaced && isToday && isLastBand && nDay) {   // everything today is already out
+          lis += `<li class="nowline" aria-hidden="true">Now ${esc(fmtTime(t))}</li>`;
+          nowPlaced = true;
+        }
+        return `<div class="band${list.length ? "" : " is-empty"}" style="grid-row:${n + 2}"${list.length ? "" : ' aria-hidden="true"'}>` +
+          (list.length ? `<h4 class="band-h">${esc(fmtHour(b))}</h4><ol class="eps">${lis}</ol>` : (lis ? `<ol class="eps">${lis}</ol>` : "")) + `</div>`;
+      }).join("");
+      return `<section class="day${isToday ? " is-today" : ""}${d === state.day ? " is-selected" : ""}" data-day="${d}" style="grid-column:${di + 2}" aria-labelledby="dh-${d}">` +
+        `<h3 class="day-h" id="dh-${d}"><span class="day-name">${WDS[di]}</span> <span class="day-date">${esc(md(d))}</span>` +
+        `${isToday ? '<span class="day-today">Today</span>' : ""}<span class="day-count">${nDay || ""}</span></h3>` +
+        (nDay ? groups : `<p class="day-empty">No releases</p>`) + `</section>`;
+    }).join("");
+    html = `<div class="week" style="--bands:${bands.length}">${labels}${cols}</div>`;
+  }
+  $("#week-wrap").innerHTML = html;
+
+  // Day strip for narrow screens
+  $("#daystrip").innerHTML = days.map((d, di) => {
+    const n = items.filter(x => keyOf(x) === d).length;
+    return `<button type="button" role="tab" class="ds${d === tk ? " is-today" : ""}" data-day="${d}" aria-selected="${d === state.day}" aria-label="${WDL[di]} ${md(d)}, ${n} release${n === 1 ? "" : "s"}">` +
+      `<b>${WDS[di]}</b><span>${kd(d).getUTCDate()}</span><small>${n || "–"}</small></button>`;
+  }).join("");
+
+  const d0 = kd(days[0]), d6 = kd(days[6]);
+  $("#wk-range").textContent = d0.getUTCMonth() === d6.getUTCMonth()
+    ? `${MON[d0.getUTCMonth()]} ${d0.getUTCDate()} – ${d6.getUTCDate()}, ${d6.getUTCFullYear()}`
+    : `${md(days[0])} – ${md(days[6])}, ${d6.getUTCFullYear()}`;
+  const ref = Date.UTC(d6.getUTCFullYear(), d6.getUTCMonth(), d6.getUTCDate(), 17);
+  $("#wk-meta").textContent = `${items.length} release${items.length === 1 ? "" : "s"}, times in ${tzLong(ref)}`;
+  $("#wk-prev").disabled = state.week <= MIN_WEEK;
+  $("#wk-next").disabled = state.week >= MAX_WEEK;
+  $("#wk-today").disabled = state.week === clampWeek(tk);
+  renderSweep(days);
+  renderNextUp(inThisWeek);
+
+  // Announced, no date yet
+  const un = SHOWS.filter((s, i) => !BY_SHOW[i].length && matches(s));
+  $("#unscheduled").innerHTML = un.length
+    ? `<div class="unscheduled"><b>Announced, date not set yet</b><ul>${un.map(s => `<li><a href="#show:${esc(s.i)}" data-show="${esc(s.i)}">${esc(s.t)}</a> (${esc(s.w || "TBA")}, ${esc(PLAT_NAME(s.p))})</li>`).join("")}</ul></div>`
+    : "";
+  announce(`${items.length} releases in the week of ${md(days[0])}`);
+}
+
+function emptyHtml(msg, withClear) {
+  return `<div class="empty"><b>${esc(msg)}</b>${withClear ? 'Try another platform, or clear the filters.<br><button type="button" class="btn" data-clear="1">Clear filters</button>' : "Try another week."}</div>`;
+}
+
+/* ── Up next ───────────────────────────────────────────────────────────── */
+function renderUpcoming() {
+  const t = now(), tk = todayKey(), horizon = t + 7 * 86400e3;
+  const lastKey = addDays(tk, 7);
+  const recent = AIRS.filter(x => x.ms != null && x.ms <= t && x.ms > t - 86400e3 && matches(x.s)).sort((a, b) => b.ms - a.ms);
+  const ahead = AIRS.filter(x => matches(x.s) && (x.ms != null ? (x.ms > t && x.ms <= horizon) : (x.date >= tk && x.date <= lastKey)));
+  const groups = new Map();
+  ahead.forEach(x => { const k = keyOf(x); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
+  const row = (x, past) => {
+    const ep = epLabel(x.a, x.b), cd = x.ms != null ? countdown(x.ms) : {txt: "", soon: false};
+    return `<li class="ag${past ? " is-past" : ""}" style="--pc:var(${PLAT_VAR[x.s.p]})"><a class="ag-btn" href="#show:${esc(x.s.i)}" data-show="${esc(x.s.i)}">` +
+      `<span class="ag-time${x.ms == null ? " tba" : ""}">${esc(x.ms != null ? fmtTime(x.ms) : "Time TBA")}</span><span class="ag-bar" aria-hidden="true"></span>` +
+      `<span class="ag-main">${thumbHtml(x.s)}<span class="ag-text"><span class="ag-title">${esc(x.s.t)}</span><span class="ag-sub">${ep ? `<span>${esc(ep)}</span>` : ""}<span>${esc(PLAT_NAME(x.s.p))}</span>${tagsHtml(x)}</span></span></span>` +
+      `<span class="ag-cd${cd.soon ? " soon" : ""}"${x.ms != null ? ` data-cd="${x.ms}"` : ""}>${esc(cd.txt)}</span></a></li>`;
+  };
+  const dayTitle = k => k === tk ? "Today" : k === addDays(tk, 1) ? "Tomorrow" : WDL[wdIdx(k)];
+  let html = "";
+  if (recent.length) html += `<section class="agenda-day"><h3 class="agenda-h">Out in the last 24 hours</h3><ol class="agenda">${recent.map(x => row(x, true)).join("")}</ol></section>`;
+  [...groups.keys()].sort().forEach(k => {
+    const list = groups.get(k).sort((a, b) => (a.ms ?? Infinity) - (b.ms ?? Infinity) || a.s.t.localeCompare(b.s.t));
+    html += `<section class="agenda-day"><h3 class="agenda-h">${esc(dayTitle(k))} <span>${esc(md(k))}</span></h3><ol class="agenda">${list.map(x => row(x, false)).join("")}</ol></section>`;
+  });
+  $("#agenda").innerHTML = html || emptyHtml(filtersActive() ? "Nothing in the next seven days matches these filters." : "Nothing is scheduled for the next seven days.", filtersActive());
+  $("#up-sub").textContent = `Releases in the next seven days, with what came out in the last 24 hours. Times in ${tzLong()}.`;
+  announce(`${ahead.length} releases in the next seven days`);
+}
+
+/* ── All shows ─────────────────────────────────────────────────────────── */
+function statusOf(i) {
+  const rel = BY_SHOW[i], s = SHOWS[i], t = now(), tk = todayKey();
+  if (!rel.length) return {st: "tba"};
+  const isDone = x => x.ms != null ? x.ms <= t : x.date < tk;
+  const next = rel.find(x => !isDone(x)) || null;
+  const aired = rel.filter(isDone);
+  const lastEp = aired.reduce((m, x) => Math.max(m, x.b || 0), 0);
+  if (!aired.length) {
+    // A run carried in from last year's page is already airing: its episodes continue.
+    if (s.c) return {st: "airing", next, lastEp: rel[0].a ? rel[0].a - 1 : 0};
+    return {st: "upcoming", next, first: rel[0], lastEp};
+  }
+  if (!next) return {st: "finished", last: rel[rel.length - 1], lastEp};
+  return {st: "airing", next, lastEp};
+}
+const STATUS = [["airing", "Airing now"], ["upcoming", "Starting soon"], ["tba", "Date not announced"], ["finished", "Finished"]];
+
+function whenText(x, prefix) {
+  if (!x) return "";
+  if (x.ms == null) { return `${prefix} ${WDS[wdIdx(x.date)]} ${md(x.date)}, time TBA`; }
+  const k = zp(x.ms).key, tk = todayKey();
+  const day = k === tk ? "today" : k === addDays(tk, 1) ? "tomorrow" : `${WDS[wdIdx(k)]} ${md(k)}`;
+  return `${prefix} ${day}, ${fmtTime(x.ms)}`;
+}
+
+function renderShows() {
+  const rows = SHOWS.map((s, i) => ({s, i, ...statusOf(i)})).filter(r => matches(r.s));
+  const counts = {all: rows.length};
+  STATUS.forEach(([k]) => counts[k] = rows.filter(r => r.st === k).length);
+  $("#status-seg").innerHTML = [["all", "All"], ...STATUS].map(([k, lbl]) =>
+    `<button type="button" data-status="${k}" aria-pressed="${state.status === k}">${esc(lbl === "Date not announced" ? "Date TBA" : lbl)}<span class="n">${counts[k] || 0}</span></button>`).join("");
+  $("#sort").value = state.sort;
+  const exp = $("#export-mine");
+  exp.hidden = !state.mine.size;
+
+  const sortFns = {
+    title: (a, b) => a.s.t.localeCompare(b.s.t),
+    start: (a, b) => (BY_SHOW[a.i][0] ? keyOf(BY_SHOW[a.i][0]) : "9") .localeCompare(BY_SHOW[b.i][0] ? keyOf(BY_SHOW[b.i][0]) : "9") || a.s.t.localeCompare(b.s.t),
+    next: (a, b) => {
+      const ka = a.next ? (a.next.ms ?? kd(a.next.date).getTime()) : (a.last ? -(a.last.ms ?? kd(a.last.date).getTime()) : 0);
+      const kb = b.next ? (b.next.ms ?? kd(b.next.date).getTime()) : (b.last ? -(b.last.ms ?? kd(b.last.date).getTime()) : 0);
+      return ka - kb || a.s.t.localeCompare(b.s.t);
+    }
+  };
+  let html = "";
+  STATUS.forEach(([k, label]) => {
+    if (state.status !== "all" && state.status !== k) return;
+    const list = rows.filter(r => r.st === k).sort(sortFns[state.sort] || sortFns.next);
+    if (!list.length) return;
+    html += `<section class="dir-group" data-status="${k}"><h3 class="dir-h">${esc(label)} <span class="dir-count">${list.length}</span></h3><ul class="dir">${list.map(rowHtml).join("")}</ul></section>`;
+  });
+  $("#dir-wrap").innerHTML = html || emptyHtml("No shows match.", filtersActive());
+  announce(`${rows.length} shows`);
+}
+
+function rowHtml(r) {
+  const s = r.s;
+  let when = "";
+  if (r.st === "airing") when = whenText(r.next, "Next");
+  else if (r.st === "upcoming") when = whenText(r.next, (r.next.fl & (F.BATCH | F.FILM)) ? "Out" : "Starts");
+  else if (r.st === "tba") when = s.w || "Date not announced";
+  else if (r.last) when = `Ended ${md(keyOf(r.last))}`;
+  const soon = r.next && r.next.ms != null && r.next.ms - now() < 3 * 3600e3;
+  let prog = "";
+  if (s.num && s.e && r.st !== "tba" && s.k !== "once") {
+    const pct = Math.min(100, Math.round(100 * (r.lastEp || 0) / s.e));
+    prog = `<span class="prog"><span>${r.lastEp ? `Ep ${r.lastEp} of ${s.e}` : `${s.e} episodes`}${s.ec ? "" : " (est.)"}</span><span class="prog-bar"><i style="width:${pct}%"></i></span></span>`;
+  } else if (s.k === "once" && s.e) {
+    prog = `<span class="prog"><span>${s.e} episode${s.e === 1 ? "" : "s"} at once</span></span>`;
+  } else {
+    prog = `<span class="prog"></span>`;
+  }
+  const sub = [s.ty, s.g].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("");
+  const mine = state.mine.has(s.i);
+  return `<li class="dir-row" id="show:${esc(s.i)}" style="--pc:var(${PLAT_VAR[s.p]})">` +
+    `<button type="button" class="star" data-star="${esc(s.i)}" aria-pressed="${mine}" aria-label="${mine ? "Remove" : "Add"} ${esc(s.t)} ${mine ? "from" : "to"} My list">${ICON.star}</button>` +
+    `<a class="dir-link" href="#show:${esc(s.i)}" data-show="${esc(s.i)}">${thumbHtml(s)}<span class="dir-text"><span class="dir-title">${esc(s.t)}</span><span class="dir-sub">${sub}</span></span></a>` +
+    `<span class="dir-plat">${esc(PLAT_NAME(s.p))}${(s.al || []).length ? ", " + esc(s.al.join(", ")) : ""}</span>` +
+    `<span class="dir-when">${soon ? `<span class="soon">${esc(when)}</span>` : esc(when)}</span>${prog}</li>`;
+}
+
+/* ── Show detail ───────────────────────────────────────────────────────── */
+const dlg = $("#detail");
+const isOpen = d => !!(d.open || d.hasAttribute("open"));
+function platformLink(s) {
+  const q = encodeURIComponent(s.t);
+  const host = (() => { try { return new URL(s.u).hostname; } catch (e) { return ""; } })();
+  const own = {"Crunchyroll": "crunchyroll.com", "Netflix": "netflix.com", "Hulu": "hulu.com", "HIDIVE": "hidive.com", "Prime Video": "amazon.com", "Disney+": "disneyplus.com"}[s.p];
+  if (own && host.endsWith(own)) return s.u;
+  const search = {
+    "Crunchyroll": `https://www.crunchyroll.com/search?q=${q}`,
+    "Netflix": `https://www.netflix.com/search?q=${q}`,
+    "Prime Video": `https://www.amazon.com/s?k=${q}&i=instant-video`
+  }[s.p];
+  return search || (s.p !== "TBA" ? `https://www.justwatch.com/us/search?q=${q}` : "");
+}
+function scheduleText(i) {
+  const s = SHOWS[i], rel = BY_SHOW[i];
+  if (!rel.length) return s.w ? `Expected ${s.w}` : "Date not announced";
+  if (s.k === "once") return rel[0].ms != null ? `${WDL[wdIdx(keyOf(rel[0]))]} ${md(keyOf(rel[0]))}, ${fmtTime(rel[0].ms)}` : `${md(rel[0].date)}, time TBA`;
+  const upcoming = rel.filter(x => !isPast(x));
+  const ref = upcoming[0] || rel[rel.length - 1];
+  const days = [...new Set(rel.slice(-4).map(x => WDL[wdIdx(keyOf(x))] + "s"))];
+  return `${days.join(" and ")}${ref.ms != null ? ", " + fmtTime(ref.ms) : ", time TBA"}`;
+}
+function openShow(id, opener) {
+  const i = byId.get(id);
+  if (i == null) return;
+  const s = SHOWS[i], st = statusOf(i), rel = BY_SHOW[i];
+  const pv = PLAT_VAR[s.p] || "--tba";
+  const statusLine = {
+    airing: `Airing now${st.lastEp && s.num ? `, ${s.e ? `episode ${st.lastEp} of ${s.e}${s.ec ? "" : " (estimated)"}` : `episode ${st.lastEp} out`}` : ""}`,
+    upcoming: rel[0] && (rel[0].fl & (F.BATCH | F.FILM)) ? "Coming soon" : "Starting soon",
+    tba: "Announced, date not set",
+    finished: st.last ? `Finished ${md(keyOf(st.last))}` : "Finished"
+  }[st.st];
+  let next = "";
+  if (st.next) {
+    const x = st.next, ep = epLabel(x.a, x.b);
+    const cd = x.ms != null ? countdown(x.ms) : null;
+    next = `<div class="sh-next" style="--pc:var(${pv})"><span class="bar" aria-hidden="true"></span>` +
+      (cd ? `<span class="cd" data-cd="${x.ms}">${esc(cd.txt)}</span>` : `<span class="cd">Time TBA</span>`) +
+      `<span class="when">${esc(whenText(x, "").trim().replace(/^./, c => c.toUpperCase()))}${x.ms != null ? " " + esc(tzAbbr(x.ms)) : ""}</span>` +
+      `<span class="sub">${esc([ep, PLAT_NAME(s.p)].filter(Boolean).join(" on "))}${tagsHtml(x) ? " " : ""}${tagsHtml(x)}</span></div>`;
+  }
+  const watch = platformLink(s);
+  const mine = state.mine.has(s.i);
+  const hasFuture = rel.some(x => !isPast(x));
+  const facts = [
+    ["Schedule", scheduleText(i)],
+    ["Platform", PLAT_NAME(s.p) + ((s.al || []).length ? `, also on ${s.al.join(", ")}` : "")],
+    ["Episodes", s.k === "once" ? (s.e ? `${s.e}, all at once` : "Single release") : (s.e ? `${s.e}${s.ec ? "" : " (estimated)"}` : "Not announced")],
+    ["Series", s.ty], ["Studio", s.st], ["Genres", s.g],
+    ["Time", s.nt ? "Not published yet" : (s.tc ? "Confirmed against a release" : "Estimated from tracked releases")]
+  ].filter(([, v]) => v);
+  const upcomingList = rel.filter(x => !isPast(x)).slice(0, 8);
+  const shownList = upcomingList.length ? upcomingList : rel.slice(-4);
+  const relHtml = shownList.length ? `<h3 class="sh-h">${upcomingList.length ? "Upcoming releases" : "Last releases"}</h3><ul class="rel">` +
+    shownList.map(x => `<li class="${isPast(x) ? "is-past" : ""}"><span>${esc(x.ms != null ? `${WDS[wdIdx(keyOf(x))]} ${md(keyOf(x))}, ${fmtTime(x.ms)}` : `${WDS[wdIdx(x.date)]} ${md(x.date)}, time TBA`)}</span><span class="r-ep">${esc(epLabel(x.a, x.b) || (x.fl & F.BATCH ? "All episodes" : ""))}</span></li>`).join("") + `</ul>` : "";
+  const q = encodeURIComponent(s.t);
+  const moreLinks = [
+    s.u && !/crunchyroll\.com|netflix\.com|hulu\.com|hidive\.com|amazon\.com|disneyplus\.com/.test(s.u) ? `<a href="${esc(s.u)}" target="_blank" rel="noopener">Release times (${esc(new URL(s.u).hostname.replace(/^www\./, ""))})</a>` : "",
+    `<a href="https://myanimelist.net/anime.php?q=${q}" target="_blank" rel="noopener">MyAnimeList</a>`,
+    `<a href="${s.ai ? `https://anilist.co/anime/${s.ai}` : `https://anilist.co/search/anime?search=${q}`}" target="_blank" rel="noopener">AniList</a>`
+  ].filter(Boolean).join("");
+  dlg.innerHTML =
+    `<div class="sh-top"><span class="sh-plat" style="--pc:var(${pv})"><i aria-hidden="true"></i>${esc(PLAT_NAME(s.p))}</span>` +
+    `<button type="button" class="icon-btn sh-close" data-close aria-label="Close">${ICON.close}</button></div>` +
+    `<div class="sh-body"><div class="sh-hero">${thumbHtml(s, true)}<div><h2 class="sh-title" id="sh-title">${esc(s.t)}</h2><p class="sh-status">${esc(statusLine)}${s.n ? `. ${esc(s.n)}` : ""}</p></div></div>` +
+    next +
+    `<div class="sh-actions">` +
+    (watch ? `<a class="btn btn-primary" href="${esc(watch)}" target="_blank" rel="noopener">${ICON.play}${s.p === "TBA" ? "Find where to watch" : "Watch on " + esc(s.p)}</a>` : "") +
+    (hasFuture ? `<button type="button" class="btn" data-ics="${esc(s.i)}">${ICON.cal}Add to calendar</button>` : "") +
+    `<button type="button" class="btn" data-star="${esc(s.i)}" aria-pressed="${mine}">${ICON.star}<span>${mine ? "In My list" : "Add to My list"}</span></button>` +
+    (LINKABLE ? `<button type="button" class="btn" data-copy="${esc(s.i)}">${ICON.link}Copy link</button>` : "") + `</div>` +
+    `<dl class="facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` +
+    (s.s ? `<h3 class="sh-h">Story</h3><p class="syn">${esc(s.s)}</p>` : "") +
+    relHtml +
+    `<h3 class="sh-h">More about this show</h3><div class="links">${moreLinks}</div>` +
+    (s.cv ? `<details class="notes"><summary>Schedule research notes</summary><p>${esc(s.cv)}</p></details>` : "") +
+    `</div>`;
+  dlg._opener = opener || document.activeElement;
+  if (typeof dlg.showModal === "function") { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute("open", "");
+  const c = dlg.querySelector("[data-close]"); if (c) c.focus();
+}
+function closeShow() {
+  if (typeof dlg.close === "function" && dlg.open) dlg.close();
+  else if (dlg.hasAttribute("open")) { dlg.removeAttribute("open"); dlg.dispatchEvent(new Event("close")); }
+}
+dlg.addEventListener("close", () => {
+  if (location.hash.startsWith("#show:")) setUrl("#" + state.view, false);
+  const o = dlg._opener; if (o && document.contains(o) && o.focus) o.focus();
+});
+dlg.addEventListener("click", e => { if (e.target === dlg) closeShow(); });
+
+/* ── Calendar files (RFC 5545) ─────────────────────────────────────────── */
+const icsEsc = v => String(v).replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+function icsFold(line) {   // ≤75 octets per physical line; never split a UTF-8 sequence
+  const out = []; let cur = "", n = 0, lim = 75;
+  for (const ch of line) {
+    const cp = ch.codePointAt(0), b = cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+    if (n + b > lim) { out.push(cur); cur = ""; n = 0; lim = 74; }
+    cur += ch; n += b;
+  }
+  out.push(cur);
+  return out.join("\r\n ");
+}
+const icsStamp = ms => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+function buildIcs(ids) {
+  const t = now(), lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Anime Release Calendar//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    `X-WR-CALNAME:${icsEsc(ids.length === 1 ? SHOWS[byId.get(ids[0])].t : "My anime releases")}`];
+  let n = 0;
+  ids.forEach(id => {
+    const i = byId.get(id), s = SHOWS[i];
+    BY_SHOW[i].filter(x => !isPast(x) || (x.ms != null && x.ms > t - 3600e3)).forEach(x => {
+      const ep = epLabel(x.a, x.b);
+      const day = keyOf(x).replace(/-/g, "");
+      lines.push("BEGIN:VEVENT", `UID:${s.i}-${x.a || day}@anime-release-calendar`, `DTSTAMP:${icsStamp(t)}`);
+      if (x.ms != null) lines.push(`DTSTART:${icsStamp(x.ms)}`, `DTEND:${icsStamp(x.ms + 30 * 60e3)}`);
+      else lines.push(`DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${addDays(x.date, 1).replace(/-/g, "")}`);
+      lines.push(`SUMMARY:${icsEsc(s.t + (ep ? ` (${ep})` : ""))}`,
+        `DESCRIPTION:${icsEsc(`Streaming on ${PLAT_NAME(s.p)}. From the Anime Release Calendar, updated ${P.built}. Release times can change; check the platform.`)}`,
+        "TRANSP:TRANSPARENT");
+      const w = platformLink(s); if (w) lines.push(`URL:${w}`);
+      lines.push("END:VEVENT");
+      n++;
+    });
+  });
+  lines.push("END:VCALENDAR");
+  return {text: lines.map(icsFold).join("\r\n") + "\r\n", count: n};
+}
+function downloadIcs(ids, name) {
+  const {text, count} = buildIcs(ids);
+  if (!count) { toast("No upcoming releases to add"); return; }
+  const url = URL.createObjectURL(new Blob([text], {type: "text/calendar;charset=utf-8"}));
+  const a = document.createElement("a"); a.href = url; a.download = name + ".ics";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast(`Calendar file with ${count} release${count === 1 ? "" : "s"} downloaded`);
+}
+window.__arc = {buildIcs, icsFold, statusOf: i => statusOf(i), state};   // for tests
+
+/* ── Settings ──────────────────────────────────────────────────────────── */
+const TZ_LIST = [
+  ["America/New_York", "Eastern"], ["America/Chicago", "Central"], ["America/Denver", "Mountain"], ["America/Phoenix", "Arizona"],
+  ["America/Los_Angeles", "Pacific"], ["America/Anchorage", "Alaska"], ["Pacific/Honolulu", "Hawaii"], ["America/Halifax", "Atlantic"],
+  ["America/St_Johns", "Newfoundland"], ["America/Mexico_City", "Mexico City"], ["UTC", "UTC"], ["Europe/London", "London"],
+  ["Europe/Paris", "Central Europe"], ["Asia/Tokyo", "Japan"], ["Australia/Sydney", "Sydney"]];
+const setDlg = $("#settings");
+function openSettings() {
+  const sel = $("#tz-select");
+  sel.innerHTML = `<option value="auto">Automatic (${esc(DETECTED.replace(/_/g, " "))})</option>` +
+    TZ_LIST.map(([z, n]) => `<option value="${z}">${esc(n)} (${esc(z.replace(/_/g, " "))})</option>`).join("") +
+    (state.tz !== "auto" && !TZ_LIST.some(([z]) => z === state.tz) ? `<option value="${esc(state.tz)}">${esc(state.tz)}</option>` : "");
+  sel.value = state.tz;
+  setDlg.querySelectorAll('input[name="clock"]').forEach(r => { r.checked = (r.value === "24") === !!state.h24; });
+  $("#tz-hint").textContent = `Currently ${tzLong()}.`;
+  $("#art-toggle").checked = artOn();
+  if (typeof setDlg.showModal === "function") setDlg.showModal(); else setDlg.setAttribute("open", "");
+}
+$("#art-toggle").addEventListener("change", e => { state.art = e.target.checked; store.set("art", state.art); refresh(); });
+$("#settings-form").addEventListener("submit", e => { if (typeof setDlg.close !== "function") { e.preventDefault(); setDlg.removeAttribute("open"); } });
+$("#tz-select").addEventListener("change", e => { state.tz = e.target.value; store.set("tz", state.tz); FM = null; $("#tz-hint").textContent = `Currently ${tzLong()}.`; refresh(); });
+setDlg.querySelectorAll('input[name="clock"]').forEach(r => r.addEventListener("change", () => { state.h24 = r.value === "24" && r.checked; store.set("h24", state.h24); FM = null; refresh(); }));
+$("#tz-btn").addEventListener("click", openSettings);
+
+/* ── Views and routing ─────────────────────────────────────────────────── */
+const VIEWS = ["schedule", "upcoming", "shows", "guide"];
+// Without JS the "tabs" are in-page links over stacked sections; with JS they are real tabs.
+$(".tabs").setAttribute("role", "tablist");
+VIEWS.forEach(n => {
+  const tab = document.getElementById("tab-" + n), panel = document.getElementById(n);
+  tab.setAttribute("role", "tab"); tab.setAttribute("aria-controls", n);
+  panel.setAttribute("role", "tabpanel");
+});
+function setView(v) {
+  state.view = v;
+  VIEWS.forEach(n => {
+    const panel = document.getElementById(n), tab = document.getElementById("tab-" + n);
+    panel.hidden = n !== v;
+    tab.setAttribute("aria-selected", String(n === v));
+    tab.tabIndex = n === v ? 0 : -1;
+  });
+  $("#filters").parentElement.hidden = v === "guide";
+  refresh();
+}
+function refresh() {
+  document.documentElement.classList.toggle("no-art", !artOn());
+  $("#tz-label").textContent = tzAbbr();
+  renderFilters();
+  if (state.view === "schedule") renderSchedule();
+  else if (state.view === "upcoming") renderUpcoming();
+  else if (state.view === "shows") renderShows();
+}
+/* In-page navigation. Every "#…" link is handled here, not by the browser: inside an
+   embedded preview (an iframe built from the file's contents, as file viewers and mail
+   apps do) a bare "#view" link resolves against the host page and navigates the preview
+   away to a blank page. Updating the address bar is best-effort for the same reason —
+   sandboxed previews refuse history changes — so views never depend on it. */
+const BASE = location.href.split("#")[0];
+const LINKABLE = /^(https?|file):$/.test(location.protocol);
+function setUrl(hash, push) {
+  try { history[push ? "pushState" : "replaceState"](null, "", BASE + hash); }
+  catch (e) { /* sandboxed preview: the URL can't change, the view still does */ }
+}
+function go(hash, opener) {
+  setUrl(hash, true);
+  route(hash, opener);
+}
+function route(hash, opener) {
+  let h = String(hash || "").replace(/^#/, "");
+  try { h = decodeURIComponent(h); } catch (e) { /* malformed escape: use as is */ }
+  if (h.startsWith("show:")) {
+    if (!rendered) setView(state.view);
+    openShow(h.slice(5), opener);
+    return;
+  }
+  const plain = h.split(":")[0];
+  if (h && !VIEWS.includes(plain) && !/^g-/.test(h)) {   // a plain anchor, e.g. the skip link
+    const el = document.getElementById(h);
+    if (el) { if (!rendered) setView(state.view); if (el.scrollIntoView) el.scrollIntoView(); if (el.focus) el.focus({preventScroll: true}); return; }
+  }
+  if (/^g-/.test(h)) { if (isOpen(dlg)) closeShow(); setView("guide"); const el = document.getElementById(h); if (el && el.scrollIntoView) el.scrollIntoView(); return; }
+  const [v, arg] = h.split(":");
+  const target = VIEWS.includes(v) ? v : "schedule";
+  const weekArg = target === "schedule" && /^\d{4}-\d{2}-\d{2}$/.test(arg || "") ? arg : null;
+  if (isOpen(dlg)) {                   // Back from a show: close it and stay where you were
+    closeShow();
+    if (target === state.view && !weekArg && rendered) return;
+  }
+  if (weekArg) { state.week = clampWeek(weekArg); state.day = null; }
+  const changed = !rendered || target !== state.view || weekArg;
+  setView(target);
+  if (changed) window.scrollTo(0, 0);
+}
+let rendered = false;
+window.addEventListener("hashchange", () => route(location.hash));   // Back/Forward, typed URLs
+try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) { /* preview */ }
+window.addEventListener("load", () => { if (!/^#(g-|show:)/.test(location.hash)) window.scrollTo(0, 0); });
+
+/* ── Events ────────────────────────────────────────────────────────────── */
+let liveTimer = 0;
+function announce(msg) { clearTimeout(liveTimer); liveTimer = setTimeout(() => { $("#live").textContent = msg; }, 400); }
+function toast(msg) {
+  const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+}
+function toggleMine(id) {
+  if (state.mine.has(id)) state.mine.delete(id); else state.mine.add(id);
+  store.set("mine", [...state.mine]);
+  const on = state.mine.has(id);
+  document.querySelectorAll(`[data-star="${id}"]`).forEach(b => {
+    b.setAttribute("aria-pressed", String(on));
+    const span = b.querySelector("span"); if (span) span.textContent = on ? "In My list" : "Add to My list";
+    if (b.classList.contains("star")) b.setAttribute("aria-label", `${on ? "Remove" : "Add"} ${SHOWS[byId.get(id)].t} ${on ? "from" : "to"} My list`);
+  });
+  refresh();
+}
+function clearFilters() {
+  state.plats.clear(); state.mineOnly = false; state.q = ""; $("#q").value = "";
+  store.set("plats", []); store.set("mineOnly", false); refresh();
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("button, a");
+  if (!t) return;
+  if (t.dataset.plat !== undefined && t.classList.contains("chip")) {
+    const p = t.dataset.plat;
+    if (!p) state.plats.clear(); else if (state.plats.has(p)) state.plats.delete(p); else state.plats.add(p);
+    store.set("plats", [...state.plats]); refresh(); return;
+  }
+  if (t.id === "mine-chip") { state.mineOnly = !state.mineOnly; store.set("mineOnly", state.mineOnly); refresh(); return; }
+  if (t.id === "clear-filters" || t.dataset.clear) { clearFilters(); return; }
+  if (t.dataset.star) { e.preventDefault(); toggleMine(t.dataset.star); return; }
+  if (t.dataset.ics) { const s = SHOWS[byId.get(t.dataset.ics)]; downloadIcs([s.i], s.i); return; }
+  if (t.dataset.copy) {
+    const url = location.href.split("#")[0] + "#show:" + t.dataset.copy;
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast("Link copied"), () => toast(url));
+    return;
+  }
+  if (t.dataset.close !== undefined) { closeShow(); return; }
+  if (t.tagName === "A") {        // tabs, show links, guide contents, skip link
+    const href = t.getAttribute("href") || "";
+    if (href.charAt(0) === "#" && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      go(href, t);
+    }
+    return;
+  }
+  if (t.dataset.status) { state.status = t.dataset.status; store.set("status", state.status); renderShows(); return; }
+  if (t.classList.contains("ds")) { state.day = t.dataset.day; renderSchedule(); const b = $(`.ds[data-day="${state.day}"]`); if (b) b.focus(); return; }
+});
+$("#sort").addEventListener("change", e => { state.sort = e.target.value; store.set("sort", state.sort); renderShows(); });
+$("#export-mine").addEventListener("click", () => downloadIcs([...state.mine], "my-anime-releases"));
+$("#wk-prev").addEventListener("click", () => { state.week = clampWeek(addDays(state.week, -7)); state.day = null; renderSchedule(); });
+$("#wk-next").addEventListener("click", () => { state.week = clampWeek(addDays(state.week, 7)); state.day = null; renderSchedule(); });
+$("#wk-today").addEventListener("click", () => { state.week = clampWeek(todayKey()); state.day = null; renderSchedule(); });
+let qTimer = 0;
+$("#q").addEventListener("input", e => {
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => {
+    state.q = e.target.value.trim().toLowerCase();
+    if (state.q && state.view === "guide") { go("#shows"); return; }
+    refresh();
+  }, 120);
+});
+// Tabs: arrow keys move between views
+document.querySelector(".tabs").addEventListener("keydown", e => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const tabs = [...document.querySelectorAll(".tab")].filter(t => t.offsetParent !== null);
+  const i = tabs.indexOf(document.activeElement); if (i < 0) return;
+  e.preventDefault();
+  const n = tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+  n.focus(); n.click();
+});
+// Keyboard: "/" search, arrows change week on the schedule
+document.addEventListener("keydown", e => {
+  if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+  const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+  if (e.key === "/" && !typing) { e.preventDefault(); $("#q").focus(); return; }
+  if (typing || isOpen(dlg) || isOpen(setDlg) || state.view !== "schedule") return;
+  if (document.activeElement && document.activeElement.closest(".tabs, .daystrip")) return;
+  if (e.key === "ArrowLeft" && !$("#wk-prev").disabled) $("#wk-prev").click();
+  if (e.key === "ArrowRight" && !$("#wk-next").disabled) $("#wk-next").click();
+});
+
+/* ── Live countdowns ───────────────────────────────────────────────────── */
+let lastFull = now();
+setInterval(() => {
+  document.querySelectorAll("[data-cd]").forEach(el => {
+    const c = countdown(+el.dataset.cd); el.textContent = c.txt;
+    if (el.classList.contains("ag-cd")) el.classList.toggle("soon", c.soon);
+  });
+  if (now() - lastFull > 5 * 60e3 && !isOpen(dlg)) { lastFull = now(); refresh(); }   // move the now line, dim what just came out
+}, 30e3);
+
+/* ── Start ─────────────────────────────────────────────────────────────── */
+route(location.hash);
+rendered = true;
+})();
+</script>
+</body>
+</html>

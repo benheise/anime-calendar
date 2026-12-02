@@ -1013,7 +1013,11 @@ function statusOf(i) {
   const next = rel.find(x => !isDone(x)) || null;
   const aired = rel.filter(isDone);
   const lastEp = aired.reduce((m, x) => Math.max(m, x.b || 0), 0);
-  if (!aired.length) return {st: "upcoming", next, first: rel[0], lastEp};
+  if (!aired.length) {
+    // A run carried in from last year's page is already airing: its episodes continue.
+    if (s.c) return {st: "airing", next, lastEp: rel[0].a ? rel[0].a - 1 : 0};
+    return {st: "upcoming", next, first: rel[0], lastEp};
+  }
   if (!next) return {st: "finished", last: rel[rel.length - 1], lastEp};
   return {st: "airing", next, lastEp};
 }

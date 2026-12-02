@@ -157,7 +157,20 @@ The Nov 6 sweep read projections in three places and got all three wrong:
 Method that worked on Nov 19: fetch week timetables on **both sides** of a change
 (weeks 43–49), keep only `aired` SUB entries, and diff those. A time that moved by exactly
 an hour across Nov 1 means the row follows Japan; one that held still means a US clock;
-anything else is a schedule change (*Red River*, Nov 17).
+anything else is a schedule change — **if it holds for two weeks**.
+
+*Red River* is the counter-example, from that same sweep. Its single Nov 17 aired entry read
+1:35 PM EST, an hour later than the weeks before, and the row was moved and US-anchored on
+it. The next two aired entries (Nov 24, Dec 1) were back at 12:35 and 12:30, and the per-show
+page gave 12:30 for Dec 8. One aired entry is one release, exactly as with an observation
+(§1, Paw & Palaces). Change a slot only when two consecutive aired entries agree, and when
+only one has moved, note it in the caveat and re-check next sweep (*DARK MACHINE* moved
+1:15 → 12:45 → 12:55 PM across Nov 24 / Dec 1, and was set to 12:55 on the second).
+
+`animeschedule.net/sub?year=2026&week=NN` is the SUB-only timetable; each entry carries a
+`data-route` (the per-show slug), its status class and an ISO `<time datetime>` in the
+site's default Central time. The sheet's `URL` column mostly does not hold those slugs, so a
+diff needs a row → route map built by hand (the romaji title is the slug).
 
 ### Only an observed airing is really reliable
 
@@ -352,8 +365,13 @@ Sep 26 Japanese premiere) and counts (*TOUGEN ANKI* is 12, not the reported 24).
 AnimeSchedule's episode numbers drift from the calendar's by one, a skip or a double is
 almost always the reason.
 
-Its limits: the `episodes` headline can disagree with its own schedule (*Romelia*: 12 vs a
-schedule running to episode 24), the first page of nodes can be years old for long
+Its limits: **future nodes past the announced episodes are projections**, like any grid
+(§1). *Romelia* was kept at 24 back-to-back on Nov 19 because AniList's schedule ran to
+episode 24 in March, against its own headline of 12; the official site had announced on
+Oct 31 that Part 2 premieres in **April 2027**, so Part 1 ended at 12 on Dec 19. *TANK
+CHAIR* (12 episodes) and *Sgt. Frog* (cour 2 TBA) had AniList nodes running into 2027 too.
+When the headline count and the schedule disagree, search for a cour-2 date before believing
+the schedule. Also, the first page of nodes can be years old for long
 runners (*Case Closed*), and it is an aggregator, so `Count confirmed` stays blank unless
 a first-party or Wikipedia source agrees. It needs a User-Agent and allows ~30 requests a
 minute; batch with `id_in`.

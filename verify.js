@@ -1,6 +1,6 @@
 // End-to-end check of the built calendar in jsdom.
 //
-//   node verify.js [html] [YYYY-MM-DD]      (default: anime-calendar-2026.html, 2026-11-19)
+//   node verify.js [html] [YYYY-MM-DD]      (default: anime-calendar-2026.html, 2026-12-01)
 //
 // Runs the page with the clock pinned to 10:00 AM US Eastern on the given day, then checks:
 //   1. the no-JS fallback (what iOS Quick Look shows): static week, directory, guide;
@@ -13,7 +13,7 @@ const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
 const file = process.argv[2] || 'anime-calendar-2026.html';
-const todayIso = process.argv[3] || '2026-11-19';
+const todayIso = process.argv[3] || '2026-12-01';
 const html = fs.readFileSync(file, 'utf8');
 
 let fails = 0, passes = 0;
@@ -91,24 +91,38 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(text($('#tz-label')) === 'EST', `time zone label reads EST (got ${text($('#tz-label'))})`);
   ok($$('#filters .chip[data-plat]').length === 1 + JSON.parse(html.match(/"platforms":(\[[^\]]*\])/)[1]).length, 'one chip per platform plus All');
 
-  // ---- this week (clock pinned to Thu Nov 19, 10:00 AM ET)
+  // ---- this week (clock pinned to Tue Dec 1, 10:00 AM ET)
   section(`this week`);
   let w = week();
   const ep = (day, title, n) => { const e = find(day, title); return !!e && new RegExp(`Ep ${n}(?![\\d–])`).test(e.meta); };
   const tag = (day, title, re) => { const e = find(day, title); return !!e && re.test(e.meta); };
   console.log(`  ${w._range} — ${w._meta}`);
-  ok(w._range === 'Nov 16 – 22, 2026', 'opens on the current week');
+  ok(w._range === 'Nov 30 – Dec 6, 2026', 'opens on the current week');
   ok($('section.day.is-today') && $('section.day.is-today').dataset.day === todayIso, 'today column highlighted');
   ok($('#week-wrap .nowline'), 'now line drawn in today\'s column');
-  ok(find(w.Thu, 'FX Fighter Kurumi-chan').past, 'releases before now are dimmed');
-  ok(!find(w.Thu, 'The Ramparts of Ice Season 2').past, 'releases after now are not dimmed');
-  ok(!$('#nextup').hidden && text($('#nextup .nu-title')) === 'The Ramparts of Ice Season 2', 'Next up strip leads with the next release');
-  // Nov 19 sweep
+  ok(find(w.Tue, 'Suikoden: The Anime').past, 'releases before now are dimmed');
+  ok(!find(w.Tue, 'The Laid-Off Cheat-Granting Mage').past, 'releases after now are not dimmed');
+  ok(!$('#nextup').hidden && text($('#nextup .nu-title')).startsWith('The Laid-Off Cheat-Granting Mage'), 'Next up strip leads with the next release');
+  // Dec 1 sweep
+  ok(!has(w.Mon, 'Psyren'), 'Psyren off Mon Nov 30 (episode 7 delayed two weeks, to Dec 7)');
+  ok(has(w.Tue, 'Red River', '12:30 PM') && ep(w.Tue, 'Red River', 22), 'Red River Tue 12:30 PM, Ep 22 (follows Japan; Nov 17 slot was an outlier)');
+  ok(has(w.Tue, 'DARK MACHINE', '12:55 PM') && ep(w.Tue, 'DARK MACHINE', 8), 'DARK MACHINE Tue 12:55 PM, Ep 8 (was 1:15 PM)');
+  ok(has(w.Tue, 'Battle Spirits', '9:30 AM') && ep(w.Tue, 'Battle Spirits', 9), 'Battle Spirits Tue Dec 1, Ep 9');
+  ok(ep(w.Fri, 'A Certain Dark Item', 9) && !tag(w.Fri, 'A Certain Dark Item', /finale/i), 'A Certain Dark Item Fri Ep 9');
+  ok(ep(w.Sat, 'Black Clover Season 2', 10), 'Black Clover S2 Sat Ep 10');
+  ok(ep(w.Sat, 'Romelia War Chronicle', 10), 'Romelia Sat Ep 10');
+  ok(has(w.Sat, 'Case Closed', '7:30 AM'), 'Case Closed back Sat Dec 5');
+  ok(text($('#unscheduled')).includes('Spirit Circle'), 'Spirit Circle listed as announced without a date');
+
+  // Nov 19 sweep, held in place
+  await go('#schedule:2026-11-16'); w = week();
+  console.log(`  ${w._range} — ${w._meta}`);
+  ok(w._range === 'Nov 16 – 22, 2026', 'week of Nov 16');
   ok(has(w.Mon, 'Psyren', '9:30 AM') && ep(w.Mon, 'Psyren', 6), 'Psyren Mon 9:30 AM, Ep 6 (10:30 AM EDT reference restored)');
   ok(has(w.Mon, 'Reborn as a Goblin', '8:00 AM') && ep(w.Mon, 'Reborn as a Goblin', 7), 'Goblin Mon Ep 7 (two-episode premiere, Nov 9 off)');
   ok(has(w.Tue, 'Suikoden: The Anime', '9:30 AM') && ep(w.Tue, 'Suikoden', 7), 'Suikoden: The Anime Tue 9:30 AM, Ep 7');
   ok(has(w.Tue, 'Super Psychic Policeman Chojo', '9:30 AM'), 'Chojo Tue 9:30 AM (was 9:45)');
-  ok(has(w.Tue, 'Red River', '1:35 PM') && ep(w.Tue, 'Red River', 20), 'Red River Tue 1:35 PM, Ep 20 (new slot from Nov 17)');
+  ok(has(w.Tue, 'Red River', '12:30 PM') && ep(w.Tue, 'Red River', 20), 'Red River Tue 12:30 PM, Ep 20');
   ok(has(w.Sat, 'Case Closed', '7:30 AM') && !/Ep \d/.test(find(w.Sat, 'Case Closed').meta), 'Case Closed Sat 7:30 AM (US clock), unnumbered carryover');
   ok(has(w.Sat, 'Star Detective Precure!', '8:30 PM'), 'Star Detective Precure! Sat 8:30 PM (US clock)');
   ok(ep(w.Sat, 'A Tale of the Secret Saint', 9), 'Secret Saint Sat Ep 9 (two-episode premiere)');
@@ -118,18 +132,21 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(has(w.Wed, 'Paw & Palaces', '9:30 AM') && ep(w.Wed, 'Paw & Palaces', 10), 'Paw & Palaces Wed 9:30 AM, Ep 10 (Ben, Nov 18)');
   ok(!has(w.Sat, 'Paw & Palaces'), 'Paw & Palaces no longer on Saturday');
   ok(has(w.Fri, 'Cardfight', 'Time TBA') && tag(w.Fri, 'Cardfight', /Finale/), 'Cardfight!! Vanguard arc ends Fri Nov 20, time TBA');
-  ok(text($('#unscheduled')).includes('Spirit Circle'), 'Spirit Circle listed as announced without a date');
 
   // ---- other weeks
   section('other weeks');
   await click('#wk-next'); w = week();
   console.log(`  ${w._range} — ${w._meta}`);
-  ok(w._range === 'Nov 23 – 29, 2026', 'next week');
+  ok(w._range === 'Nov 23 – 29, 2026', 'next button moves a week');
+  ok(!has(w.Sat, 'Case Closed'), 'Case Closed off Sat Nov 28 (delayed)');
   ok(!has(w.Mon, 'Psyren'), 'Psyren off Mon Nov 23 (episode 7 delayed a week)');
   ok(has(w.Tue, 'Suikoden: The Anime', '9:30 AM') && ep(w.Tue, 'Suikoden', 8), 'Suikoden Tue Nov 24, Ep 8');
   ok($('#nextup').hidden, 'Next up strip only on the current week');
-  await click('#wk-next'); w = week();
-  ok(has(w.Mon, 'Psyren', '9:30 AM') && ep(w.Mon, 'Psyren', 7), 'Psyren Ep 7 on Mon Nov 30');
+  await go('#schedule:2026-12-07'); w = week();
+  console.log(`  ${w._range} — ${w._meta}`);
+  ok(has(w.Mon, 'Psyren', '9:30 AM') && ep(w.Mon, 'Psyren', 7), 'Psyren Ep 7 on Mon Dec 7');
+  ok(!has(w.Tue, 'Battle Spirits'), 'Battle Spirits off Tue Dec 8 (episode 10 delayed a week)');
+  ok(ep(w.Sat, 'A Wild Last Boss Appeared', 12) && tag(w.Sat, 'Wild Last Boss', /finale/i), 'Wild Last Boss S2 ends Sat Dec 12, Ep 12');
   await go('#schedule:2026-11-09'); w = week();
   console.log(`  ${w._range} — ${w._meta}`);
   ok(has(w.Tue, 'Suikoden: The Anime', '9:30 AM') && find(w.Tue, 'Suikoden').meta.includes('Ep 1–6') && tag(w.Tue, 'Suikoden', /Premiere/), 'Suikoden Tue Nov 10: episodes 1–6 at once, tagged Premiere');
@@ -160,8 +177,7 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(has(w.Sun, 'TANK CHAIR', '9:30 AM'), 'TANK CHAIR Sun 9:30 AM');
   ok(has(w.Thu, 'The Exiled Heavy Knight', '11:30 AM') && ep(w.Thu, 'Exiled', 19), 'Exiled Heavy Knight Thu 11:30 AM, Ep 19');
   ok(has(w.Fri, 'Sorry About My Little Brothers', '11:30 AM') && ep(w.Fri, 'Sorry About', 18), 'Sorry About My Little Brothers Ep 18 (after the Sep 25 break)');
-  // Red River actually landed 12:40 PM on Nov 3; the row holds the Nov 17 slot (see its caveat).
-  ok(has(w.Tue, 'Red River', '1:35 PM') && ep(w.Tue, 'Red River', 18), 'Red River Tue Ep 18');
+  ok(has(w.Tue, 'Red River', '12:30 PM') && ep(w.Tue, 'Red River', 18), 'Red River Tue Nov 3, 12:30 PM, Ep 18');
   ok(has(w.Tue, 'Bass X Machina', '3:00 AM') && find(w.Tue, 'Bass X').meta.includes('All 6 episodes'), 'Bass X Machina batch drop Tue 3:00 AM');
   ok(has(w.Fri, 'Cardfight', 'Time TBA'), 'Cardfight!! Vanguard listed as Time TBA');
   ok(has(w.Sat, 'Case Closed', '7:30 AM'), 'Case Closed Sat Nov 7, 7:30 AM after DST');
@@ -181,7 +197,14 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(ep(w.Fri, 'TOUGEN ANKI', 12) && tag(w.Fri, 'TOUGEN ANKI', /finale/i), 'TOUGEN ANKI ends Fri Dec 18 at episode 12');
   ok(ep(w.Sat, 'A Tale of the Secret Saint', 13) && tag(w.Sat, 'Secret Saint', /finale/i), 'Secret Saint ends Sat Dec 19, Ep 13');
   ok(ep(w.Sat, 'Magical Explorer', 13) && tag(w.Sat, 'Magical Explorer', /finale/i), 'Magical Explorer ends Sat Dec 19, Ep 13');
-  ok(has(w.Tue, 'Red River', '1:35 PM') && tag(w.Tue, 'Red River', /Finale/), 'Red River finale Tue Dec 15');
+  ok(has(w.Tue, 'Red River', '12:30 PM') && tag(w.Tue, 'Red River', /Finale/), 'Red River finale Tue Dec 15, 12:30 PM');
+  ok(has(w.Tue, 'Battle Spirits', '9:30 AM') && ep(w.Tue, 'Battle Spirits', 10), 'Battle Spirits Ep 10 Tue Dec 15');
+  ok(ep(w.Fri, 'A Certain Dark Item', 11) && tag(w.Fri, 'A Certain Dark Item', /finale/i), 'A Certain Dark Item ends Fri Dec 18, Ep 11 (was 10, Dec 11)');
+  ok(ep(w.Fri, 'Sgt. Frog', 12) && tag(w.Fri, 'Sgt. Frog', /finale/i), 'Sgt. Frog cour 1 ends Fri Dec 18, Ep 12');
+  ok(ep(w.Sat, 'Romelia War Chronicle', 12) && tag(w.Sat, 'Romelia', /finale/i), 'Romelia Part 1 ends Sat Dec 19, Ep 12');
+  ok(ep(w.Sat, 'Black Clover Season 2', 12) && !tag(w.Sat, 'Black Clover', /finale/i), 'Black Clover S2 Ep 12 Sat Dec 19, not a finale');
+  ok(ep(w.Sun, 'TANK CHAIR', 12) && tag(w.Sun, 'TANK CHAIR', /finale/i), 'TANK CHAIR ends Sun Dec 20, Ep 12');
+  ok(has(w.Tue, 'DARK MACHINE', '12:55 PM'), 'DARK MACHINE Tue Dec 15, 12:55 PM');
 
   await go('#schedule:2026-12-21'); w = week();
   console.log(`  ${w._range} — ${w._meta}`);
@@ -194,6 +217,9 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(ep(w.Fri, 'Tokyo Revengers', 13) && tag(w.Fri, 'Tokyo Revengers', /finale/i), 'Tokyo Revengers ends Fri Dec 25, Ep 13');
   ok(ep(w.Sat, 'Looking For a Zombie', 12) && tag(w.Sat, 'Zombie', /finale/i), 'Zombie ends Sat Dec 26');
   ok(ep(w.Sun, 'Blue Box Season 2', 12) && tag(w.Sun, 'Blue Box', /finale/i), 'Blue Box S2 ends Sun Dec 27');
+  ok(!has(w.Sat, 'Romelia'), 'Romelia off from Dec 26 (Part 2 in April 2027)');
+  ok(ep(w.Sat, 'Black Clover Season 2', 13), 'Black Clover S2 Ep 13 Sat Dec 26');
+  ok(!has(w.Fri, 'A Certain Dark Item') && !has(w.Fri, 'Sgt. Frog'), 'A Certain Dark Item and Sgt. Frog finished by Dec 25');
   await click('#wk-next'); w = week();
   ok(text($('#wk-range')) === 'Dec 28 – Jan 3, 2027' && $('#wk-next').disabled, 'last page is the week holding Dec 31');
   ok(!has(w.Tue, 'Suikoden'), 'Suikoden off Tue Dec 29 (year-end break; episode 13 TBA)');
@@ -244,8 +270,8 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(!$('#upcoming').hidden && $('#schedule').hidden, 'Up next view shown, schedule hidden');
   const heads = $$('#agenda .agenda-h').map(text);
   ok(heads[0] === 'Out in the last 24 hours' && heads[1].startsWith('Today'), `agenda starts with recent, then Today (${heads.slice(0, 2).join(' / ')})`);
-  ok(text($$('#agenda .agenda-day')[1].querySelector('.ag-title')) === 'The Ramparts of Ice Season 2', 'first upcoming release is Ramparts S2');
-  ok(text($('#agenda .agenda-day')).includes('FX Fighter Kurumi-chan'), 'FX Fighter Kurumi-chan under Out in the last 24 hours');
+  ok(text($$('#agenda .agenda-day')[1].querySelector('.ag-title')).startsWith('The Laid-Off Cheat-Granting Mage'), 'first upcoming release is the Laid-Off Mage');
+  ok(text($('#agenda .agenda-day')).includes('Suikoden: The Anime'), 'Suikoden under Out in the last 24 hours');
   ok(text($$('#agenda .agenda-day')[1].querySelector('.ag-cd')) === 'in 30 min', 'countdown reads in 30 min');
 
   // ---- show sheet
@@ -255,7 +281,7 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(dlg.open || dlg.hasAttribute('open'), 'deep link #show:id opens the sheet');
   ok(text($('#sh-title')) === "Devils' Crest", 'sheet title');
   const relRows = $$('#detail .rel li').map(text);
-  ok(relRows[0] && relRows[0].startsWith('Fri Nov 20, 7:00 AM') && relRows[0].endsWith('Ep 4'), `next release row (${relRows[0]})`);
+  ok(relRows[0] && relRows[0].startsWith('Fri Dec 4, 7:00 AM') && relRows[0].endsWith('Ep 6'), `next release row (${relRows[0]})`);
   ok($('#detail a.btn-primary') && /amazon\.com\/s\?k=Devils/.test($('#detail a.btn-primary').href), 'Watch on Prime Video links to a search');
   ok(/Prime exclusive/.test(text($('.sh-status'))), 'note shown under the title');
   ok(!/ · /.test(text($('#detail .facts'))), 'facts list has no middle-dot strings');
@@ -270,8 +296,8 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(ics.text.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0\r\n') && ics.text.endsWith('END:VCALENDAR\r\n'), 'VCALENDAR wrapper with CRLF');
   ok(!/[^\r]\n/.test(ics.text), 'every line ends in CRLF');
   ok(lines.every(l => bytes(l) <= 75), 'no physical line longer than 75 octets');
-  ok(ics.count === 9, `9 upcoming releases exported (got ${ics.count})`);
-  ok(ics.text.includes('DTSTART:20261120T120000Z') && ics.text.includes('SUMMARY:Devils\' Crest (Ep 4)'), 'Nov 20 7:00 AM EST = 12:00Z, Ep 4');
+  ok(ics.count === 7, `7 upcoming releases exported (got ${ics.count})`);
+  ok(ics.text.includes('DTSTART:20261204T120000Z') && ics.text.includes('SUMMARY:Devils\' Crest (Ep 6)'), 'Dec 4 7:00 AM EST = 12:00Z, Ep 6');
   const uids = ics.text.match(/^UID:.*$/gm);
   ok(uids.length === new Set(uids).size, 'UIDs are unique');
   ok(/^DTSTAMP:\d{8}T\d{6}Z$/m.test(ics.text) && /PRODID:/.test(ics.text), 'DTSTAMP and PRODID present');

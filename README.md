@@ -4,11 +4,15 @@
 
 A self-contained web page that shows when new anime episodes release on Crunchyroll,
 HIDIVE, Netflix, Hulu, Prime Video and Disney+ in North America, in the viewer's own
-time zone. It covers the Summer and Fall 2026 seasons, through December 31, 2026.
+time zone. There is one page per calendar year: 2026 (Summer and Fall) and 2027, which
+already holds the shows running into the new year and the 2027 titles announced so far.
+The main link shows the current year's page.
 
-`anime-calendar-2026.html` is the finished page: one flat file with every release
-embedded, no server and no external data. It is published to GitHub Pages at the link
-above, and the same file also works opened locally or sent as an attachment.
+`anime-calendar-2026.html` and `anime-calendar-2027.html` are the finished pages: flat files
+with every release embedded, no server and no external data. Both are published to GitHub
+Pages ([2026](https://benheise.github.io/anime-calendar/anime-calendar-2026.html),
+[2027](https://benheise.github.io/anime-calendar/anime-calendar-2027.html)), and the same
+files also work opened locally or sent as an attachment.
 
 ## What the page does
 
@@ -56,9 +60,11 @@ instant to the viewer's time zone. All scheduling rules live in one place, the b
 | `build_calendar.py` | Validates the workbook, computes releases, builds the page |
 | `calendar-template.html` | Page template: styles, platform colours, rendering |
 | `covers.py`, `covers.json` | Cover art: AniList matching and per-cover overlay measurement; the cached result the build embeds |
-| `anime-calendar-2026.html` | Built output (committed; CI checks it is current and publishes it to Pages) |
+| `anime-calendar-data-2027.xlsx` | The 2027 workbook. One workbook per calendar year; `anime-calendar-data.xlsx` is 2026 |
+| `anime-calendar-<year>.html` | Built output, one per workbook (committed; CI checks each is current and publishes them to Pages) |
 | `tests/test_build.py` | Unit tests for the schedule model, validation and rendering |
 | `verify.js` | Runs the built page in jsdom and checks views, routing, export and placements |
+| `smoke.js` | Year-independent jsdom check run on every other year's page |
 | `CLAUDE.md` | Operating notes for research sweeps: source hierarchy, DST rules, past failures |
 
 ## Usage
@@ -67,8 +73,8 @@ Requires Python 3.9+ and Node 22.
 
 ```sh
 make install       # pip install -r requirements.txt && npm ci
-make check         # validate the workbook
-make               # rebuild anime-calendar-2026.html
+make check         # validate every year's workbook
+make               # rebuild every anime-calendar-<year>.html
 make test          # unit tests, validation, and the jsdom check (what CI runs)
 ```
 
@@ -80,14 +86,16 @@ python3 build_calendar.py --today 2026-11-06 --out /tmp/page.html   # reproducib
 python3 build_calendar.py --dump-airings "Devils' Crest"            # every computed release
 python3 build_calendar.py --news                                    # scan Crunchyroll news
 python3 build_calendar.py --fetch-covers                            # match new rows on AniList, measure covers
-python3 build_calendar.py --new-year 2027                           # roll over to a new year
+python3 build_calendar.py --data anime-calendar-data-2027.xlsx      # build another year's page
+python3 build_calendar.py --new-year 2028                           # start a new year's workbook
 ```
 
 ## Publishing
 
-Every push to `main` runs CI (`.github/workflows/ci.yml`). When it passes, the committed
-`anime-calendar-2026.html` is deployed to GitHub Pages as `index.html`, so merging a data
-update is all it takes to publish it. The page computes "now" in the viewer's browser, so
+Every push to `main` runs CI (`.github/workflows/ci.yml`). When it passes, every committed
+`anime-calendar-<year>.html` is deployed to GitHub Pages under its own name, and the current
+year's page (US Eastern) also as `index.html`. A scheduled run on Jan 1 switches the main
+link to the new year. Merging a data update is all it takes to publish it. The page computes "now" in the viewer's browser, so
 it stays current between updates. A failing check blocks the deploy and leaves the last
 good version live.
 

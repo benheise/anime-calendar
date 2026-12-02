@@ -7,6 +7,10 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Re-publish on Jan 1 (06:00 UTC = 1:00 AM ET), so the main link switches to the new
+  # year's page even if nothing is pushed that day.
+  schedule:
+    - cron: "0 6 1 1 *"
 
 permissions:
   contents: read
@@ -35,8 +39,11 @@ jobs:
       - name: Unit tests
         run: python -m pytest -q
 
-      - name: Validate the workbook
-        run: python build_calendar.py --check
+      # One workbook per calendar year (CLAUDE.md §7): anime-calendar-data.xlsx is 2026,
+      # anime-calendar-data-<year>.xlsx after that. Each builds anime-calendar-<year>.html.
+      - name: Validate every year's workbook
+        run: |
+          for b in anime-calendar-data*.xlsx; do python build_calendar.py --check --data "$b"; done
 
       # verify.js asserts placements as of the sweep date, so build and check
       # against that pinned date rather than the day CI happens to run.
@@ -46,21 +53,44 @@ jobs:
       - name: Verify the page in jsdom
         run: node verify.js "$RUNNER_TEMP/calendar.html" 2026-12-01
 
-      - name: Committed page is up to date with the workbook and template
+      - name: Smoke-test every other year's page
         run: |
-          built=$(grep -o '<time datetime="[0-9-]*"' anime-calendar-2026.html | head -1 | grep -o '[0-9-]\{10\}')
-          python build_calendar.py --today "$built" --out "$RUNNER_TEMP/committed-check.html"
-          diff -q anime-calendar-2026.html "$RUNNER_TEMP/committed-check.html" \
-            || { echo "::error::anime-calendar-2026.html is stale. Run python3 build_calendar.py and commit the result."; exit 1; }
+          for b in anime-calendar-data-*.xlsx; do
+            [ -e "$b" ] || continue
+            y=${b#anime-calendar-data-}; y=${y%.xlsx}
+            python build_calendar.py --data "$b" --today 2026-12-01 --out "$RUNNER_TEMP/calendar-$y.html"
+            node smoke.js "$RUNNER_TEMP/calendar-$y.html" 2026-12-01
+          done
 
-      # Publish exactly the committed page, which the step above just proved is
-      # current. index.html gives the short URL; the original name keeps old links working.
+      - name: Committed pages are up to date with the workbooks and template
+        run: |
+          for b in anime-calendar-data*.xlsx; do
+            y=${b#anime-calendar-data-}; y=${y%.xlsx}; [ "$b" = anime-calendar-data.xlsx ] && y=2026
+            page="anime-calendar-$y.html"
+            [ -e "$page" ] || { echo "::error::$b has no committed $page. Build it and commit the result."; exit 1; }
+            built=$(grep -o '<time datetime="[0-9-]*"' "$page" | head -1 | grep -o '[0-9-]\{10\}')
+            python build_calendar.py --data "$b" --today "$built" --out "$RUNNER_TEMP/committed-$y.html"
+            diff -q "$page" "$RUNNER_TEMP/committed-$y.html" \
+              || { echo "::error::$page is stale. Run make build and commit the result."; exit 1; }
+          done
+
+      # Publish exactly the committed pages, which the step above just proved are current,
+      # each under its own name. index.html (the short URL) is the current year's page.
       - name: Stage the site
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           mkdir -p _site
-          cp anime-calendar-2026.html _site/index.html
-          cp anime-calendar-2026.html _site/anime-calendar-2026.html
+          cp anime-calendar-*.html _site/
+          # index.html is this year's page (US Eastern), or the latest earlier one.
+          year=$(TZ=America/New_York date +%Y)
+          main=""
+          for p in $(ls anime-calendar-[0-9]*.html | sort); do
+            y=${p#anime-calendar-}; y=${y%.html}
+            [ "$y" -le "$year" ] && main="$p"
+          done
+          [ -n "$main" ] || main=$(ls anime-calendar-[0-9]*.html | sort | head -1)
+          echo "index.html <- $main"
+          cp "$main" _site/index.html
 
       - name: Upload the site
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

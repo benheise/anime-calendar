@@ -354,9 +354,12 @@ def run(xlsx, year, refresh=False, log=print):
         log(f"  cover    {title!r}: overlay {e['scrim']}")
     if changed:
         wb.save(xlsx)
-    used = set()                                   # drop covers no row points at any more
-    for r in read_rows(xlsx):
-        v = str(r.get("AniList ID") or "").strip()
-        used.add(v[:-2] if v.endswith(".0") else v)
+    # Drop covers no row points at any more. covers.json is shared by every year's
+    # workbook beside it, so count the rows of all of them, not just this one.
+    used = set()
+    for book in sorted(xlsx.parent.glob("anime-calendar-data*.xlsx")):
+        for r in read_rows(book):
+            v = str(r.get("AniList ID") or "").strip()
+            used.add(v[:-2] if v.endswith(".0") else v)
     save(cache_path, {k: v for k, v in cache.items() if k in used})
     return review

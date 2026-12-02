@@ -338,3 +338,95 @@ def test_live_sheet_validates():
     errs, _ = bc.validate(rows, Y)
     assert errs == []
     assert bc.check_formulas(ROOT / "anime-calendar-data.xlsx") == []
+
+
+# ---------------------------------------------------------------- one workbook per year
+
+def test_workbook_year_comes_from_the_file_name():
+    assert bc.workbook_year("anime-calendar-data.xlsx") == 2026
+    assert bc.workbook_year("some/dir/anime-calendar-data-2027.xlsx") == 2027
+    assert bc.workbook_for(2027).name == "anime-calendar-data-2027.xlsx"
+    assert bc.workbook_for(2026).name == "anime-calendar-data.xlsx"
+
+
+def test_bare_year_is_an_undated_schedule():
+    assert bc.parse_when(row(Schedule="2027"), 2027)["kind"] == "undated"
+    assert bc.parse_when(row(Schedule="April 2027"), 2027)["kind"] == "undated"
+
+
+def test_carryover_with_first_episode_is_numbered_without_a_tag():
+    out = bc.releases(row(Schedule="Mon · Jan 4", Carryover="yes", First_episode=11, Episodes=3), 2027)
+    assert [x["a"] for x in out] == [11, 12, 13]
+    assert not flags(out[0]) and flags(out[-1]) == {"finale", "est"}
+
+
+def test_carry_forward_restarts_a_run_at_its_first_new_year_release():
+    r = row(Schedule="Mon · Oct 5", Episodes=13, Skip_dates="2026-11-02, 2026-11-23, 2027-01-11",
+            Double_dates="2026-10-05")
+    # Oct 5 (Ep 1–2) … with two skips, Ep 11 lands on Mon Dec 28, Ep 12 on Jan 4
+    old = bc.releases(r, 2026, horizon=D(2027, 6, 1))
+    first_new = next(x for x in old if x["day"] >= D(2027, 1, 1))
+    upd = bc.carry_forward(r, 2027)
+    assert upd["Schedule"] == f"Mon · Jan {first_new['day'].day}"
+    assert upd["First episode"] == first_new["a"]
+    assert upd["Episodes"] == 13 - (first_new["a"] - 1)
+    assert upd["Skip dates"] == "2027-01-11" and upd["Double dates"] is None
+    moved = dict(r, **upd)
+    new = bc.releases(moved, 2027)
+    assert [(x["day"], x["a"]) for x in new] == [(x["day"], x["a"]) for x in old if x["day"] >= D(2027, 1, 1)]
+
+
+def test_carry_forward_ignores_runs_that_end_in_the_old_year():
+    assert bc.carry_forward(row(Schedule="Fri · Oct 2", Episodes=12), 2027) is None
+    assert bc.carry_forward(row(Schedule="Saturdays", Carryover="yes"), 2027) is None
+
+
+def _year_book(path, rows):
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Shows"
+    cols = bc.REQUIRED_COLS + [c for c in bc.OPTIONAL_COLS if c not in bc.REQUIRED_COLS]
+    head = cols[:16] + ["Last Checked", "Check Interval (days)", "Next Check Due", "Status"]
+    head += [c for c in cols if c not in head]
+    ws.append(head)
+    for i, r in enumerate(rows, start=2):
+        ws.append([r.get(c) or None for c in head])
+    wb.save(path)
+    return head
+
+
+def test_new_year_keeps_running_and_undated_rows_and_fixes_formulas(tmp_path):
+    src = tmp_path / "anime-calendar-data.xlsx"
+    head = _year_book(src, [
+        row(Title="Ended", Schedule="Fri · Oct 2", Episodes=12),
+        row(Title="Long", Schedule="Mon · Oct 5", Episodes=24),
+        row(Title="Weekly", Schedule="Saturdays", Carryover="yes", Skip_dates="2026-11-28"),
+        row(Title="Weekly done", Schedule="Sundays", Carryover="yes", Explicit_end="2026-09-27"),
+        row(Title="Someday", Platform="TBA", Schedule="December 2026"),
+    ])
+    dst = bc.new_year(src, 2027, D(2026, 12, 1))
+    assert dst.name == "anime-calendar-data-2027.xlsx" and src.exists()
+    rows = {r["Title"]: r for r in bc.read_rows(dst)}
+    assert set(rows) == {"Long", "Weekly", "Someday"}
+    assert rows["Long"]["Schedule"] == "Mon · Jan 4" and rows["Long"]["First episode"] == 14
+    assert rows["Long"]["Episodes"] == 11 and bc.yes(rows["Long"]["Carryover"])
+    assert rows["Weekly"]["Skip dates"] == ""
+    assert bc.check_formulas(dst) == []
+    with pytest.raises(SystemExit):
+        bc.new_year(src, 2027, D(2026, 12, 1))       # never overwrite an existing year
+
+
+def test_static_snapshot_of_a_future_year_shows_its_first_week():
+    rows = [row(Schedule="Mon · Jan 4", Carryover="yes", First_episode=11, Episodes=3)]
+    payload = bc.build_payload(rows, 2027, D(2026, 12, 1))
+    head, count, _ = bc.static_week(payload, D(2026, 12, 1))
+    assert head == "Jan 4 – Jan 10, 2027" and count == 1
+
+
+def test_carried_run_counts_episodes_through_the_series_end_and_reads_as_airing():
+    rows = [row(Schedule="Mon · Jan 4", Carryover="yes", First_episode=11, Episodes=3)]
+    payload = bc.build_payload(rows, 2027, D(2026, 12, 1))
+    assert payload["shows"][0]["e"] == 13
+    assert bc.show_status(payload, 0, D(2026, 12, 1))[0] == "airing"
+    fresh = bc.build_payload([row(Schedule="Mon · Jan 4", Episodes=3)], 2027, D(2026, 12, 1))
+    assert bc.show_status(fresh, 0, D(2026, 12, 1))[0] == "upcoming"

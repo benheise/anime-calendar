@@ -1,7 +1,8 @@
 # Anime Calendar — operating notes
 
-Working rules for the Summer/Fall 2026 anime calendar (`anime-calendar-data.xlsx` →
-`build_calendar.py` → `anime-calendar-2026.html`). Every rule here was written after a
+Working rules for the anime release calendar. One workbook per calendar year
+(`anime-calendar-data.xlsx` is 2026, `anime-calendar-data-2027.xlsx` and later), each built
+by `build_calendar.py` into `anime-calendar-<year>.html` (§7, "One workbook per year"). Every rule here was written after a
 specific failure that Ben caught, not from theory. Read this before any sweep.
 
 ---
@@ -407,12 +408,12 @@ stream track).
 | Column | Meaning |
 |---|---|
 | `Platform` | One of Crunchyroll, HIDIVE, Netflix, Hulu, Prime Video, Disney+, TBA. **`Continuing` is retired** (Nov 6): it hid where a show streams. Put the real platform here and `yes` in `Carryover`. `--check` errors on it. |
-| `Schedule` | `Wed · Jul 8` dated · `Saturdays` weekly · `Fall 2026` undated · `Released Jun 19` past one-off · `All at once · Oct 20` scheduled batch drop (always tagged "All episodes", count or not) |
+| `Schedule` | `Wed · Jul 8` dated · `Saturdays` weekly · `Fall 2026` / `April 2027` / `2027` undated · `Released Jun 19` past one-off · `All at once · Oct 20` scheduled batch drop (always tagged "All episodes", count or not) |
 | `Skip dates` | ISO dates the show does NOT air. Each pushes the finale a week later. |
 | `Extra dates` | ISO dates it airs OUTSIDE its weekly slot (early premiere). Each comes out of the run's total. |
 | `Double dates` | ISO release dates that carry two episodes (two-episode premiere). Each counts 2 toward `Episodes`, so the run ends a week sooner. Replaces the old "Two-episode premiere" note. `date:N` carries N episodes, for a platform that posts a backlog when it picks a show up mid-season (`2026-11-10:6`, Suikoden). |
 | `First episode` | Starting episode number. Needed only for the second half of a split season (`Part 2`, `Cour 2`, `final part`, `Continuing cour` in `Type / Studio`), whose numbers are otherwise hidden because they may continue the first half's count. |
-| `Carryover` | `yes` for a series running in from an earlier season. Carryover rows show no episode numbers and no Premiere tag. |
+| `Carryover` | `yes` for a series running in from an earlier season. Carryover rows get no Premiere or Returns tag, and show episode numbers only when `First episode` is set (a run carried into a new year's workbook continues its numbering that way). |
 | `Also on` | A second supported platform carrying the same show (comma list). The platform filter matches it too. |
 | `US-anchored` | `yes` for US-clock drops (Netflix midnight PT) so they don't shift at DST |
 | `Time confirmed` | `yes` only when verified against an observed release or a first-party platform listing |
@@ -420,6 +421,59 @@ stream track).
 | `Note` | One short fact shown under the title in the show sheet ("Prime exclusive"). Not a place for hype ("Major return") or anything the page already shows (episode counts, "Now airing"). |
 | `Type / Studio` | `Kind · Studio` (e.g. `Sequel (S2) · MAPPA`). The page splits it at the last ` · ` into Series and Studio. |
 | `AniList ID` | The show's AniList entry (`anilist.co/anime/<id>`), used for cover art and the sheet's AniList link. `none` = checked, not on AniList (Dreamland, Bass X Machina). Filled by `--fetch-covers` for confident matches only; see "Cover art" below. |
+
+### One workbook per year (Ben, Dec 1)
+
+A workbook holds one calendar year: every `Schedule` date is read in that year, so a title
+starting in January 2027 cannot be written into the 2026 workbook. Until Dec 1 that limit
+meant 2027 facts were only listed in reports and caveats (*Romelia* Part 2, *Giant
+Ojosama*, *MARRIAGETOXIN* S2, *Slime* S4 Part 3, *One Piece*'s return, *Precure*'s finale),
+and nothing put them on a page.
+
+**Rule: when an update belongs to a year that has no workbook, create that year's workbook
+and record the update in it, in the same run.** Don't park it in a caveat or a report.
+
+**This overrides the scheduled sweep prompts.** The sweep and lineup-sweep tasks were
+written before this rule and still say "do not do the rollover in this run… list those
+titles for Ben" and "No year rollover". Those prompts also say CLAUDE.md wins where the two
+disagree, so follow this rule: create the workbook and record the update. "Rollover" there
+meant replacing the old year; `--new-year` adds a year beside it and changes nothing else.
+```
+python3 build_calendar.py --new-year 2028 --today <today>   # from the latest workbook
+```
+This is not a destructive rollover: the earlier workbook and page stay as they are, and both
+are built, checked and published. Then add the new rows, run `--fetch-covers --data` on the
+new workbook, commit the workbook and its built page, and add the year's checks (see Tests).
+
+What `--new-year` does (`new_year()` / `carry_forward()`):
+- keeps every show still running on Jan 1 and every undated title; drops the finished ones;
+- restarts each dated run at its **first release of the new year**: `Schedule` becomes that
+  date, `First episode` the episode it carries, `Episodes` what is left, and only the new
+  year's skip / extra / double dates survive. *Psyren* (13 eps) became `Mon · Jan 4`, first
+  episode 11, 3 episodes. Its caveat says it was carried over;
+- marks them `Carryover`, rewrites the S/T cooldown formulas, and refuses to overwrite a
+  workbook that already exists.
+
+**A run that crosses Dec 31 lives in both workbooks** — Dec dates in the old one, Jan
+onwards in the new one. When a sweep changes such a show (a delay, a time, a count), edit
+**both** rows. A skip date in January goes in the new workbook; a skip in December shifts
+every later episode, so the new workbook's `Schedule`, `First episode` and `Episodes` move
+too. Re-derive them with `carry_forward()` rather than by hand.
+
+On the page, a carried run reads as **Airing now** from its first day ("Ep 11 of 13"),
+because the payload's episode total counts from episode 1 (`First episode` − 1 + `Episodes`).
+
+Undated titles for a later year use `Schedule` = `April 2027`, `Winter 2027` or a bare
+`2027`. A sequel part's platform carries over only when the platform licensed the whole
+season (Romelia, Slime S4); a new season stays `TBA` until announced (§2): MARRIAGETOXIN S2.
+
+`covers.json` is shared by every workbook in the folder, and `--fetch-covers` keeps the
+entries any of them uses. (Its first version pruned to the one workbook it ran on, and
+dropped the 2026 covers when it ran on 2027.)
+
+Publishing: CI builds, checks and publishes every year's page under its own name, and
+`index.html` (the main link) is the page for the current year in US Eastern time, or the
+latest earlier one. A scheduled CI run on Jan 1 makes the switch without a push.
 
 Episode numbers, premiere/finale tags and finale dates are all **computed** by
 `releases()` in `build_calendar.py` from these columns. Never type them into a note.
@@ -546,6 +600,9 @@ identity is never carried by colour alone.
 ```
 make install                               # once: pip install -r requirements.txt && npm ci
 python3 build_calendar.py --check          # validate; fix every error, read every warning
+#   --data anime-calendar-data-2027.xlsx    # any command, for another year's workbook
+#   make build / make check / make covers   # every year's workbook at once
+python3 build_calendar.py --new-year 2028 --today <today>   # start a year's workbook (§7)
 python3 build_calendar.py --dump-airings "Title"   # what the page will show for a row
 python3 build_calendar.py --fetch-covers   # new rows: match on AniList, measure covers (review output)
 python3 build_calendar.py                  # rebuild the HTML
@@ -579,9 +636,13 @@ snapshot in ET of the build week, so `--today` decides what Quick Look shows.
   time for every row a sweep changed, plus finished shows being absent. Add an assertion
   for each row a sweep changes and bump `SWEEP_DATE` in the Makefile and `ci.yml`.
   Weeks run **Mon–Sun**, so Nov 2–8 is one week.
-- CI (`.github/workflows/ci.yml`) runs all of it on every push and PR, and fails if the
-  committed `anime-calendar-2026.html` is not what the workbook and template build.
-  Commit the rebuilt page with every data change.
+- `smoke.js` — the year-independent jsdom check for every other year's page (loads, no
+  script errors, complete directory, every view opens, opens on the expected week).
+  `verify.js` stays the current year's page; when the calendar year turns, point
+  `verify.js`, `SWEEP_DATE` and the CI step at the new year's workbook and page.
+- CI (`.github/workflows/ci.yml`) runs all of it on every push and PR, and fails if any
+  committed `anime-calendar-<year>.html` is not what its workbook and the template build.
+  Commit the rebuilt pages with every data change.
 - **Publishing:** a passing push to `main` deploys the committed page to GitHub Pages
   (https://benheise.github.io/anime-calendar/, as `index.html` and under its own name).
   A sweep is not live until its PR is merged and that run's `deploy` job succeeds.

@@ -21,8 +21,14 @@ Usage
         Print every computed release for one title: ET time, UTC instant, episode, flags.
 
   python3 build_calendar.py --new-year 2027
-        Roll over to a new season year: copies the workbook, keeps shows still running into
-        the new year, resets the research cooldown, then builds.
+        Start the workbook for a new year, anime-calendar-data-2027.xlsx, from the latest one:
+        keeps the shows still running into the new year, restarted at their first release
+        of that year (episode numbering carried on), plus every undated title, then builds.
+
+  python3 build_calendar.py --data anime-calendar-data-2027.xlsx
+        Build a given year's workbook. Each workbook holds one calendar year and builds
+        anime-calendar-<year>.html; the year comes from the file name (the original
+        anime-calendar-data.xlsx is 2026). `--year` overrides it.
 
   python3 build_calendar.py --news
         Scan Crunchyroll's news RSS for articles about tracked titles. Reports only.
@@ -60,6 +66,7 @@ except ImportError:  # pragma: no cover
 
 try:
     from openpyxl import load_workbook
+    from openpyxl.utils import get_column_letter
 except ImportError:  # pragma: no cover
     sys.exit("openpyxl is required:  pip install openpyxl")
 
@@ -75,9 +82,10 @@ DAYMAP = {}
 for _i, _d in enumerate(WD):
     for _v in (_d, _d + "s", WD_FULL[_i], WD_FULL[_i] + "s"):
         DAYMAP[_v] = _d
+# "Fall 2026", "December 2026", or a bare "2027" for a title announced for a year only.
 UNDATED_RE = re.compile(
-    r"^(Winter|Spring|Summer|Fall|Autumn|January|February|March|April|May|June|July|"
-    r"August|September|October|November|December)\s+\d{4}$")
+    r"^(?:(?:Winter|Spring|Summer|Fall|Autumn|January|February|March|April|May|June|July|"
+    r"August|September|October|November|December)\s+)?\d{4}$")
 DATED_RE = re.compile(r"^([A-Za-z]{3,9})\s*·\s*([A-Za-z]{3})\s+(\d{1,2})$")
 # One-off drops. "Released <Mon D>" reads right after the fact; "All at once · <Mon D>"
 # reads right for a batch release still in the future. Both mean: one date, no weekly run.
@@ -119,6 +127,22 @@ OPTIONAL_COLS = ["Skip dates", "Extra dates", "Double dates", "First episode", "
 
 
 # ---------------------------------------------------------------- reading
+
+
+LEGACY_YEAR = 2026          # anime-calendar-data.xlsx predates per-year file names
+YEAR_FILE_RE = re.compile(r"-(\d{4})\.xlsx$")
+
+
+def workbook_year(path):
+    """The calendar year a workbook holds: anime-calendar-data-2027.xlsx -> 2027."""
+    m = YEAR_FILE_RE.search(str(path))
+    return int(m.group(1)) if m else LEGACY_YEAR
+
+
+def workbook_for(year, folder="."):
+    """Path of the workbook that holds `year`."""
+    name = "anime-calendar-data.xlsx" if year == LEGACY_YEAR else f"anime-calendar-data-{year}.xlsx"
+    return Path(folder) / name
 
 
 def read_rows(path):
@@ -364,7 +388,8 @@ def releases(r, year, win_start=None, horizon=None):
         n += k
     if not out:
         return out
-    out[0]["flags"] |= F_PREMIERE if first_no == 1 and not is_carryover(r) and numbered else F_RETURN
+    if not is_carryover(r):          # a run continuing from last year gets no first-release tag
+        out[0]["flags"] |= F_PREMIERE if first_no == 1 and numbered else F_RETURN
     ended = bool(end) or (total is not None and n >= total)
     if ended and len(out) > 1:
         out[-1]["flags"] |= F_FINALE | (0 if confirmed else F_EST)
@@ -611,6 +636,8 @@ def build_payload(rows, year, today, art=None):
         w = parse_when(r, year)
         rel = releases(r, year, win_start)
         eps = episodes_of(r)
+        if eps and first_episode(r):       # "Ep 11 of 13": count through the series' end
+            eps += first_episode(r) - 1
         fin = finale_of(r, w, year)
         s = {"i": slugify(r["Title"], taken), "t": r["Title"], "p": r["Platform"],
              "s": r["Synopsis"], "k": w["kind"]}
@@ -717,8 +744,13 @@ def entry_html(show, x_time, a, b, flags, past=False):
 
 
 def static_week(payload, today):
-    """Hour-banded week grid for the build week, in Eastern Time."""
-    mon = today - datetime.timedelta(days=today.weekday())
+    """Hour-banded week grid for the build week, in Eastern Time.
+
+    A page built before its year starts (2027's, built in December 2026) shows its first
+    week instead, as the live page does."""
+    first, last = (datetime.date.fromisoformat(x) for x in payload["win"])
+    anchor = min(max(today, first), last)
+    mon = anchor - datetime.timedelta(days=anchor.weekday())
     days = [mon + datetime.timedelta(days=k) for k in range(7)]
     cells = {}   # (day_index, band) -> [html]
     bands = set()
@@ -784,8 +816,8 @@ def show_status(payload, si, today):
 
     days = [day_of(x[1]) for x in rel]
     nxt = next((x for x, d in zip(rel, days) if d >= today), None)
-    if days[0] > today:
-        return "upcoming", nxt
+    if days[0] > today:            # a run carried in from last year is already airing
+        return ("airing" if show.get("c") else "upcoming"), nxt
     if nxt is None and (show.get("fin") or show["k"] == "once"):
         return "finished", None
     return ("airing", nxt) if nxt else ("finished", None)
@@ -912,9 +944,70 @@ def dump_airings(rows, year, title):
 # ---------------------------------------------------------------- new year
 
 
+def rewrite_cooldown_formulas(ws, col):
+    """Point every row's Next Check Due / Status formula at its own row (after deletions)."""
+    for r in range(2, ws.max_row + 1):
+        if not ws.cell(r, col["Title"]).value:
+            continue
+        if not {"Last Checked", "Check Interval (days)", "Next Check Due"} <= set(col):
+            return
+        q = get_column_letter(col["Last Checked"])
+        rr = get_column_letter(col["Check Interval (days)"])
+        s_ = get_column_letter(col["Next Check Due"])
+        ws.cell(r, col["Next Check Due"]).value = f'=IF({q}{r}="","",{q}{r}+{rr}{r})'
+        if "Status" in col:
+            ws.cell(r, col["Status"]).value = (
+                f'=IF({s_}{r}="","no date",IF({s_}{r}<=$W$1,"OVERDUE",'
+                f'IF({s_}{r}<=$W$1+7,"due soon","ok")))')
+
+
+def carry_forward(r, target_year):
+    """Column values that restart a row at its first release in `target_year`, or None when
+    the row has no dated release that year (weekly, undated and finished rows)."""
+    old = target_year - 1
+    w = parse_when(r, old)
+    if w["kind"] not in ("dated", "multi"):
+        return None
+    cutoff = datetime.date(target_year, 1, 1)
+    rel = releases(r, old, horizon=datetime.date(target_year + 3, 12, 31))
+    new = [x for x in rel if x["day"] >= cutoff]
+    if not new:
+        return None
+    first = new[0]
+    doubles = parse_multi(r.get("Double dates"))
+    out = {"Carryover": "yes"}
+    if w["kind"] == "multi":
+        out["Start ISO"] = first["day"].isoformat()
+    else:
+        d = first["day"]
+        out["Schedule"] = f"{WD[d.weekday()]} · {MNAME[d.month - 1]} {d.day}"
+    total = episodes_of(r)
+    if total or not r["Explicit end"]:
+        used = sum(doubles.get(x["day"].isoformat(), 1) for x in rel if x["day"] < cutoff)
+        out["Episodes"] = (total or DEFAULT_EPISODES) - used
+    if first["a"]:
+        out["First episode"] = first["a"]
+    for c in ("Skip dates", "Extra dates"):
+        keep = [x for x in parse_dates(r.get(c)) if x >= cutoff.isoformat()]
+        out[c] = ", ".join(keep) or None
+    keep = {k: v for k, v in doubles.items() if k >= cutoff.isoformat()}
+    out["Double dates"] = ", ".join(k if v == 2 else f"{k}:{v}" for k, v in keep.items()) or None
+    return out
+
+
 def new_year(src_xlsx, target_year, today):
+    """Start `target_year`'s workbook from the previous year's.
+
+    Keeps every show still running on Jan 1 and every undated title, and restarts each
+    dated run at its first release of the new year: Schedule becomes that date (a "Mon · Jan
+    4" read in the new year), First episode the episode it carries, Episodes what is left,
+    and only the new year's skip / extra / double dates survive. Weekly carryovers and
+    undated rows are copied as they are. Finished rows are dropped, the cooldown formulas
+    are rewritten for the remaining rows, and the source workbook is not touched."""
     src = Path(src_xlsx)
-    dst = src.with_name(f"{src.stem}-{target_year}{src.suffix}")
+    dst = workbook_for(target_year, src.parent)
+    if dst.exists():
+        sys.exit(f"{dst} already exists — edit it instead of rolling over again")
     shutil.copy2(src, dst)
 
     wb = load_workbook(dst)
@@ -923,38 +1016,61 @@ def new_year(src_xlsx, target_year, today):
     col = {n: headers.index(n) + 1 for n in headers if isinstance(n, str)}
     cutoff = datetime.date(target_year, 1, 1)
 
-    rows = read_rows(src)
-    keep_titles = set()
-    for r in rows:
+    plan = {}
+    for r in read_rows(src):
         w = parse_when(r, target_year - 1)
-        fin = finale_of(r, w, target_year - 1)
-        # carry over anything still running into the new year, plus anything not yet dated
-        if fin is None or fin >= cutoff or w["kind"] in ("undated", "unparsed"):
-            if w["kind"] != "once" or (w["start"] and w["start"] >= cutoff):
-                keep_titles.add(r["Title"])
+        if w["kind"] in ("undated", "unparsed"):
+            plan[r["Title"]] = {}
+            continue
+        if w["kind"] == "once":
+            continue
+        if w["kind"] == "weekly":
+            end = parse_iso(r["Explicit end"])
+            if not end or end >= cutoff:
+                plan[r["Title"]] = {"Carryover": "yes", "Skip dates": ", ".join(
+                    x for x in parse_dates(r.get("Skip dates")) if x >= cutoff.isoformat()) or None}
+            continue
+        upd = carry_forward(r, target_year)
+        if upd:
+            plan[r["Title"]] = upd
 
     removed = 0
     for row_i in range(ws.max_row, 1, -1):
         t = ws.cell(row=row_i, column=col["Title"]).value
-        if t and t not in keep_titles:
+        if t and t not in plan:
             ws.delete_rows(row_i)
             removed += 1
-
+    note = f"Carried over from the {target_year - 1} workbook on {today.isoformat()}"
     for row_i in range(2, ws.max_row + 1):
-        if ws.cell(row=row_i, column=col["Title"]).value:
-            ws.cell(row=row_i, column=col["Last Checked"]).value = today
-            ws.cell(row=row_i, column=col["Last Checked"]).number_format = "yyyy-mm-dd"
-            if "Carryover" in col:
-                ws.cell(row=row_i, column=col["Carryover"]).value = "yes"
+        t = ws.cell(row=row_i, column=col["Title"]).value
+        if not t:
+            continue
+        upd = plan[t]
+        for name, v in upd.items():
+            if name in col:
+                ws.cell(row=row_i, column=col[name]).value = v
+        if "Schedule" in upd:
+            cav = ws.cell(row=row_i, column=col["Caveat / likely"]).value or ""
+            ws.cell(row=row_i, column=col["Caveat / likely"]).value = (
+                f"{note}, restarted at its first {target_year} release"
+                f"{' (episode ' + str(upd['First episode']) + ')' if upd.get('First episode') else ''}. "
+                + cav).strip()
+        ws.cell(row=row_i, column=col["Last Checked"]).value = today
+        ws.cell(row=row_i, column=col["Last Checked"]).number_format = "yyyy-mm-dd"
+    rewrite_cooldown_formulas(ws, col)
     ws["W1"] = today
     ws["W1"].number_format = "yyyy-mm-dd"
+    if "README" in wb.sheetnames:
+        wb["README"]["A1"] = f"{target_year} Anime Calendar — data store"
     wb.save(dst)
 
     kept = ws.max_row - 1
     print(f"Created {dst}")
-    print(f"  carried over {kept} show(s) still running into {target_year}; dropped {removed} finished")
+    print(f"  carried over {kept} show(s) still running into {target_year} or undated; "
+          f"dropped {removed} finished")
+    print(f"  {sum(1 for u in plan.values() if 'Schedule' in u or 'Start ISO' in u)} dated runs "
+          f"restarted at their first {target_year} release")
     print(f"  reset 'Last Checked' to {today} so the research cooldown restarts")
-    print("  NOTE: rows were deleted — rewrite the S/T cooldown formulas (see CLAUDE.md §7)")
     return dst
 
 
@@ -1132,10 +1248,10 @@ def main(argv=None):
     today = a.today or datetime.date.today()
     print(f"build_calendar.py — {today.isoformat()}")
     data = a.data
-    year = a.year or today.year
+    year = a.year or workbook_year(data)
     if a.new_year:
         year = a.new_year
-        data = new_year(data, year, today)
+        data = str(new_year(data, year, today))
     if not Path(data).exists():
         sys.exit(f"data file not found: {data}")
 

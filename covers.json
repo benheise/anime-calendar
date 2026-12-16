@@ -285,6 +285,19 @@
   "scrim": 0.59,
   "worst_title_contrast": 4.75
  },
+ "178972": {
+  "title": "GROTESQQQUE",
+  "romaji": "GROTESQQQUE",
+  "format": "MOVIE",
+  "year": 2026,
+  "url": "https://anilist.co/anime/178972",
+  "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx178972-THp4trZ9uR9b.jpg",
+  "xl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx178972-THp4trZ9uR9b.jpg",
+  "color": "#f1e40d",
+  "fetched": "2026-12-16",
+  "scrim": 0.57,
+  "worst_title_contrast": 4.68
+ },
  "179876": {
   "title": "DARK MACHINE THE ANIMATION",
   "romaji": "DARK MACHINE: The Animation",
@@ -1415,6 +1428,19 @@
   "fetched": "2026-11-07",
   "scrim": 0.59,
   "worst_title_contrast": 4.75
+ },
+ "205907": {
+  "title": "Huo Wang",
+  "romaji": "Huo Wang",
+  "format": "ONA",
+  "year": 2026,
+  "url": "https://anilist.co/anime/205907",
+  "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx205907-kwoIib8HTf1r.jpg",
+  "xl": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx205907-kwoIib8HTf1r.jpg",
+  "color": "#e4bbae",
+  "fetched": "2026-12-16",
+  "scrim": 0.57,
+  "worst_title_contrast": 4.72
  },
  "205909": {
   "title": "Firefly Wedding",

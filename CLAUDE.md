@@ -377,6 +377,23 @@ runners (*Case Closed*), and it is an aggregator, so `Count confirmed` stays bla
 a first-party or Wikipedia source agrees. It needs a User-Agent and allows ~30 requests a
 minute; batch with `id_in`.
 
+### The New Year break is the default, not the exception
+
+The Dec 16 sweep found four December/January gaps the rows were projecting straight through:
+*Magic Knight Rayearth* (cour 1 ended at episode 10 on Dec 9; cour 2 Jan 6), *Nia Liston*
+(off Dec 29), *Dragon Ball Super: Beerus* (off Jan 3) and *Sgt. Frog* (cour 2 Jan 9). The Dec 1
+sweep had written "assumed back-to-back across the new year" on Rayearth. From late November,
+treat every show crossing Dec 31 as unverified until a delay notice, a cour-2 announcement or
+the platform's winter lineup ("series continuing from fall" lists the return dates) settles it.
+AnimeSchedule's `unaired` entries for those weeks are projections and missed the Beerus break.
+
+### A previous season's slot is not this season's time
+
+*Twisted-Wonderland: Episode of Savanaclaw* carried 9:45 AM ET "assumed from season 1" for six
+weeks. Disney+ Japan's own schedule for the new season says 17:00 JST (3:00 AM EST), and
+AnimeSchedule agreed. A time copied from an earlier season is a guess, like any placeholder:
+mark it as one in the caveat and replace it as soon as the new season's schedule is published.
+
 ### Recap weeks
 *Psyren* aired a recap instead of episode 5 on Nov 2. A recap is a `Skip date`, since it is
 not in the episode count. AnimeSchedule's per-show page flags these as "Delayed" / "On

@@ -239,6 +239,21 @@ Konami's own YouTube channel (ANN, Oct 3) plus Ani-One Asia. Crunchyroll News re
 the whole industry, including other services' shows. A platform is confirmed only by its
 lineup post, a title page, or a licence announcement.
 
+### A Crunchyroll lineup entry is not a US licence: read its Availability line
+
+Every title in Crunchyroll's seasonal lineup carries an "Availability:" list of regions. In Winter
+2027, *One-Punch Man Season 3 Part 2* is in the lineup but for "Mexico, Central America, South
+America, Europe, …" only: not the US or Canada (Part 1 was Hulu in the US). Check that the list
+covers North America (or says "Worldwide, excluding Japan and China") before writing
+`Platform = Crunchyroll`; otherwise the row is `TBA` until a US platform is announced.
+
+### A reprint's date can be the reprinter's guess
+
+*Huo Wang* went on the calendar as "premieres Wed Dec 9" from Anime UK News' reprint of the
+lineup. Crunchyroll's own article (full text in the news RSS, §4) gives "Saturday at 2:00 a.m.
+PT", and AnimeSchedule's first sub entry is a Saturday. Read the platform's own text when it is
+reachable; the RSS item for the lineup post holds the whole article.
+
 ### A removal is not permanent either
 
 *Genso Suikoden* was removed in October as a YouTube / Ani-One Asia title, which was

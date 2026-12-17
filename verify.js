@@ -110,7 +110,9 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(has(w.Sat, 'Marronnier', '10:00 AM') && ep(w.Sat, 'Marronnier', 11), 'Marronnier Sat Dec 19, Ep 11 (Dec 12 recap)');
   ok(has(w.Tue, 'Nia Liston', '7:55 AM') && ep(w.Tue, 'Nia Liston', 11), 'Nia Liston Tue Ep 11');
   ok(has(w.Sun, 'Dragon Ball Super: Beerus', '11:00 AM') && ep(w.Sun, 'Beerus', 11) && !tag(w.Sun, 'Beerus', /finale/i), 'DBS Beerus Sun Ep 11, no finale (19 episodes)');
-  ok(has(w.Wed, 'Huo Wang', 'Time TBA') && ep(w.Wed, 'Huo Wang', 2), 'Huo Wang (new, Crunchyroll) Wed Ep 2, time TBA');
+  // Dec 16 lineup sweep (Winter 2027)
+  ok(!has(w.Wed, 'Huo Wang'), 'Huo Wang off Wednesdays (lineup: Saturdays 2:00 a.m. PT)');
+  ok(has(w.Sat, 'Huo Wang', '5:00 AM') && ep(w.Sat, 'Huo Wang', 3), 'Huo Wang Sat Dec 19, 5:00 AM, Ep 3 (was Wednesdays, time TBA)');
   ok(!text($('#unscheduled')).includes('Spirit Circle'), 'Spirit Circle no longer undated');
   await go('#schedule:2026-12-21'); w = week();
   console.log(`  ${w._range} — ${w._meta}`);
@@ -125,6 +127,9 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   console.log(`  ${w._range} — ${w._meta}`);
   ok(!has(w.Tue, 'Nia Liston'), 'Nia Liston off Tue Dec 29 (New Year break)');
   ok(!has(w.Wed, 'Magic Knight Rayearth'), 'Rayearth off Wed Dec 30');
+  ok(has(w.Wed, 'The Reincarnated Elf', 'Time TBA') && tag(w.Wed, 'The Reincarnated Elf', /Premiere/), 'Reincarnated Elf (new, Crunchyroll) premieres Wed Dec 30, time TBA');
+  ok(has(w.Wed, 'Star Gate', 'Time TBA') && tag(w.Wed, 'Star Gate', /Premiere/), 'Star Gate (new, Crunchyroll donghua) premieres Wed Dec 30, time TBA');
+  ok(has(w.Sat, 'Huo Wang', '5:00 AM') && ep(w.Sat, 'Huo Wang', 5), 'Huo Wang Sat Jan 2, Ep 5');
 
   // Dec 1 sweep, held in place
   await go('#schedule:2026-11-30'); w = week();

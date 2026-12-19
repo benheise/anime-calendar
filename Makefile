@@ -1,6 +1,6 @@
 # Common tasks. `make` builds; `make test` runs everything CI runs.
 PY ?= python3
-SWEEP_DATE ?= 2026-12-16
+SWEEP_DATE ?= 2026-12-18
 # One workbook per calendar year: anime-calendar-data.xlsx is 2026, later years are
 # anime-calendar-data-<year>.xlsx, each building anime-calendar-<year>.html.
 BOOKS := $(sort $(wildcard anime-calendar-data*.xlsx))

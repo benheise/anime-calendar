@@ -1,6 +1,6 @@
 // End-to-end check of the built calendar in jsdom.
 //
-//   node verify.js [html] [YYYY-MM-DD]      (default: anime-calendar-2026.html, 2026-12-16)
+//   node verify.js [html] [YYYY-MM-DD]      (default: anime-calendar-2026.html, 2026-12-18)
 //
 // Runs the page with the clock pinned to 10:00 AM US Eastern on the given day, then checks:
 //   1. the no-JS fallback (what iOS Quick Look shows): static week, directory, guide;
@@ -13,7 +13,7 @@ const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
 const file = process.argv[2] || 'anime-calendar-2026.html';
-const todayIso = process.argv[3] || '2026-12-16';
+const todayIso = process.argv[3] || '2026-12-18';
 const html = fs.readFileSync(file, 'utf8');
 
 let fails = 0, passes = 0;
@@ -101,7 +101,7 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok($('section.day.is-today') && $('section.day.is-today').dataset.day === todayIso, 'today column highlighted');
   ok($('#week-wrap .nowline'), 'now line drawn in today\'s column');
   ok(find(w.Wed, 'Paw & Palaces').past, 'releases before now are dimmed');
-  ok(!find(w.Wed, 'The Prince of Tennis II').past, 'releases after now are not dimmed');
+  ok(!find(w.Fri, 'Firefly Wedding').past, 'releases after now are not dimmed');
   ok(!$('#nextup').hidden, 'Next up strip shown on the current week');
   // Dec 16 sweep
   ok(!has(w.Wed, 'Magic Knight Rayearth'), 'Rayearth off Wed Dec 16 (cour 1 ended with Ep 10 on Dec 9; cour 2 Jan 6)');
@@ -300,8 +300,8 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(!$('#upcoming').hidden && $('#schedule').hidden, 'Up next view shown, schedule hidden');
   const heads = $$('#agenda .agenda-h').map(text);
   ok(heads[0] === 'Out in the last 24 hours' && heads[1].startsWith('Today'), `agenda starts with recent, then Today (${heads.slice(0, 2).join(' / ')})`);
-  ok(text($$('#agenda .agenda-day')[1].querySelector('.ag-title')).startsWith('Reincarnated as a Sword Season 2'), 'first upcoming release is Reincarnated as a Sword S2');
-  ok(text($('#agenda .agenda-day')).includes('Red River'), 'Red River under Out in the last 24 hours');
+  ok(text($$('#agenda .agenda-day')[1].querySelector('.ag-title')).startsWith('A Certain Dark Item'), 'first upcoming release is A Certain Dark Item');
+  ok(text($('#agenda .agenda-day')).includes("Devils' Crest"), "Devils' Crest under Out in the last 24 hours");
   ok(text($$('#agenda .agenda-day')[1].querySelector('.ag-cd')) === 'in 30 min', 'countdown reads in 30 min');
 
   // ---- show sheet
@@ -311,7 +311,7 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(dlg.open || dlg.hasAttribute('open'), 'deep link #show:id opens the sheet');
   ok(text($('#sh-title')) === "Devils' Crest", 'sheet title');
   const relRows = $$('#detail .rel li').map(text);
-  ok(relRows[0] && relRows[0].startsWith('Fri Dec 18, 7:00 AM') && relRows[0].endsWith('Ep 8'), `next release row (${relRows[0]})`);
+  ok(relRows[0] && relRows[0].startsWith('Fri Dec 25, 7:00 AM') && relRows[0].endsWith('Ep 9'), `next release row (${relRows[0]})`);
   ok($('#detail a.btn-primary') && /amazon\.com\/s\?k=Devils/.test($('#detail a.btn-primary').href), 'Watch on Prime Video links to a search');
   ok(/Prime exclusive/.test(text($('.sh-status'))), 'note shown under the title');
   ok(!/ · /.test(text($('#detail .facts'))), 'facts list has no middle-dot strings');
@@ -326,8 +326,8 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(ics.text.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0\r\n') && ics.text.endsWith('END:VCALENDAR\r\n'), 'VCALENDAR wrapper with CRLF');
   ok(!/[^\r]\n/.test(ics.text), 'every line ends in CRLF');
   ok(lines.every(l => bytes(l) <= 75), 'no physical line longer than 75 octets');
-  ok(ics.count === 5, `5 upcoming releases exported (got ${ics.count})`);
-  ok(ics.text.includes('DTSTART:20261218T120000Z') && ics.text.includes('SUMMARY:Devils\' Crest (Ep 8)'), 'Dec 18 7:00 AM EST = 12:00Z, Ep 8');
+  ok(ics.count === 4, `4 upcoming releases exported (got ${ics.count})`);
+  ok(ics.text.includes('DTSTART:20261225T120000Z') && ics.text.includes('SUMMARY:Devils\' Crest (Ep 9)'), 'Dec 25 7:00 AM EST = 12:00Z, Ep 9');
   const uids = ics.text.match(/^UID:.*$/gm);
   ok(uids.length === new Set(uids).size, 'UIDs are unique');
   ok(/^DTSTAMP:\d{8}T\d{6}Z$/m.test(ics.text) && /PRODID:/.test(ics.text), 'DTSTAMP and PRODID present');

@@ -53,7 +53,13 @@ const win = dom.window, doc = win.document, $ = s => doc.querySelector(s);
   const range = text($('#wk-range'));
   console.log(`  ${file}: opens on ${range} — ${text($('#wk-meta'))}`);
   if (wantRange) ok(range === wantRange, `opens on ${wantRange} (got ${range})`);
-  ok(doc.querySelectorAll('#week-wrap li.ep').length > 0, 'the opening week has releases');
+  // A year whose workbook holds only undated titles (2028, started for one announcement)
+  // has no releases to show yet; every other page must open on a week with releases.
+  if ((win.PAYLOAD || {}).airs ? win.PAYLOAD.airs.length : /"airs":\[[^\]]/.test(html))
+    ok(doc.querySelectorAll('#week-wrap li.ep').length > 0, 'the opening week has releases');
+  else
+    ok(text($('#unscheduled')).includes(doc.querySelector('#dir-wrap .dir-title') ? text(doc.querySelector('#dir-wrap .dir-title')) : ''),
+      'undated-only year lists its titles as unscheduled');
   for (const view of ['#upcoming', '#shows', '#guide', '#schedule']) {
     win.location.hash = view; await sleep(30);
     ok(!$(view).hidden, `${view} view opens`);

@@ -392,6 +392,18 @@ runners (*Case Closed*), and it is an aggregator, so `Count confirmed` stays bla
 a first-party or Wikipedia source agrees. It needs a User-Agent and allows ~30 requests a
 minute; batch with `id_in`.
 
+### AnimeSchedule's "F" marks the finale: diff the calendar's finales against it
+
+An episode label ending in `F` on the timetable ("Ep 12F") is the run's last episode as
+AnimeSchedule knows it. On Dec 23 a diff of every row's last release against those markers
+found three rows projecting a "24 back-to-back" second cour that does not exist: *Aoashi S2*
+(12F Dec 20; Crunchyroll News: Part 2 in April 2027), *Black Clover S2* (13F Dec 26, the
+season finale) and *Psyren* (10F Dec 28). All three counts had come from an aggregator's
+projected schedule or a "24 to 26 episodes" estimate, not a cour announcement. The `F` is an
+aggregator's too, so confirm it (a finale article, a cour-2 date, AniList's `FINISHED`), but
+any row running past an `F` needs checking. The reverse also happened: *From Far Away* had
+ended on the calendar at the 12-episode default while its cour 2 was announced for Jan 3.
+
 ### The New Year break is the default, not the exception
 
 The Dec 16 sweep found four December/January gaps the rows were projecting straight through:

@@ -48,18 +48,18 @@ jobs:
       # verify.js asserts placements as of the sweep date, so build and check
       # against that pinned date rather than the day CI happens to run.
       - name: Build with a pinned date
-        run: python build_calendar.py --today 2026-12-18 --out "$RUNNER_TEMP/calendar.html"
+        run: python build_calendar.py --today 2026-12-23 --out "$RUNNER_TEMP/calendar.html"
 
       - name: Verify the page in jsdom
-        run: node verify.js "$RUNNER_TEMP/calendar.html" 2026-12-18
+        run: node verify.js "$RUNNER_TEMP/calendar.html" 2026-12-23
 
       - name: Smoke-test every other year's page
         run: |
           for b in anime-calendar-data-*.xlsx; do
             [ -e "$b" ] || continue
             y=${b#anime-calendar-data-}; y=${y%.xlsx}
-            python build_calendar.py --data "$b" --today 2026-12-18 --out "$RUNNER_TEMP/calendar-$y.html"
-            node smoke.js "$RUNNER_TEMP/calendar-$y.html" 2026-12-18
+            python build_calendar.py --data "$b" --today 2026-12-23 --out "$RUNNER_TEMP/calendar-$y.html"
+            node smoke.js "$RUNNER_TEMP/calendar-$y.html" 2026-12-23
           done
 
       - name: Committed pages are up to date with the workbooks and template

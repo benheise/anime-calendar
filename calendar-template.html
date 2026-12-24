@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:ital,wght@0,400..800;1,400&family=Sofia+Sans+Condensed:wght@500..800&display=swap" rel="stylesheet">
 <script>document.documentElement.className = "js";</script>
+<link rel="expect" href="#page-ready" blocking="render">
 <style>
 /* ── Tokens ─────────────────────────────────────────────────────────────── */
 :root{
@@ -59,7 +60,15 @@ button{cursor:pointer}
 .brand{display:flex; align-items:center; gap:10px; text-decoration:none; min-width:0}
 .brand svg{flex:0 0 auto}
 .brand-name{font-weight:750; font-size:17px; letter-spacing:-.01em; white-space:nowrap}
-.brand-season{color:var(--muted); font-size:14px; white-space:nowrap}
+/* Year switch */
+.years{display:inline-flex; flex:0 0 auto; border:1px solid var(--line-2); border-radius:var(--r-md); padding:3px; gap:2px}
+.years a{padding:5px 11px; border-radius:6px; text-decoration:none; color:var(--muted); font-weight:650; font-size:14px; line-height:1.4; font-variant-numeric:tabular-nums}
+.years a:hover{color:var(--text)}
+.years a[aria-current]{background:var(--raise); color:var(--text)}
+/* Moving between years' pages: a short crossfade with the header held still. */
+.masthead{view-transition-name:masthead}
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.16s}
+@media (prefers-reduced-motion:no-preference){ @view-transition{navigation:auto} }
 .mh-tools{margin-left:auto; display:flex; align-items:center; gap:8px}
 .search{position:relative; display:flex; align-items:center}
 .search svg{position:absolute; left:11px; width:16px; height:16px; stroke:var(--muted); pointer-events:none}
@@ -210,6 +219,11 @@ main:focus{outline:none}
 .tag-end.est{border-style:dashed}
 .tag-batch{color:var(--text)}
 
+.xyear{margin:22px 0 0}
+.xyear .dir-row{grid-template-columns:34px minmax(0,1fr) auto}
+.xyear .dir-when{white-space:nowrap}
+.sh-year{margin:14px 0 0; font-size:14px; color:var(--muted)}
+.sh-year a,.sweep a,.empty a{color:var(--live); text-underline-offset:3px}
 .unscheduled{margin-top:18px; padding:14px 16px; border:1px dashed var(--line-2); border-radius:var(--r-md); color:var(--muted); font-size:14px}
 .unscheduled b{color:var(--text)}
 .unscheduled ul{list-style:none; margin:6px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px 14px}
@@ -397,7 +411,13 @@ fieldset.field{border:0; padding:0; margin:0 0 16px}
   :root{--mh:0px}
   .masthead{position:static}
   .mh{flex-wrap:wrap; row-gap:4px; padding-top:8px}
-  .brand-season{display:none}
+  .brand{flex:1 1 0; gap:8px}
+  .brand-name{overflow:hidden; text-overflow:ellipsis}
+  .mh{column-gap:10px}
+  .years{order:1}
+  .years a{padding:4px 8px; font-size:13.5px}
+  .years ~ .mh-tools .tz-btn{margin-left:0}
+  .xyear .dir-row{grid-template-areas:"star main" ". when"}
   .mh-tools{display:contents}
   .tz-btn{order:2; margin-left:auto}
   .search{order:3; flex:1 0 100%}
@@ -421,6 +441,7 @@ fieldset.field{border:0; padding:0; margin:0 0 16px}
   .brand-name{font-size:15px}
   .tz-btn span{display:none}
 }
+@media (max-width:420px){ .brand svg{display:none} }
 @media (prefers-reduced-motion:reduce){*{animation:none !important; transition:none !important; scroll-behavior:auto !important}}
 
 /* ── Print: the week on paper ───────────────────────────────────────────── */
@@ -455,8 +476,8 @@ fieldset.field{border:0; padding:0; margin:0 0 16px}
     <a class="brand" href="#schedule" aria-label="Anime Release Calendar, <!--<<LABEL>>-->">
       <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2a2142"/><rect x="6" y="8" width="20" height="3" rx="1.5" fill="#ffc24b"/><rect x="6" y="14.5" width="13" height="3" rx="1.5" fill="#f47521"/><rect x="6" y="21" width="16" height="3" rx="1.5" fill="#3b87f7"/></svg>
       <span class="brand-name">Anime Release Calendar</span>
-      <span class="brand-season"><!--<<LABEL>>--></span>
     </a>
+    <!--<<YEAR_SWITCH>>-->
     <div class="mh-tools js-only">
       <label class="search">
         <span class="sr-only">Search shows</span>
@@ -598,7 +619,8 @@ fieldset.field{border:0; padding:0; margin:0 0 16px}
       <p>Schedules change often: delays, recap weeks, early drops, double episodes. Check the platform before a premiere.</p>
 
       <h2 id="g-current">How it's kept current</h2>
-      <p>The schedule is re-checked against these sources regularly, and whenever a release doesn't match what was observed on the platform. Crunchyroll usually announces each season's lineup around March 24, June 17, September 18 and December 14, and the calendar picks up the new season about a week later.</p>
+      <p>The schedule is re-checked against these sources regularly, and whenever a release doesn't match what was observed on the platform. Crunchyroll usually announces each season's lineup around March 24, June 17, September 18 and December 14, and the calendar picks up the new season about a week later. Next year's calendar is started at the beginning of December.</p>
+      <p><!--<<YEAR_LINKS>>--></p>
 
       <h2 id="g-about">About</h2>
       <p>An unofficial fan reference, not affiliated with any streaming service or studio. Synopses are summarized from official descriptions. Cover art belongs to its rights holders and is shown from AniList.</p>
@@ -676,6 +698,10 @@ const AIRS = P.airs.map(([si, when, a, b, fl]) => ({
   date: typeof when === "string" ? when : null, a, b, fl}));
 const BY_SHOW = SHOWS.map(() => []);
 AIRS.forEach(x => BY_SHOW[x.si].push(x));
+// Other years. A show marked "o" belongs to a neighbouring year's calendar: it is here so the
+// weeks around New Year are complete, and stays out of the directory and the counts.
+const YEARS = P.years || [P.year];
+const ownShow = s => !s.o;
 
 /* ── Small helpers ─────────────────────────────────────────────────────── */
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -703,7 +729,7 @@ const state = {
   h24: store.get("h24", false),
   art: store.get("art", null),   // null = automatic (on, unless the system asks for more contrast)
   plats: new Set(store.get("plats", []).filter(p => PLAT_VAR[p])),
-  mine: new Set(store.get("mine", []).filter(id => byId.has(id))),
+  mine: new Set(store.get("mine", [])),   // every year's stars; mineHere() is this page's
   mineOnly: store.get("mineOnly", false),
   q: "",
   week: null,          // Monday key of the week shown
@@ -711,6 +737,8 @@ const state = {
   status: store.get("status", "all"),
   sort: store.get("sort", "next")
 };
+
+const mineHere = () => [...state.mine].filter(id => byId.has(id));
 
 /* ── Time zones ────────────────────────────────────────────────────────── */
 const DETECTED = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York"; } catch (e) { return "America/New_York"; } })();
@@ -798,6 +826,76 @@ function tagsHtml(x) {
 }
 const isPast = x => x.ms != null ? x.ms <= now() : x.date < todayKey();
 
+/* ── Other years ───────────────────────────────────────────────────────── */
+/* Each year is its own page. On the published site the pages sit side by side, so links are
+   relative and what you were doing travels with you: settings, filters and My list through
+   localStorage, and the search, scroll position and focus through a one-use note in
+   sessionStorage. Anywhere else (a loose file, an embedded preview) links open the published
+   page instead. */
+const HERE = location.href.split("#")[0];
+const HOSTED = /^https?:$/.test(location.protocol) && /(\/|\/index\.html|\/anime-calendar-\d{4}\.html)$/.test(location.pathname);
+const yearUrl = (y, hash) => { const f = `anime-calendar-${y}.html`; return (HOSTED ? new URL(f, HERE).href : P.site + f) + (hash || ""); };
+const yearBefore = () => YEARS.filter(y => y < P.year).pop();
+const yearAfter = () => YEARS.find(y => y > P.year);
+// The year whose page has today on it ("Up next" and "This week" live there).
+const homeYear = () => { const y = +todayKey().slice(0, 4); return YEARS.includes(y) ? y : y < YEARS[0] ? YEARS[0] : YEARS[YEARS.length - 1]; };
+const viewIn = y => state.view === "upcoming" && y !== homeYear() ? "#schedule" : "#" + state.view;
+const hop = {
+  save(extra) {
+    if (state.view === "schedule" && state.week) setUrl("#schedule:" + state.week, false);   // so Back returns to this week
+    try { sessionStorage.setItem("arc.hop", JSON.stringify({q: $("#q").value, at: Date.now(), ...extra})); } catch (e) { /* storage off */ }
+  },
+  take() {
+    try {
+      const h = JSON.parse(sessionStorage.getItem("arc.hop")); sessionStorage.removeItem("arc.hop");
+      return h && Math.abs(Date.now() - h.at) < 30e3 ? h : null;
+    } catch (e) { return null; }
+  }
+};
+const leave = window.__arcLeave || ((url, replace) => { if (replace) location.replace(url); else location.href = url; });   // tests set the hook
+function toYear(y, hash, extra) {
+  const url = yearUrl(y, hash);
+  if (HOSTED) { hop.save(extra); leave(url); return; }
+  if (location.protocol === "file:") { location.href = url; return; }
+  let w = null;
+  try { w = window.open(url, "_blank"); if (w) w.opener = null; } catch (e) { /* blocked */ }
+  if (!w) toast(`The ${y} calendar is at ${url}`);
+}
+const yearLink = (y, hash, text) => `<a href="${esc(yearUrl(y, hash))}" data-year="${y}"${HOSTED ? "" : ' target="_blank" rel="noopener"'}>${esc(text)}</a>`;
+function renderYears() {
+  document.querySelectorAll(".years a[data-year], .guide a[data-year]").forEach(a => {
+    a.href = yearUrl(+a.dataset.year, viewIn(+a.dataset.year));
+    if (HOSTED) a.removeAttribute("target"); else a.target = "_blank";
+  });
+  // "Up next" is about now, so on another year's page its tab leads to the year that has today.
+  if (HOSTED) $("#tab-upcoming").setAttribute("href", homeYear() === P.year ? "#upcoming" : yearUrl(homeYear(), "#upcoming"));
+}
+// Fetch a neighbouring page ahead of time once it is likely to be next.
+const fetched = new Set();
+function prefetchYear(y) {
+  if (!HOSTED || !y || fetched.has(y)) return;
+  fetched.add(y);
+  const l = document.createElement("link"); l.rel = "prefetch"; l.href = yearUrl(y); document.head.appendChild(l);
+}
+// Titles on the neighbouring calendars that match the current search or My list.
+function otherYearHits() {
+  if (!state.q && !state.mineOnly) return [];
+  const words = state.q.split(/\s+/).filter(Boolean);
+  return Object.entries(P.near || {}).map(([y, list]) => [+y, list.filter(([id, t, p]) =>
+    (!state.plats.size || state.plats.has(p)) && (!state.mineOnly || state.mine.has(id)) &&
+    words.every(w => t.toLowerCase().includes(w)))]).filter(([, list]) => list.length);
+}
+function otherYearHtml() {
+  return otherYearHits().map(([y, list]) =>
+    `<section class="dir-group xyear"><h3 class="dir-h">On the ${y} calendar <span class="dir-count">${list.length}</span></h3><ul class="dir">` +
+    list.sort((a, b) => a[1].localeCompare(b[1])).slice(0, 40).map(([id, t, p]) => {
+      const on = state.mine.has(id);
+      return `<li class="dir-row" style="--pc:var(${PLAT_VAR[p] || "--tba"})"><button type="button" class="star" data-star="${esc(id)}" data-title="${esc(t)}" aria-pressed="${on}" aria-label="${on ? "Remove" : "Add"} ${esc(t)} ${on ? "from" : "to"} My list">${ICON.star}</button>` +
+        yearLink(y, "#show:" + id, "").replace("<a ", '<a class="dir-link" ').replace("></a>", `><span class="dir-text"><span class="dir-title">${esc(t)}</span></span></a>`) +
+        `<span class="dir-when">${esc(PLAT_NAME(p))}</span></li>`;
+    }).join("") + `</ul></section>`).join("");
+}
+
 /* ── Filtering ─────────────────────────────────────────────────────────── */
 function matches(s) {
   if (state.plats.size && !state.plats.has(s.p) && !(s.al || []).some(p => state.plats.has(p))) return false;
@@ -812,12 +910,12 @@ const filtersActive = () => state.plats.size || state.mineOnly || state.q;
 
 function renderFilters() {
   const counts = {};
-  SHOWS.forEach(s => { counts[s.p] = (counts[s.p] || 0) + 1; });
+  SHOWS.filter(ownShow).forEach(s => { counts[s.p] = (counts[s.p] || 0) + 1; });
   const chips = P.platforms.map(p => `<button type="button" class="chip" data-plat="${esc(p)}" aria-pressed="${state.plats.has(p)}" style="--pc:var(${PLAT_VAR[p]})"><span class="dot" aria-hidden="true"></span>${esc(PLAT_NAME(p))}<span class="n">${counts[p] || 0}</span></button>`).join("");
   $("#filters").innerHTML =
     `<button type="button" class="chip" data-plat="" aria-pressed="${!state.plats.size}">All platforms</button>${chips}` +
     `<span class="sep" aria-hidden="true"></span>` +
-    `<button type="button" class="chip chip-star" id="mine-chip" aria-pressed="${state.mineOnly}">${ICON.star}My list<span class="n">${state.mine.size}</span></button>` +
+    `<button type="button" class="chip chip-star" id="mine-chip" aria-pressed="${state.mineOnly}">${ICON.star}My list<span class="n">${mineHere().length}</span></button>` +
     (filtersActive() ? `<button type="button" class="clear-btn" id="clear-filters">Clear filters</button>` : "");
 }
 
@@ -868,9 +966,14 @@ function weekItems(weekKey) {
 function renderSweep(days) {
   const el = $("#sweep");
   const hit = (P.markers || []).find(m => m.date >= days[0] && m.date <= days[6]);
+  if (homeYear() > P.year && !days.includes(todayKey())) {      // last year's page, opened from an old link
+    el.hidden = false;
+    el.innerHTML = `<span aria-hidden="true">🔔</span><span>The ${P.year} calendar has ended. ${yearLink(homeYear(), "#schedule", `This week is on the ${homeYear()} calendar`)}.</span>`;
+    return;
+  }
   if (!hit) { el.hidden = true; el.innerHTML = ""; return; }
   el.hidden = false;
-  el.innerHTML = `<span aria-hidden="true">🔔</span><span>Crunchyroll usually announces its <b>${esc(hit.season)}</b> lineup around ${esc(md(hit.date))}. New titles for that season are added here by about ${esc(hit.sweepBy)}.</span>`;
+  el.innerHTML = `<span aria-hidden="true">🔔</span><span>Crunchyroll usually announces its <b>${esc(hit.season)}</b> lineup around ${esc(md(hit.date))}. New titles for that season are added by about ${esc(hit.sweepBy)}.</span>`;
 }
 
 function renderNextUp(inThisWeek) {
@@ -960,9 +1063,13 @@ function renderSchedule() {
     : `${md(days[0])} – ${md(days[6])}, ${d6.getUTCFullYear()}`;
   const ref = Date.UTC(d6.getUTCFullYear(), d6.getUTCMonth(), d6.getUTCDate(), 17);
   $("#wk-meta").textContent = `${items.length} release${items.length === 1 ? "" : "s"}, times in ${tzLong(ref)}`;
-  $("#wk-prev").disabled = state.week <= MIN_WEEK;
-  $("#wk-next").disabled = state.week >= MAX_WEEK;
-  $("#wk-today").disabled = state.week === clampWeek(tk);
+  const before = state.week <= MIN_WEEK ? yearBefore() : 0, after = state.week >= MAX_WEEK ? yearAfter() : 0;
+  $("#wk-prev").disabled = state.week <= MIN_WEEK && !before;
+  $("#wk-next").disabled = state.week >= MAX_WEEK && !after;
+  $("#wk-prev").setAttribute("aria-label", before ? `Previous week, on the ${before} calendar` : "Previous week");
+  $("#wk-next").setAttribute("aria-label", after ? `Next week, on the ${after} calendar` : "Next week");
+  $("#wk-today").disabled = homeYear() === P.year ? state.week === clampWeek(tk) : inThisWeek;
+  if (before || after) prefetchYear(before || after);
   renderSweep(days);
   renderNextUp(inThisWeek);
 
@@ -980,6 +1087,11 @@ function emptyHtml(msg, withClear) {
 
 /* ── Up next ───────────────────────────────────────────────────────────── */
 function renderUpcoming() {
+  if (homeYear() !== P.year) {
+    $("#up-sub").textContent = "Releases in the next seven days, with what came out in the last 24 hours.";
+    $("#agenda").innerHTML = `<div class="empty"><b>The next seven days are on the ${homeYear()} calendar.</b>${yearLink(homeYear(), "#upcoming", `Open Up next for ${homeYear()}`)}</div>`;
+    return;
+  }
   const t = now(), tk = todayKey(), horizon = t + 7 * 86400e3;
   const lastKey = addDays(tk, 7);
   const recent = AIRS.filter(x => x.ms != null && x.ms <= t && x.ms > t - 86400e3 && matches(x.s)).sort((a, b) => b.ms - a.ms);
@@ -1032,14 +1144,14 @@ function whenText(x, prefix) {
 }
 
 function renderShows() {
-  const rows = SHOWS.map((s, i) => ({s, i, ...statusOf(i)})).filter(r => matches(r.s));
+  const rows = SHOWS.map((s, i) => ({s, i, ...statusOf(i)})).filter(r => ownShow(r.s) && matches(r.s));
   const counts = {all: rows.length};
   STATUS.forEach(([k]) => counts[k] = rows.filter(r => r.st === k).length);
   $("#status-seg").innerHTML = [["all", "All"], ...STATUS].map(([k, lbl]) =>
     `<button type="button" data-status="${k}" aria-pressed="${state.status === k}">${esc(lbl === "Date not announced" ? "Date TBA" : lbl)}<span class="n">${counts[k] || 0}</span></button>`).join("");
   $("#sort").value = state.sort;
   const exp = $("#export-mine");
-  exp.hidden = !state.mine.size;
+  exp.hidden = !mineHere().length;
 
   const sortFns = {
     title: (a, b) => a.s.t.localeCompare(b.s.t),
@@ -1057,7 +1169,8 @@ function renderShows() {
     if (!list.length) return;
     html += `<section class="dir-group" data-status="${k}"><h3 class="dir-h">${esc(label)} <span class="dir-count">${list.length}</span></h3><ul class="dir">${list.map(rowHtml).join("")}</ul></section>`;
   });
-  $("#dir-wrap").innerHTML = html || emptyHtml("No shows match.", filtersActive());
+  const others = otherYearHtml();
+  $("#dir-wrap").innerHTML = (html || (others ? `<p class="panel-sub">Nothing on the ${P.year} calendar matches.</p>` : emptyHtml("No shows match.", filtersActive()))) + others;
   announce(`${rows.length} shows`);
 }
 
@@ -1145,6 +1258,8 @@ function openShow(id, opener) {
   const shownList = upcomingList.length ? upcomingList : rel.slice(-4);
   const relHtml = shownList.length ? `<h3 class="sh-h">${upcomingList.length ? "Upcoming releases" : "Last releases"}</h3><ul class="rel">` +
     shownList.map(x => `<li class="${isPast(x) ? "is-past" : ""}"><span>${esc(x.ms != null ? `${WDS[wdIdx(keyOf(x))]} ${md(keyOf(x))}, ${fmtTime(x.ms)}` : `${WDS[wdIdx(x.date)]} ${md(x.date)}, time TBA`)}</span><span class="r-ep">${esc(epLabel(x.a, x.b) || (x.fl & F.BATCH ? "All episodes" : ""))}</span></li>`).join("") + `</ul>` : "";
+  const yearsHtml = s.o ? `<p class="sh-year">Listed on the ${yearLink(s.o, "#show:" + (s.oi || s.i), `${s.o} calendar`)}.</p>`
+    : (s.yy || []).length ? `<p class="sh-year">Also on the ${s.yy.map(y => yearLink(y, "#show:" + s.i, `${y} calendar`)).join(" and the ")}.</p>` : "";
   const q = encodeURIComponent(s.t);
   const moreLinks = [
     s.u && !/crunchyroll\.com|netflix\.com|hulu\.com|hidive\.com|amazon\.com|disneyplus\.com/.test(s.u) ? `<a href="${esc(s.u)}" target="_blank" rel="noopener">Release times (${esc(new URL(s.u).hostname.replace(/^www\./, ""))})</a>` : "",
@@ -1164,6 +1279,7 @@ function openShow(id, opener) {
     `<dl class="facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` +
     (s.s ? `<h3 class="sh-h">Story</h3><p class="syn">${esc(s.s)}</p>` : "") +
     relHtml +
+    yearsHtml +
     `<h3 class="sh-h">More about this show</h3><div class="links">${moreLinks}</div>` +
     (s.cv ? `<details class="notes"><summary>Schedule research notes</summary><p>${esc(s.cv)}</p></details>` : "") +
     `</div>`;
@@ -1274,6 +1390,7 @@ function setView(v) {
 }
 function refresh() {
   document.documentElement.classList.toggle("no-art", !artOn());
+  renderYears();
   $("#tz-label").textContent = tzAbbr();
   renderFilters();
   if (state.view === "schedule") renderSchedule();
@@ -1285,7 +1402,7 @@ function refresh() {
    apps do) a bare "#view" link resolves against the host page and navigates the preview
    away to a blank page. Updating the address bar is best-effort for the same reason —
    sandboxed previews refuse history changes — so views never depend on it. */
-const BASE = location.href.split("#")[0];
+const BASE = HERE;
 const LINKABLE = /^(https?|file):$/.test(location.protocol);
 function setUrl(hash, push) {
   try { history[push ? "pushState" : "replaceState"](null, "", BASE + hash); }
@@ -1299,8 +1416,13 @@ function route(hash, opener) {
   let h = String(hash || "").replace(/^#/, "");
   try { h = decodeURIComponent(h); } catch (e) { /* malformed escape: use as is */ }
   if (h.startsWith("show:")) {
+    const id = h.slice(5);
     if (!rendered) setView(state.view);
-    openShow(h.slice(5), opener);
+    if (!byId.has(id)) {               // an old link to a show that is on another year's page
+      const y = Object.keys(P.near || {}).find(k => P.near[k].some(e => e[0] === id));
+      if (y && HOSTED) { toYear(+y, "#show:" + id); return; }
+    }
+    openShow(id, opener);
     return;
   }
   const plain = h.split(":")[0];
@@ -1312,6 +1434,13 @@ function route(hash, opener) {
   const [v, arg] = h.split(":");
   const target = VIEWS.includes(v) ? v : "schedule";
   const weekArg = target === "schedule" && /^\d{4}-\d{2}-\d{2}$/.test(arg || "") ? arg : null;
+  if (weekArg && HOSTED) {             // a week that is on another year's page
+    const w = mondayOf(weekArg), past = w < MIN_WEEK, y = +weekArg.slice(0, 4);
+    if (past || w > MAX_WEEK) {
+      const to = YEARS.includes(y) && y !== P.year ? y : past ? yearBefore() : yearAfter();
+      if (to) { if (!rendered) setView("schedule"); toYear(to, "#schedule:" + w); return; }
+    }
+  }
   if (isOpen(dlg)) {                   // Back from a show: close it and stay where you were
     closeShow();
     if (target === state.view && !weekArg && rendered) return;
@@ -1324,7 +1453,22 @@ function route(hash, opener) {
 let rendered = false;
 window.addEventListener("hashchange", () => route(location.hash));   // Back/Forward, typed URLs
 try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) { /* preview */ }
-window.addEventListener("load", () => { if (!/^#(g-|show:)/.test(location.hash)) window.scrollTo(0, 0); });
+const arrived = hop.take();                      // set when this page was opened from another year's
+function settle() {
+  if (/^#(g-|show:)/.test(location.hash)) return;
+  window.scrollTo(0, arrived && arrived.y || 0);
+  const f = arrived && arrived.focus && document.getElementById(arrived.focus);
+  if (f && !f.disabled) f.focus({preventScroll: true});
+}
+window.addEventListener("load", settle);
+// Back/Forward can restore this page as it was, with settings since changed on another year's.
+window.addEventListener("pageshow", e => {
+  if (!e.persisted) return;
+  state.mine = new Set(store.get("mine", [])); state.mineOnly = store.get("mineOnly", false);
+  state.plats = new Set(store.get("plats", []).filter(p => PLAT_VAR[p]));
+  state.tz = store.get("tz", "auto"); state.h24 = store.get("h24", false); state.art = store.get("art", null); FM = null;
+  refresh();
+});
 
 /* ── Events ────────────────────────────────────────────────────────────── */
 let liveTimer = 0;
@@ -1340,7 +1484,8 @@ function toggleMine(id) {
   document.querySelectorAll(`[data-star="${id}"]`).forEach(b => {
     b.setAttribute("aria-pressed", String(on));
     const span = b.querySelector("span"); if (span) span.textContent = on ? "In My list" : "Add to My list";
-    if (b.classList.contains("star")) b.setAttribute("aria-label", `${on ? "Remove" : "Add"} ${SHOWS[byId.get(id)].t} ${on ? "from" : "to"} My list`);
+    const title = byId.has(id) ? SHOWS[byId.get(id)].t : b.dataset.title;
+    if (b.classList.contains("star")) b.setAttribute("aria-label", `${on ? "Remove" : "Add"} ${title} ${on ? "from" : "to"} My list`);
   });
   refresh();
 }
@@ -1366,11 +1511,14 @@ document.addEventListener("click", e => {
     return;
   }
   if (t.dataset.close !== undefined) { closeShow(); return; }
-  if (t.tagName === "A") {        // tabs, show links, guide contents, skip link
+  if (t.tagName === "A") {        // tabs, show links, guide contents, skip link, other years
     const href = t.getAttribute("href") || "";
-    if (href.charAt(0) === "#" && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+    const plainClick = e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+    if (href.charAt(0) === "#" && plainClick) {
       e.preventDefault();
       go(href, t);
+    } else if (HOSTED && plainClick && (t.dataset.year || t.id === "tab-upcoming")) {
+      hop.save();                  // the link itself does the rest
     }
     return;
   }
@@ -1378,10 +1526,21 @@ document.addEventListener("click", e => {
   if (t.classList.contains("ds")) { state.day = t.dataset.day; renderSchedule(); const b = $(`.ds[data-day="${state.day}"]`); if (b) b.focus(); return; }
 });
 $("#sort").addEventListener("change", e => { state.sort = e.target.value; store.set("sort", state.sort); renderShows(); });
-$("#export-mine").addEventListener("click", () => downloadIcs([...state.mine], "my-anime-releases"));
-$("#wk-prev").addEventListener("click", () => { state.week = clampWeek(addDays(state.week, -7)); state.day = null; renderSchedule(); });
-$("#wk-next").addEventListener("click", () => { state.week = clampWeek(addDays(state.week, 7)); state.day = null; renderSchedule(); });
-$("#wk-today").addEventListener("click", () => { state.week = clampWeek(todayKey()); state.day = null; renderSchedule(); });
+$("#export-mine").addEventListener("click", () => downloadIcs(mineHere(), "my-anime-releases"));
+function stepWeek(n, btn) {
+  const to = addDays(state.week, 7 * n);
+  const y = to < MIN_WEEK ? yearBefore() : to > MAX_WEEK ? yearAfter() : 0;
+  if (y) { toYear(y, "#schedule:" + to, {y: window.scrollY, focus: btn.matches(":focus-visible") ? btn.id : ""}); return; }
+  state.week = clampWeek(to); state.day = null; renderSchedule();
+}
+$("#wk-prev").addEventListener("click", e => stepWeek(-1, e.currentTarget));
+$("#wk-next").addEventListener("click", e => stepWeek(1, e.currentTarget));
+$("#wk-today").addEventListener("click", () => {
+  if (homeYear() !== P.year) { toYear(homeYear(), "#schedule"); return; }
+  state.week = clampWeek(todayKey()); state.day = null; renderSchedule();
+});
+document.querySelectorAll(".years a[data-year]").forEach(a => ["pointerenter", "focus", "touchstart"].forEach(ev =>
+  a.addEventListener(ev, () => prefetchYear(+a.dataset.year), {passive: true})));
 let qTimer = 0;
 $("#q").addEventListener("input", e => {
   clearTimeout(qTimer);
@@ -1398,7 +1557,8 @@ document.querySelector(".tabs").addEventListener("keydown", e => {
   const i = tabs.indexOf(document.activeElement); if (i < 0) return;
   e.preventDefault();
   const n = tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
-  n.focus(); n.click();
+  n.focus();
+  if ((n.getAttribute("href") || "").charAt(0) === "#") n.click();   // a tab on another year's page waits for Enter
 });
 // Keyboard: "/" search, arrows change week on the schedule
 document.addEventListener("keydown", e => {
@@ -1422,9 +1582,18 @@ setInterval(() => {
 }, 30e3);
 
 /* ── Start ─────────────────────────────────────────────────────────────── */
+// The site's main address always means now. If it serves a year that isn't today's (New Year's
+// morning before the site republishes, or a time zone already across midnight), move on.
+const onMain = HOSTED && !/\/anime-calendar-\d{4}\.html$/.test(location.pathname);
+if (onMain && homeYear() !== P.year) { leave(yearUrl(homeYear(), location.hash), true); return; }
+if (arrived && arrived.q) { state.q = arrived.q.trim().toLowerCase(); $("#q").value = arrived.q; }
+if (state.status !== "all" && !SHOWS.some((s, i) => ownShow(s) && statusOf(i).st === state.status)) state.status = "all";
+state.plats = new Set([...state.plats].filter(p => P.platforms.includes(p)));
 route(location.hash);
 rendered = true;
+if (arrived) settle();
 })();
 </script>
+<span id="page-ready" hidden></span>
 </body>
 </html>

@@ -23,6 +23,10 @@ verify:
 	  y=$${b#anime-calendar-data-}; y=$${y%.xlsx}; \
 	  $(PY) build_calendar.py --data $$b --today $(SWEEP_DATE) --out /tmp/anime-calendar-$$y-verify.html >/dev/null && \
 	  node smoke.js /tmp/anime-calendar-$$y-verify.html $(SWEEP_DATE) || exit 1; done
+	@rm -rf /tmp/anime-calendar-years && mkdir -p /tmp/anime-calendar-years
+	@for b in $(BOOKS); do y=$${b#anime-calendar-data-}; y=$${y%.xlsx}; [ $$b = anime-calendar-data.xlsx ] && y=2026; \
+	  $(PY) build_calendar.py --data $$b --today $(SWEEP_DATE) --out /tmp/anime-calendar-years/$$y.html >/dev/null || exit 1; done
+	node years.js /tmp/anime-calendar-years/*.html
 
 test: unit check verify
 

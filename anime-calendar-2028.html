@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:ital,wght@0,400..800;1,400&family=Sofia+Sans+Condensed:wght@500..800&display=swap" rel="stylesheet">
 <script>document.documentElement.className = "js";</script>
+<link rel="expect" href="#page-ready" blocking="render">
 <style>
 /* ── Tokens ─────────────────────────────────────────────────────────────── */
 :root{
@@ -59,7 +60,15 @@ button{cursor:pointer}
 .brand{display:flex; align-items:center; gap:10px; text-decoration:none; min-width:0}
 .brand svg{flex:0 0 auto}
 .brand-name{font-weight:750; font-size:17px; letter-spacing:-.01em; white-space:nowrap}
-.brand-season{color:var(--muted); font-size:14px; white-space:nowrap}
+/* Year switch */
+.years{display:inline-flex; flex:0 0 auto; border:1px solid var(--line-2); border-radius:var(--r-md); padding:3px; gap:2px}
+.years a{padding:5px 11px; border-radius:6px; text-decoration:none; color:var(--muted); font-weight:650; font-size:14px; line-height:1.4; font-variant-numeric:tabular-nums}
+.years a:hover{color:var(--text)}
+.years a[aria-current]{background:var(--raise); color:var(--text)}
+/* Moving between years' pages: a short crossfade with the header held still. */
+.masthead{view-transition-name:masthead}
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.16s}
+@media (prefers-reduced-motion:no-preference){ @view-transition{navigation:auto} }
 .mh-tools{margin-left:auto; display:flex; align-items:center; gap:8px}
 .search{position:relative; display:flex; align-items:center}
 .search svg{position:absolute; left:11px; width:16px; height:16px; stroke:var(--muted); pointer-events:none}
@@ -210,6 +219,11 @@ main:focus{outline:none}
 .tag-end.est{border-style:dashed}
 .tag-batch{color:var(--text)}
 
+.xyear{margin:22px 0 0}
+.xyear .dir-row{grid-template-columns:34px minmax(0,1fr) auto}
+.xyear .dir-when{white-space:nowrap}
+.sh-year{margin:14px 0 0; font-size:14px; color:var(--muted)}
+.sh-year a,.sweep a,.empty a{color:var(--live); text-underline-offset:3px}
 .unscheduled{margin-top:18px; padding:14px 16px; border:1px dashed var(--line-2); border-radius:var(--r-md); color:var(--muted); font-size:14px}
 .unscheduled b{color:var(--text)}
 .unscheduled ul{list-style:none; margin:6px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px 14px}
@@ -397,7 +411,13 @@ fieldset.field{border:0; padding:0; margin:0 0 16px}
   :root{--mh:0px}
   .masthead{position:static}
   .mh{flex-wrap:wrap; row-gap:4px; padding-top:8px}
-  .brand-season{display:none}
+  .brand{flex:1 1 0; gap:8px}
+  .brand-name{overflow:hidden; text-overflow:ellipsis}
+  .mh{column-gap:10px}
+  .years{order:1}
+  .years a{padding:4px 8px; font-size:13.5px}
+  .years ~ .mh-tools .tz-btn{margin-left:0}
+  .xyear .dir-row{grid-template-areas:"star main" ". when"}
   .mh-tools{display:contents}
   .tz-btn{order:2; margin-left:auto}
   .search{order:3; flex:1 0 100%}
@@ -421,6 +441,7 @@ fieldset.field{border:0; padding:0; margin:0 0 16px}
   .brand-name{font-size:15px}
   .tz-btn span{display:none}
 }
+@media (max-width:420px){ .brand svg{display:none} }
 @media (prefers-reduced-motion:reduce){*{animation:none !important; transition:none !important; scroll-behavior:auto !important}}
 
 /* ── Print: the week on paper ───────────────────────────────────────────── */
@@ -455,8 +476,8 @@ fieldset.field{border:0; padding:0; margin:0 0 16px}
     <a class="brand" href="#schedule" aria-label="Anime Release Calendar, 2028">
       <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2a2142"/><rect x="6" y="8" width="20" height="3" rx="1.5" fill="#ffc24b"/><rect x="6" y="14.5" width="13" height="3" rx="1.5" fill="#f47521"/><rect x="6" y="21" width="16" height="3" rx="1.5" fill="#3b87f7"/></svg>
       <span class="brand-name">Anime Release Calendar</span>
-      <span class="brand-season">2028</span>
     </a>
+    <nav class="years" aria-label="Calendar year"><a href="https://benheise.github.io/anime-calendar/anime-calendar-2026.html" data-year="2026" target="_blank" rel="noopener">2026</a><a href="https://benheise.github.io/anime-calendar/anime-calendar-2027.html" data-year="2027" target="_blank" rel="noopener">2027</a><a href="#schedule" aria-current="page">2028</a></nav>
     <div class="mh-tools js-only">
       <label class="search">
         <span class="sr-only">Search shows</span>
@@ -495,10 +516,10 @@ fieldset.field{border:0; padding:0; margin:0 0 16px}
       <button class="icon-btn js-only" id="wk-next" type="button" aria-label="Next week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       <h2 class="wk-range" id="wk-range">Dec 27 – Jan 2, 2028</h2>
       <button class="text-btn js-only" id="wk-today" type="button">This week</button>
-      <p class="wk-meta" id="wk-meta"><span class="nojs-only">0 releases. A snapshot in Eastern Time, built Dec 23, 2026. Open the page in a browser with JavaScript for live times in your time zone.</span></p>
+      <p class="wk-meta" id="wk-meta"><span class="nojs-only">2 releases. A snapshot in Eastern Time, built Dec 24, 2026. Open the page in a browser with JavaScript for live times in your time zone.</span></p>
     </div>
     <div class="daystrip" id="daystrip" role="tablist" aria-label="Day of the week"></div>
-    <div id="week-wrap"><div class="week" style="--bands:0"><div class="band-labels" aria-hidden="true"></div><section class="day" data-day="2027-12-27" aria-labelledby="d0"><h3 class="day-h" id="d0"><span class="day-name">Mon</span> <span class="day-date">Dec 27</span><span class="day-count">0</span></h3><p class=day-empty>No releases</p></section><section class="day" data-day="2027-12-28" aria-labelledby="d1"><h3 class="day-h" id="d1"><span class="day-name">Tue</span> <span class="day-date">Dec 28</span><span class="day-count">0</span></h3><p class=day-empty>No releases</p></section><section class="day" data-day="2027-12-29" aria-labelledby="d2"><h3 class="day-h" id="d2"><span class="day-name">Wed</span> <span class="day-date">Dec 29</span><span class="day-count">0</span></h3><p class=day-empty>No releases</p></section><section class="day" data-day="2027-12-30" aria-labelledby="d3"><h3 class="day-h" id="d3"><span class="day-name">Thu</span> <span class="day-date">Dec 30</span><span class="day-count">0</span></h3><p class=day-empty>No releases</p></section><section class="day" data-day="2027-12-31" aria-labelledby="d4"><h3 class="day-h" id="d4"><span class="day-name">Fri</span> <span class="day-date">Dec 31</span><span class="day-count">0</span></h3><p class=day-empty>No releases</p></section><section class="day" data-day="2028-01-01" aria-labelledby="d5"><h3 class="day-h" id="d5"><span class="day-name">Sat</span> <span class="day-date">Jan 1</span><span class="day-count">0</span></h3><p class=day-empty>No releases</p></section><section class="day" data-day="2028-01-02" aria-labelledby="d6"><h3 class="day-h" id="d6"><span class="day-name">Sun</span> <span class="day-date">Jan 2</span><span class="day-count">0</span></h3><p class=day-empty>No releases</p></section></div></div>
+    <div id="week-wrap"><div class="week" style="--bands:2"><div class="band-labels" aria-hidden="true"><div class="band-label" style="grid-row:2">7 AM</div><div class="band-label" style="grid-row:3">8 PM</div></div><section class="day" data-day="2027-12-27" aria-labelledby="d0"><h3 class="day-h" id="d0"><span class="day-name">Mon</span> <span class="day-date">Dec 27</span><span class="day-count">0</span></h3><p class=day-empty>No releases</p></section><section class="day" data-day="2027-12-28" aria-labelledby="d1"><h3 class="day-h" id="d1"><span class="day-name">Tue</span> <span class="day-date">Dec 28</span><span class="day-count">0</span></h3><p class=day-empty>No releases</p></section><section class="day" data-day="2027-12-29" aria-labelledby="d2"><h3 class="day-h" id="d2"><span class="day-name">Wed</span> <span class="day-date">Dec 29</span><span class="day-count">0</span></h3><p class=day-empty>No releases</p></section><section class="day" data-day="2027-12-30" aria-labelledby="d3"><h3 class="day-h" id="d3"><span class="day-name">Thu</span> <span class="day-date">Dec 30</span><span class="day-count">0</span></h3><p class=day-empty>No releases</p></section><section class="day" data-day="2027-12-31" aria-labelledby="d4"><h3 class="day-h" id="d4"><span class="day-name">Fri</span> <span class="day-date">Dec 31</span><span class="day-count">1</span></h3><div class="band" style="grid-row:3"><h4 class="band-h">8 PM</h4><ol class="eps"><li class="ep has-art" style="--pc:var(--cr);--scrim:0.59;--tone:#28c9e4"><a class="ep-btn" href="https://benheise.github.io/anime-calendar/anime-calendar-2027.html#show:rilakkuma" target="_blank" rel="noopener"><img class="ep-art" src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b183231-z7SgjmXZBcoX.png" srcset="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b183231-z7SgjmXZBcoX.png 230w, https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b183231-z7SgjmXZBcoX.png 460w" sizes="(max-width:1023px) 100vw, 13vw" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ep-time">8:00 PM</span><span class="ep-title">Rilakkuma</span><span class="ep-meta"><span class="ep-plat">Crunchyroll</span></span></a></li></ol></div></section><section class="day" data-day="2028-01-01" aria-labelledby="d5"><h3 class="day-h" id="d5"><span class="day-name">Sat</span> <span class="day-date">Jan 1</span><span class="day-count">1</span></h3><div class="band" style="grid-row:2"><h4 class="band-h">7 AM</h4><ol class="eps"><li class="ep has-art" style="--pc:var(--cr);--scrim:0.57;--tone:#28a1e4"><a class="ep-btn" href="https://benheise.github.io/anime-calendar/anime-calendar-2027.html#show:case-closed-detective-conan" target="_blank" rel="noopener"><img class="ep-art" src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx235-MyYT7K3chBdO.jpg" srcset="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx235-MyYT7K3chBdO.jpg 230w, https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx235-MyYT7K3chBdO.jpg 460w" sizes="(max-width:1023px) 100vw, 13vw" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="ep-time">7:30 AM</span><span class="ep-title">Case Closed (Detective Conan)</span><span class="ep-meta"><span class="ep-plat">Crunchyroll</span></span></a></li></ol></div></section><section class="day" data-day="2028-01-02" aria-labelledby="d6"><h3 class="day-h" id="d6"><span class="day-name">Sun</span> <span class="day-date">Jan 2</span><span class="day-count">0</span></h3><p class=day-empty>No releases</p></section></div></div>
     <div id="unscheduled"></div>
   </section>
 
@@ -598,11 +619,12 @@ fieldset.field{border:0; padding:0; margin:0 0 16px}
       <p>Schedules change often: delays, recap weeks, early drops, double episodes. Check the platform before a premiere.</p>
 
       <h2 id="g-current">How it's kept current</h2>
-      <p>The schedule is re-checked against these sources regularly, and whenever a release doesn't match what was observed on the platform. Crunchyroll usually announces each season's lineup around March 24, June 17, September 18 and December 14, and the calendar picks up the new season about a week later.</p>
+      <p>The schedule is re-checked against these sources regularly, and whenever a release doesn't match what was observed on the platform. Crunchyroll usually announces each season's lineup around March 24, June 17, September 18 and December 14, and the calendar picks up the new season about a week later. Next year's calendar is started at the beginning of December.</p>
+      <p>Each year has its own calendar: <a href="https://benheise.github.io/anime-calendar/anime-calendar-2026.html" data-year="2026" target="_blank" rel="noopener">2026</a>, <a href="https://benheise.github.io/anime-calendar/anime-calendar-2027.html" data-year="2027" target="_blank" rel="noopener">2027</a> and 2028 (this one). Switch with the year buttons at the top, or keep going past the last week and the next year opens. The week of New Year's is the same on both. My list, filters and settings carry over.</p>
 
       <h2 id="g-about">About</h2>
       <p>An unofficial fan reference, not affiliated with any streaming service or studio. Synopses are summarized from official descriptions. Cover art belongs to its rights holders and is shown from AniList.</p>
-      <p class="stamp">Last updated <time datetime="2026-12-23">Dec 23, 2026</time>.</p>
+      <p class="stamp">Last updated <time datetime="2026-12-24">Dec 24, 2026</time>.</p>
     </article>
     <nav class="toc" aria-label="On this page">
       <b>On this page</b>
@@ -623,7 +645,7 @@ fieldset.field{border:0; padding:0; margin:0 0 16px}
 
 <footer class="foot">
   <div class="wrap">
-    <p>Last updated Dec 23, 2026. Release times are for North American streaming and change often; check the platform before a premiere.</p>
+    <p>Last updated Dec 24, 2026. Release times are for North American streaming and change often; check the platform before a premiere.</p>
     <p>An unofficial fan reference, not affiliated with any streaming service. <a href="#guide">How to read this calendar</a></p>
   </div>
 </footer>
@@ -657,7 +679,7 @@ fieldset.field{border:0; padding:0; margin:0 0 16px}
 </dialog>
 
 <script>
-const PAYLOAD = {"built":"2026-12-23","year":2028,"label":"2028","win":["2027-12-27","2028-12-31"],"platforms":["Crunchyroll"],"shows":[{"i":"that-time-i-got-reincarnated-as-a-slime-season-4","t":"That Time I Got Reincarnated as a Slime Season 4","p":"Crunchyroll","s":"Rimuru Tempest's nation keeps growing as the slime-turned-demon-lord navigates diplomacy, rivals and new threats in the next stretch of the fourth season.","k":"undated","ty":"Sequel (Part 5)","st":"8bit","g":"Isekai, Fantasy, Action","cv":"Season 4 cour 5 premieres April 2028 (official site, Crunchyroll News Dec 23, 2026), after cours 3 and 4 air back-to-back from July 2027 (2027 workbook). No date, time or count yet. Parts 1 and 2 streamed on Crunchyroll, which carries the season, so the platform carries over; confirm against Crunchyroll's Spring 2028 lineup. This workbook was created on 2026-12-23 for this row alone.","nt":1,"w":"April 2028","ai":217331,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx217331-iennFNPU2f7K.png","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx217331-iennFNPU2f7K.png","sa":0.53,"ic":"#e4ae35"}],"airs":[],"markers":[{"date":"2028-03-24","season":"Spring 2028","sweepBy":"Mar 31"},{"date":"2028-06-17","season":"Summer 2028","sweepBy":"Jun 24"},{"date":"2028-09-18","season":"Fall 2028","sweepBy":"Sep 25"},{"date":"2028-12-14","season":"Winter 2029","sweepBy":"Dec 21"}]};
+const PAYLOAD = {"built":"2026-12-24","year":2028,"label":"2028","win":["2027-12-27","2028-12-31"],"platforms":["Crunchyroll"],"shows":[{"i":"that-time-i-got-reincarnated-as-a-slime-season-4","t":"That Time I Got Reincarnated as a Slime Season 4","p":"Crunchyroll","s":"Rimuru Tempest's nation keeps growing as the slime-turned-demon-lord navigates diplomacy, rivals and new threats in the next stretch of the fourth season.","k":"undated","ty":"Sequel (Part 5)","st":"8bit","g":"Isekai, Fantasy, Action","cv":"Season 4 cour 5 premieres April 2028 (official site, Crunchyroll News Dec 23, 2026), after cours 3 and 4 air back-to-back from July 2027 (2027 workbook). No date, time or count yet. Parts 1 and 2 streamed on Crunchyroll, which carries the season, so the platform carries over; confirm against Crunchyroll's Spring 2028 lineup. This workbook was created on 2026-12-23 for this row alone.","nt":1,"w":"April 2028","ai":217331,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx217331-iennFNPU2f7K.png","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx217331-iennFNPU2f7K.png","sa":0.53,"ic":"#e4ae35","yy":[2027]},{"i":"case-closed-detective-conan","t":"Case Closed (Detective Conan)","p":"Crunchyroll","s":"Shrunk to a child by a mysterious poison, master detective Shinichi keeps solving cases as \"Conan\" while hunting the shadowy Black Organization. The long-running mystery rolls on.","k":"weekly","ty":"Continuing series","st":"TMS","g":"Mystery","c":1,"tc":1,"us":1,"cv":"AnimeSchedule's aired entries put the Crunchyroll sub at 7:30 AM both before and after DST (Oct 24 and 31 in EDT, Nov 7 and 14 in EST) while the Japanese broadcast moved from 5:00 to 4:00 AM, so the sub runs on a US clock. The Nov 6 note's '6:30 AM EST' was AnimeSchedule's forward projection, not an aired time. No episode on Nov 28 (AnimeSchedule marks it delayed; episode 1222 moved to Dec 5), so that date is skipped. Perpetual weekly series with no end; no liveness concern. Dec 16: Crunchyroll's Winter 2027 lineup states the sub time (Saturdays 4:30 a.m. PT), which matches the displayed EST time, so Time confirmed = yes.","ai":235,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx235-MyYT7K3chBdO.jpg","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx235-MyYT7K3chBdO.jpg","sa":0.57,"ic":"#28a1e4","o":2027},{"i":"rilakkuma","t":"Rilakkuma","p":"Crunchyroll","s":"The beloved easygoing bear and his friends star in a run of gentle, low-key slice-of-life shorts.","k":"weekly","ty":"Continuing series","st":"Production I.G","g":"Slice of Life","c":1,"u":"https://www.crunchyroll.com/series/GT00374493/rilakkuma","cv":"Short-form series, still running — a 3rd season was announced Sep 11 2026 after season 2 began in June.","ai":183231,"im":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b183231-z7SgjmXZBcoX.png","ix":"https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b183231-z7SgjmXZBcoX.png","sa":0.59,"ic":"#28c9e4","o":2027}],"airs":[[1,1798893000000,0,0,0],[1,1799497800000,0,0,0],[1,1800102600000,0,0,0],[1,1800707400000,0,0,0],[1,1801312200000,0,0,0],[1,1801917000000,0,0,0],[1,1802521800000,0,0,0],[1,1803126600000,0,0,0],[1,1803731400000,0,0,0],[1,1804336200000,0,0,0],[1,1804941000000,0,0,0],[1,1805542200000,0,0,0],[1,1806147000000,0,0,0],[1,1806751800000,0,0,0],[1,1807356600000,0,0,0],[1,1807961400000,0,0,0],[1,1808566200000,0,0,0],[1,1809171000000,0,0,0],[1,1809775800000,0,0,0],[1,1810380600000,0,0,0],[1,1810985400000,0,0,0],[1,1811590200000,0,0,0],[1,1812195000000,0,0,0],[1,1812799800000,0,0,0],[1,1813404600000,0,0,0],[1,1814009400000,0,0,0],[1,1814614200000,0,0,0],[1,1815219000000,0,0,0],[1,1815823800000,0,0,0],[1,1816428600000,0,0,0],[1,1817033400000,0,0,0],[1,1817638200000,0,0,0],[1,1818243000000,0,0,0],[1,1818847800000,0,0,0],[1,1819452600000,0,0,0],[1,1820057400000,0,0,0],[1,1820662200000,0,0,0],[1,1821267000000,0,0,0],[1,1821871800000,0,0,0],[1,1822476600000,0,0,0],[1,1823081400000,0,0,0],[1,1823686200000,0,0,0],[1,1824291000000,0,0,0],[1,1824895800000,0,0,0],[1,1825500600000,0,0,0],[1,1826109000000,0,0,0],[1,1826713800000,0,0,0],[1,1827318600000,0,0,0],[1,1827923400000,0,0,0],[1,1828528200000,0,0,0],[1,1829133000000,0,0,0],[1,1829737800000,0,0,0],[1,1830342600000,0,0,0],[1,1830947400000,0,0,0],[1,1831552200000,0,0,0],[1,1832157000000,0,0,0],[1,1832761800000,0,0,0],[1,1833366600000,0,0,0],[1,1833971400000,0,0,0],[1,1834576200000,0,0,0],[1,1835181000000,0,0,0],[1,1835785800000,0,0,0],[1,1836390600000,0,0,0],[1,1836991800000,0,0,0],[1,1837596600000,0,0,0],[2,1798851600000,0,0,0],[2,1799456400000,0,0,0],[2,1800061200000,0,0,0],[2,1800666000000,0,0,0],[2,1801270800000,0,0,0],[2,1801875600000,0,0,0],[2,1802480400000,0,0,0],[2,1803085200000,0,0,0],[2,1803690000000,0,0,0],[2,1804294800000,0,0,0],[2,1804899600000,0,0,0],[2,1805504400000,0,0,0],[2,1806109200000,0,0,0],[2,1806714000000,0,0,0],[2,1807318800000,0,0,0],[2,1807923600000,0,0,0],[2,1808528400000,0,0,0],[2,1809133200000,0,0,0],[2,1809738000000,0,0,0],[2,1810342800000,0,0,0],[2,1810947600000,0,0,0],[2,1811552400000,0,0,0],[2,1812157200000,0,0,0],[2,1812762000000,0,0,0],[2,1813366800000,0,0,0],[2,1813971600000,0,0,0],[2,1814576400000,0,0,0],[2,1815181200000,0,0,0],[2,1815786000000,0,0,0],[2,1816390800000,0,0,0],[2,1816995600000,0,0,0],[2,1817600400000,0,0,0],[2,1818205200000,0,0,0],[2,1818810000000,0,0,0],[2,1819414800000,0,0,0],[2,1820019600000,0,0,0],[2,1820624400000,0,0,0],[2,1821229200000,0,0,0],[2,1821834000000,0,0,0],[2,1822438800000,0,0,0],[2,1823043600000,0,0,0],[2,1823648400000,0,0,0],[2,1824253200000,0,0,0],[2,1824858000000,0,0,0],[2,1825462800000,0,0,0],[2,1826067600000,0,0,0],[2,1826672400000,0,0,0],[2,1827277200000,0,0,0],[2,1827882000000,0,0,0],[2,1828486800000,0,0,0],[2,1829091600000,0,0,0],[2,1829696400000,0,0,0],[2,1830301200000,0,0,0],[2,1830906000000,0,0,0],[2,1831510800000,0,0,0],[2,1832115600000,0,0,0],[2,1832720400000,0,0,0],[2,1833325200000,0,0,0],[2,1833930000000,0,0,0],[2,1834534800000,0,0,0],[2,1835139600000,0,0,0],[2,1835744400000,0,0,0],[2,1836349200000,0,0,0],[2,1836954000000,0,0,0],[2,1837558800000,0,0,0],[2,1838163600000,0,0,0]],"markers":[{"date":"2028-03-24","season":"Spring 2028","sweepBy":"Mar 31"},{"date":"2028-06-17","season":"Summer 2028","sweepBy":"Jun 24"},{"date":"2028-09-18","season":"Fall 2028","sweepBy":"Sep 25"},{"date":"2028-12-14","season":"Winter 2029","sweepBy":"Dec 21"}],"site":"https://benheise.github.io/anime-calendar/","years":[2026,2027,2028],"near":{"2027":[["aoashi-season-2","Aoashi Season 2","TBA"],["magic-knight-rayearth-2026","Magic Knight Rayearth (2026)","Crunchyroll"],["devils-crest","Devils' Crest","Prime Video"],["nia-liston-the-merciless-maiden","Nia Liston, the Merciless Maiden","HIDIVE"],["black-clover-season-2","Black Clover Season 2","TBA"],["psyren","Psyren","TBA"],["case-closed-detective-conan","Case Closed (Detective Conan)","Crunchyroll"],["star-detective-precure","Star Detective Precure!","Crunchyroll"],["rilakkuma","Rilakkuma","Crunchyroll"],["the-seven-knights-of-marronnier-kingdom","The Seven Knights of Marronnier Kingdom","Prime Video"],["disney-twisted-wonderland-the-animation-episode-of-savanacla","Disney Twisted-Wonderland The Animation: Episode of Savanaclaw","Disney+"],["battle-spirits-re-zekkai-no-ku","Battle Spirits [Re] ZEKKAI NO KU","Crunchyroll"],["spirit-circle","Spirit Circle","Crunchyroll"],["suikoden-the-anime","Suikoden: The Anime","Crunchyroll"],["romelia-war-chronicle","Romelia War Chronicle","Crunchyroll"],["that-time-i-got-reincarnated-as-a-slime-clayman-s-revenge","That Time I Got Reincarnated as a Slime: Clayman's Revenge","TBA"],["giant-ojosama","Giant Ojosama","HIDIVE"],["marriagetoxin-season-2","MARRIAGETOXIN Season 2","Crunchyroll"],["one-piece","One Piece","Crunchyroll"],["sgt-frog-keroro","Sgt. Frog (KERORO☆)","Crunchyroll"],["dragon-ball-super-beerus","Dragon Ball Super: Beerus","Crunchyroll"],["huo-wang","Huo Wang","Crunchyroll"],["the-reincarnated-elf-left-on-a-journey-to-master-his-magic-a","The Reincarnated Elf Left on a Journey to Master His Magic and With His Extra Lifespan Became a Living Legend","Crunchyroll"],["star-gate","Star Gate","Crunchyroll"],["the-final-boss-prince-is-somehow-obsessed-with-the-chubby-vi","The Final-Boss Prince is Somehow Obsessed with the Chubby Villainess: Reincarnated Me","Crunchyroll"],["the-cat-and-the-dragon-season-2","The Cat and the Dragon Season 2","Crunchyroll"],["my-sword-saint-master-is-too-cute-to-live-with","My Sword Saint Master Is Too Cute to Live With!","Crunchyroll"],["the-eternal-fool-s-words-of-wisdom-a-pawsitively-fantastic-a","The Eternal Fool's Words of Wisdom: A Pawsitively Fantastic Adventure","Crunchyroll"],["the-kept-man-of-the-princess-knight","The Kept Man of the Princess Knight","Crunchyroll"],["magical-buffs-the-support-caster-is-stronger-than-he-realize","Magical Buffs: The Support Caster is Stronger Than He Realized!","Crunchyroll"],["shin-oishinbo","Shin Oishinbo","Crunchyroll"],["the-diary-of-a-middle-aged-sage-s-carefree-life-in-another-w","The Diary of a Middle-Aged Sage's Carefree Life in Another World","Crunchyroll"],["the-fledgling-demon-lord-s-starter-shop","The Fledgling Demon Lord's Starter Shop","Crunchyroll"],["welcome-to-demon-school-iruma-kun-irumafia-edition","Welcome to Demon School! Iruma-kun: IruMafia Edition","Crunchyroll"],["medaka-kuroiwa-is-impervious-to-my-charms-season-2","Medaka Kuroiwa is Impervious to My Charms Season 2","Crunchyroll"],["tales-of-matsurika-the-girl-who-never-forgets","Tales of Matsurika: The Girl Who Never Forgets","Crunchyroll"],["multi-mind-mayhem","Multi-mind Mayhem","Crunchyroll"],["sss-class-revival-hunter","SSS-Class Revival Hunter","Crunchyroll"],["are-you-a-jirai-girl-chihara-san","Are You a Jirai Girl, Chihara-san?","Crunchyroll"],["gacha-girl-corps","Gacha Girl Corps","Crunchyroll"],["i-lost-my-adventurer-s-license-but-it-s-fine-because-i-have","I Lost My Adventurer's License, but It's Fine Because I Have an Adorable Daughter Now","Crunchyroll"],["isshiki-san-wants-to-know-love","Isshiki-san Wants to Know Love","Crunchyroll"],["otherworldly-munchkin-let-s-speedrun-the-dungeon-with-only-1","Otherworldly Munchkin: Let's Speedrun the Dungeon with Only 1 HP!","Crunchyroll"],["bless","BLESS","Crunchyroll"],["now-that-we-draw","Now That We Draw","Crunchyroll"],["the-guy-she-was-interested-in-wasn-t-a-guy-at-all","The Guy She Was Interested In Wasn't a Guy at All","Crunchyroll"],["arcanadea","ARCANADEA","Crunchyroll"],["dengeki-daisy","Dengeki Daisy","Crunchyroll"],["mashle-magic-and-muscles-season-3","MASHLE: MAGIC AND MUSCLES Season 3","Crunchyroll"],["reincarnated-in-a-world-of-roleplaying-game-dan-katsu-a-game","REINCARNATED IN A WORLD OF ROLEPLAYING GAME DAN-KATSU A GAMER STARTS A NEW GAME OF \"ADVICES TO PROGRESS THROUGH THE DUNGEONS\"","Crunchyroll"],["wound-bandage","Wound & Bandage","Crunchyroll"],["because-i-the-true-saint-was-banished-that-country-is-done-f","Because I, the True Saint, was Banished, that Country is Done For!","Crunchyroll"],["i-got-a-cheat-skill-in-another-world-and-became-unrivaled-in","I Got a Cheat Skill in Another World and Became Unrivaled in The Real World, Too 2nd Season","Crunchyroll"],["inherit-the-winds","Inherit the Winds","Crunchyroll"],["mercedes-and-the-waning-moon","Mercedes and the Waning Moon","Crunchyroll"],["shangri-la-frontier-season-3","Shangri-La Frontier Season 3","Crunchyroll"],["though-i-am-an-inept-villainess-cour-2","Though I Am an Inept Villainess Cour 2","Crunchyroll"],["red-riding-hood-a-detective-story","Red Riding Hood: A Detective Story","Crunchyroll"],["spice-and-wolf-merchant-meets-the-wise-wolf-season-2","Spice and Wolf: MERCHANT MEETS THE WISE WOLF Season 2","Crunchyroll"],["the-world-s-finest-assassin-gets-reincarnated-in-another-wor","The World's Finest Assassin Gets Reincarnated in Another World as an Aristocrat Season 2","Crunchyroll"],["sekiro-no-defeat","Sekiro: No Defeat","Crunchyroll"],["lord-of-mysteries-season-2","Lord of Mysteries Season 2","Crunchyroll"],["bride-of-the-barrier-master","Bride of the Barrier Master","Netflix"],["sakamoto-days-season-2","SAKAMOTO DAYS Season 2","Netflix"],["hirayasumi","Hirayasumi","Netflix"],["the-one-piece","THE ONE PIECE","Netflix"],["murci-lago","MURCIÉLAGO","HIDIVE"],["one-punch-man-season-3-part-2","One-Punch Man Season 3 Part 2","TBA"],["yaiba-samurai-legend-season-2","YAIBA: Samurai Legend Season 2","TBA"],["akane-banashi-season-2","Akane-banashi Season 2","TBA"],["the-fable-season-2","The Fable Season 2","TBA"],["historie","Historie","TBA"],["bang-dream-ave-mujica-prima-aurora","BanG Dream! Ave Mujica: Prima Aurora","TBA"],["monster-strike-mera-death","Monster Strike: Mera×Death","TBA"],["getting-shots-on-a-frying-pan","Getting Shots on a Frying Pan","TBA"],["charisma","Charisma","TBA"],["mob-faced-young-lady","Mob-faced Young Lady","TBA"],["toratsugumi-tsugumi-project","Toratsugumi: Tsugumi Project","TBA"],["living-it-up-in-another-world-until-i-get-bored","Living It Up in Another World Until I Get Bored","TBA"],["cardfight-vanguard-veil-lift","Cardfight!! Vanguard Veil Lift","TBA"],["a-pen-handcuffs-and-a-common-law-marriage","A Pen, Handcuffs, and a Common-Law Marriage","TBA"],["komadori-mofmof-parade","Komadori Mofmof Parade","TBA"],["booty-royale-never-go-down-without-a-fight","Booty Royale: Never Go Down Without a Fight!","TBA"],["in-a-world-full-of-zombies-i-m-the-only-one-who-doesn-t-get","In a World Full of Zombies, I'm the Only One Who Doesn't Get Attacked","TBA"],["ore-to-yuu-nii","Ore to Yuu-nii!","TBA"],["love-live-hasunosora-jogakuin-school-idol-club","Love Live! Hasunosora Jogakuin School Idol Club","TBA"],["red-cat-ramen-season-2","Red Cat Ramen Season 2","TBA"],["from-far-away","From Far Away","Crunchyroll"],["tank-chair-season-2","TANK CHAIR Season 2","TBA"]]}};
 </script>
 <script>
 (() => {
@@ -676,6 +698,10 @@ const AIRS = P.airs.map(([si, when, a, b, fl]) => ({
   date: typeof when === "string" ? when : null, a, b, fl}));
 const BY_SHOW = SHOWS.map(() => []);
 AIRS.forEach(x => BY_SHOW[x.si].push(x));
+// Other years. A show marked "o" belongs to a neighbouring year's calendar: it is here so the
+// weeks around New Year are complete, and stays out of the directory and the counts.
+const YEARS = P.years || [P.year];
+const ownShow = s => !s.o;
 
 /* ── Small helpers ─────────────────────────────────────────────────────── */
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -703,7 +729,7 @@ const state = {
   h24: store.get("h24", false),
   art: store.get("art", null),   // null = automatic (on, unless the system asks for more contrast)
   plats: new Set(store.get("plats", []).filter(p => PLAT_VAR[p])),
-  mine: new Set(store.get("mine", []).filter(id => byId.has(id))),
+  mine: new Set(store.get("mine", [])),   // every year's stars; mineHere() is this page's
   mineOnly: store.get("mineOnly", false),
   q: "",
   week: null,          // Monday key of the week shown
@@ -711,6 +737,8 @@ const state = {
   status: store.get("status", "all"),
   sort: store.get("sort", "next")
 };
+
+const mineHere = () => [...state.mine].filter(id => byId.has(id));
 
 /* ── Time zones ────────────────────────────────────────────────────────── */
 const DETECTED = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York"; } catch (e) { return "America/New_York"; } })();
@@ -798,6 +826,76 @@ function tagsHtml(x) {
 }
 const isPast = x => x.ms != null ? x.ms <= now() : x.date < todayKey();
 
+/* ── Other years ───────────────────────────────────────────────────────── */
+/* Each year is its own page. On the published site the pages sit side by side, so links are
+   relative and what you were doing travels with you: settings, filters and My list through
+   localStorage, and the search, scroll position and focus through a one-use note in
+   sessionStorage. Anywhere else (a loose file, an embedded preview) links open the published
+   page instead. */
+const HERE = location.href.split("#")[0];
+const HOSTED = /^https?:$/.test(location.protocol) && /(\/|\/index\.html|\/anime-calendar-\d{4}\.html)$/.test(location.pathname);
+const yearUrl = (y, hash) => { const f = `anime-calendar-${y}.html`; return (HOSTED ? new URL(f, HERE).href : P.site + f) + (hash || ""); };
+const yearBefore = () => YEARS.filter(y => y < P.year).pop();
+const yearAfter = () => YEARS.find(y => y > P.year);
+// The year whose page has today on it ("Up next" and "This week" live there).
+const homeYear = () => { const y = +todayKey().slice(0, 4); return YEARS.includes(y) ? y : y < YEARS[0] ? YEARS[0] : YEARS[YEARS.length - 1]; };
+const viewIn = y => state.view === "upcoming" && y !== homeYear() ? "#schedule" : "#" + state.view;
+const hop = {
+  save(extra) {
+    if (state.view === "schedule" && state.week) setUrl("#schedule:" + state.week, false);   // so Back returns to this week
+    try { sessionStorage.setItem("arc.hop", JSON.stringify({q: $("#q").value, at: Date.now(), ...extra})); } catch (e) { /* storage off */ }
+  },
+  take() {
+    try {
+      const h = JSON.parse(sessionStorage.getItem("arc.hop")); sessionStorage.removeItem("arc.hop");
+      return h && Math.abs(Date.now() - h.at) < 30e3 ? h : null;
+    } catch (e) { return null; }
+  }
+};
+const leave = window.__arcLeave || ((url, replace) => { if (replace) location.replace(url); else location.href = url; });   // tests set the hook
+function toYear(y, hash, extra) {
+  const url = yearUrl(y, hash);
+  if (HOSTED) { hop.save(extra); leave(url); return; }
+  if (location.protocol === "file:") { location.href = url; return; }
+  let w = null;
+  try { w = window.open(url, "_blank"); if (w) w.opener = null; } catch (e) { /* blocked */ }
+  if (!w) toast(`The ${y} calendar is at ${url}`);
+}
+const yearLink = (y, hash, text) => `<a href="${esc(yearUrl(y, hash))}" data-year="${y}"${HOSTED ? "" : ' target="_blank" rel="noopener"'}>${esc(text)}</a>`;
+function renderYears() {
+  document.querySelectorAll(".years a[data-year], .guide a[data-year]").forEach(a => {
+    a.href = yearUrl(+a.dataset.year, viewIn(+a.dataset.year));
+    if (HOSTED) a.removeAttribute("target"); else a.target = "_blank";
+  });
+  // "Up next" is about now, so on another year's page its tab leads to the year that has today.
+  if (HOSTED) $("#tab-upcoming").setAttribute("href", homeYear() === P.year ? "#upcoming" : yearUrl(homeYear(), "#upcoming"));
+}
+// Fetch a neighbouring page ahead of time once it is likely to be next.
+const fetched = new Set();
+function prefetchYear(y) {
+  if (!HOSTED || !y || fetched.has(y)) return;
+  fetched.add(y);
+  const l = document.createElement("link"); l.rel = "prefetch"; l.href = yearUrl(y); document.head.appendChild(l);
+}
+// Titles on the neighbouring calendars that match the current search or My list.
+function otherYearHits() {
+  if (!state.q && !state.mineOnly) return [];
+  const words = state.q.split(/\s+/).filter(Boolean);
+  return Object.entries(P.near || {}).map(([y, list]) => [+y, list.filter(([id, t, p]) =>
+    (!state.plats.size || state.plats.has(p)) && (!state.mineOnly || state.mine.has(id)) &&
+    words.every(w => t.toLowerCase().includes(w)))]).filter(([, list]) => list.length);
+}
+function otherYearHtml() {
+  return otherYearHits().map(([y, list]) =>
+    `<section class="dir-group xyear"><h3 class="dir-h">On the ${y} calendar <span class="dir-count">${list.length}</span></h3><ul class="dir">` +
+    list.sort((a, b) => a[1].localeCompare(b[1])).slice(0, 40).map(([id, t, p]) => {
+      const on = state.mine.has(id);
+      return `<li class="dir-row" style="--pc:var(${PLAT_VAR[p] || "--tba"})"><button type="button" class="star" data-star="${esc(id)}" data-title="${esc(t)}" aria-pressed="${on}" aria-label="${on ? "Remove" : "Add"} ${esc(t)} ${on ? "from" : "to"} My list">${ICON.star}</button>` +
+        yearLink(y, "#show:" + id, "").replace("<a ", '<a class="dir-link" ').replace("></a>", `><span class="dir-text"><span class="dir-title">${esc(t)}</span></span></a>`) +
+        `<span class="dir-when">${esc(PLAT_NAME(p))}</span></li>`;
+    }).join("") + `</ul></section>`).join("");
+}
+
 /* ── Filtering ─────────────────────────────────────────────────────────── */
 function matches(s) {
   if (state.plats.size && !state.plats.has(s.p) && !(s.al || []).some(p => state.plats.has(p))) return false;
@@ -812,12 +910,12 @@ const filtersActive = () => state.plats.size || state.mineOnly || state.q;
 
 function renderFilters() {
   const counts = {};
-  SHOWS.forEach(s => { counts[s.p] = (counts[s.p] || 0) + 1; });
+  SHOWS.filter(ownShow).forEach(s => { counts[s.p] = (counts[s.p] || 0) + 1; });
   const chips = P.platforms.map(p => `<button type="button" class="chip" data-plat="${esc(p)}" aria-pressed="${state.plats.has(p)}" style="--pc:var(${PLAT_VAR[p]})"><span class="dot" aria-hidden="true"></span>${esc(PLAT_NAME(p))}<span class="n">${counts[p] || 0}</span></button>`).join("");
   $("#filters").innerHTML =
     `<button type="button" class="chip" data-plat="" aria-pressed="${!state.plats.size}">All platforms</button>${chips}` +
     `<span class="sep" aria-hidden="true"></span>` +
-    `<button type="button" class="chip chip-star" id="mine-chip" aria-pressed="${state.mineOnly}">${ICON.star}My list<span class="n">${state.mine.size}</span></button>` +
+    `<button type="button" class="chip chip-star" id="mine-chip" aria-pressed="${state.mineOnly}">${ICON.star}My list<span class="n">${mineHere().length}</span></button>` +
     (filtersActive() ? `<button type="button" class="clear-btn" id="clear-filters">Clear filters</button>` : "");
 }
 
@@ -868,9 +966,14 @@ function weekItems(weekKey) {
 function renderSweep(days) {
   const el = $("#sweep");
   const hit = (P.markers || []).find(m => m.date >= days[0] && m.date <= days[6]);
+  if (homeYear() > P.year && !days.includes(todayKey())) {      // last year's page, opened from an old link
+    el.hidden = false;
+    el.innerHTML = `<span aria-hidden="true">🔔</span><span>The ${P.year} calendar has ended. ${yearLink(homeYear(), "#schedule", `This week is on the ${homeYear()} calendar`)}.</span>`;
+    return;
+  }
   if (!hit) { el.hidden = true; el.innerHTML = ""; return; }
   el.hidden = false;
-  el.innerHTML = `<span aria-hidden="true">🔔</span><span>Crunchyroll usually announces its <b>${esc(hit.season)}</b> lineup around ${esc(md(hit.date))}. New titles for that season are added here by about ${esc(hit.sweepBy)}.</span>`;
+  el.innerHTML = `<span aria-hidden="true">🔔</span><span>Crunchyroll usually announces its <b>${esc(hit.season)}</b> lineup around ${esc(md(hit.date))}. New titles for that season are added by about ${esc(hit.sweepBy)}.</span>`;
 }
 
 function renderNextUp(inThisWeek) {
@@ -960,9 +1063,13 @@ function renderSchedule() {
     : `${md(days[0])} – ${md(days[6])}, ${d6.getUTCFullYear()}`;
   const ref = Date.UTC(d6.getUTCFullYear(), d6.getUTCMonth(), d6.getUTCDate(), 17);
   $("#wk-meta").textContent = `${items.length} release${items.length === 1 ? "" : "s"}, times in ${tzLong(ref)}`;
-  $("#wk-prev").disabled = state.week <= MIN_WEEK;
-  $("#wk-next").disabled = state.week >= MAX_WEEK;
-  $("#wk-today").disabled = state.week === clampWeek(tk);
+  const before = state.week <= MIN_WEEK ? yearBefore() : 0, after = state.week >= MAX_WEEK ? yearAfter() : 0;
+  $("#wk-prev").disabled = state.week <= MIN_WEEK && !before;
+  $("#wk-next").disabled = state.week >= MAX_WEEK && !after;
+  $("#wk-prev").setAttribute("aria-label", before ? `Previous week, on the ${before} calendar` : "Previous week");
+  $("#wk-next").setAttribute("aria-label", after ? `Next week, on the ${after} calendar` : "Next week");
+  $("#wk-today").disabled = homeYear() === P.year ? state.week === clampWeek(tk) : inThisWeek;
+  if (before || after) prefetchYear(before || after);
   renderSweep(days);
   renderNextUp(inThisWeek);
 
@@ -980,6 +1087,11 @@ function emptyHtml(msg, withClear) {
 
 /* ── Up next ───────────────────────────────────────────────────────────── */
 function renderUpcoming() {
+  if (homeYear() !== P.year) {
+    $("#up-sub").textContent = "Releases in the next seven days, with what came out in the last 24 hours.";
+    $("#agenda").innerHTML = `<div class="empty"><b>The next seven days are on the ${homeYear()} calendar.</b>${yearLink(homeYear(), "#upcoming", `Open Up next for ${homeYear()}`)}</div>`;
+    return;
+  }
   const t = now(), tk = todayKey(), horizon = t + 7 * 86400e3;
   const lastKey = addDays(tk, 7);
   const recent = AIRS.filter(x => x.ms != null && x.ms <= t && x.ms > t - 86400e3 && matches(x.s)).sort((a, b) => b.ms - a.ms);
@@ -1032,14 +1144,14 @@ function whenText(x, prefix) {
 }
 
 function renderShows() {
-  const rows = SHOWS.map((s, i) => ({s, i, ...statusOf(i)})).filter(r => matches(r.s));
+  const rows = SHOWS.map((s, i) => ({s, i, ...statusOf(i)})).filter(r => ownShow(r.s) && matches(r.s));
   const counts = {all: rows.length};
   STATUS.forEach(([k]) => counts[k] = rows.filter(r => r.st === k).length);
   $("#status-seg").innerHTML = [["all", "All"], ...STATUS].map(([k, lbl]) =>
     `<button type="button" data-status="${k}" aria-pressed="${state.status === k}">${esc(lbl === "Date not announced" ? "Date TBA" : lbl)}<span class="n">${counts[k] || 0}</span></button>`).join("");
   $("#sort").value = state.sort;
   const exp = $("#export-mine");
-  exp.hidden = !state.mine.size;
+  exp.hidden = !mineHere().length;
 
   const sortFns = {
     title: (a, b) => a.s.t.localeCompare(b.s.t),
@@ -1057,7 +1169,8 @@ function renderShows() {
     if (!list.length) return;
     html += `<section class="dir-group" data-status="${k}"><h3 class="dir-h">${esc(label)} <span class="dir-count">${list.length}</span></h3><ul class="dir">${list.map(rowHtml).join("")}</ul></section>`;
   });
-  $("#dir-wrap").innerHTML = html || emptyHtml("No shows match.", filtersActive());
+  const others = otherYearHtml();
+  $("#dir-wrap").innerHTML = (html || (others ? `<p class="panel-sub">Nothing on the ${P.year} calendar matches.</p>` : emptyHtml("No shows match.", filtersActive()))) + others;
   announce(`${rows.length} shows`);
 }
 
@@ -1145,6 +1258,8 @@ function openShow(id, opener) {
   const shownList = upcomingList.length ? upcomingList : rel.slice(-4);
   const relHtml = shownList.length ? `<h3 class="sh-h">${upcomingList.length ? "Upcoming releases" : "Last releases"}</h3><ul class="rel">` +
     shownList.map(x => `<li class="${isPast(x) ? "is-past" : ""}"><span>${esc(x.ms != null ? `${WDS[wdIdx(keyOf(x))]} ${md(keyOf(x))}, ${fmtTime(x.ms)}` : `${WDS[wdIdx(x.date)]} ${md(x.date)}, time TBA`)}</span><span class="r-ep">${esc(epLabel(x.a, x.b) || (x.fl & F.BATCH ? "All episodes" : ""))}</span></li>`).join("") + `</ul>` : "";
+  const yearsHtml = s.o ? `<p class="sh-year">Listed on the ${yearLink(s.o, "#show:" + (s.oi || s.i), `${s.o} calendar`)}.</p>`
+    : (s.yy || []).length ? `<p class="sh-year">Also on the ${s.yy.map(y => yearLink(y, "#show:" + s.i, `${y} calendar`)).join(" and the ")}.</p>` : "";
   const q = encodeURIComponent(s.t);
   const moreLinks = [
     s.u && !/crunchyroll\.com|netflix\.com|hulu\.com|hidive\.com|amazon\.com|disneyplus\.com/.test(s.u) ? `<a href="${esc(s.u)}" target="_blank" rel="noopener">Release times (${esc(new URL(s.u).hostname.replace(/^www\./, ""))})</a>` : "",
@@ -1164,6 +1279,7 @@ function openShow(id, opener) {
     `<dl class="facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` +
     (s.s ? `<h3 class="sh-h">Story</h3><p class="syn">${esc(s.s)}</p>` : "") +
     relHtml +
+    yearsHtml +
     `<h3 class="sh-h">More about this show</h3><div class="links">${moreLinks}</div>` +
     (s.cv ? `<details class="notes"><summary>Schedule research notes</summary><p>${esc(s.cv)}</p></details>` : "") +
     `</div>`;
@@ -1274,6 +1390,7 @@ function setView(v) {
 }
 function refresh() {
   document.documentElement.classList.toggle("no-art", !artOn());
+  renderYears();
   $("#tz-label").textContent = tzAbbr();
   renderFilters();
   if (state.view === "schedule") renderSchedule();
@@ -1285,7 +1402,7 @@ function refresh() {
    apps do) a bare "#view" link resolves against the host page and navigates the preview
    away to a blank page. Updating the address bar is best-effort for the same reason —
    sandboxed previews refuse history changes — so views never depend on it. */
-const BASE = location.href.split("#")[0];
+const BASE = HERE;
 const LINKABLE = /^(https?|file):$/.test(location.protocol);
 function setUrl(hash, push) {
   try { history[push ? "pushState" : "replaceState"](null, "", BASE + hash); }
@@ -1299,8 +1416,13 @@ function route(hash, opener) {
   let h = String(hash || "").replace(/^#/, "");
   try { h = decodeURIComponent(h); } catch (e) { /* malformed escape: use as is */ }
   if (h.startsWith("show:")) {
+    const id = h.slice(5);
     if (!rendered) setView(state.view);
-    openShow(h.slice(5), opener);
+    if (!byId.has(id)) {               // an old link to a show that is on another year's page
+      const y = Object.keys(P.near || {}).find(k => P.near[k].some(e => e[0] === id));
+      if (y && HOSTED) { toYear(+y, "#show:" + id); return; }
+    }
+    openShow(id, opener);
     return;
   }
   const plain = h.split(":")[0];
@@ -1312,6 +1434,13 @@ function route(hash, opener) {
   const [v, arg] = h.split(":");
   const target = VIEWS.includes(v) ? v : "schedule";
   const weekArg = target === "schedule" && /^\d{4}-\d{2}-\d{2}$/.test(arg || "") ? arg : null;
+  if (weekArg && HOSTED) {             // a week that is on another year's page
+    const w = mondayOf(weekArg), past = w < MIN_WEEK, y = +weekArg.slice(0, 4);
+    if (past || w > MAX_WEEK) {
+      const to = YEARS.includes(y) && y !== P.year ? y : past ? yearBefore() : yearAfter();
+      if (to) { if (!rendered) setView("schedule"); toYear(to, "#schedule:" + w); return; }
+    }
+  }
   if (isOpen(dlg)) {                   // Back from a show: close it and stay where you were
     closeShow();
     if (target === state.view && !weekArg && rendered) return;
@@ -1324,7 +1453,22 @@ function route(hash, opener) {
 let rendered = false;
 window.addEventListener("hashchange", () => route(location.hash));   // Back/Forward, typed URLs
 try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) { /* preview */ }
-window.addEventListener("load", () => { if (!/^#(g-|show:)/.test(location.hash)) window.scrollTo(0, 0); });
+const arrived = hop.take();                      // set when this page was opened from another year's
+function settle() {
+  if (/^#(g-|show:)/.test(location.hash)) return;
+  window.scrollTo(0, arrived && arrived.y || 0);
+  const f = arrived && arrived.focus && document.getElementById(arrived.focus);
+  if (f && !f.disabled) f.focus({preventScroll: true});
+}
+window.addEventListener("load", settle);
+// Back/Forward can restore this page as it was, with settings since changed on another year's.
+window.addEventListener("pageshow", e => {
+  if (!e.persisted) return;
+  state.mine = new Set(store.get("mine", [])); state.mineOnly = store.get("mineOnly", false);
+  state.plats = new Set(store.get("plats", []).filter(p => PLAT_VAR[p]));
+  state.tz = store.get("tz", "auto"); state.h24 = store.get("h24", false); state.art = store.get("art", null); FM = null;
+  refresh();
+});
 
 /* ── Events ────────────────────────────────────────────────────────────── */
 let liveTimer = 0;
@@ -1340,7 +1484,8 @@ function toggleMine(id) {
   document.querySelectorAll(`[data-star="${id}"]`).forEach(b => {
     b.setAttribute("aria-pressed", String(on));
     const span = b.querySelector("span"); if (span) span.textContent = on ? "In My list" : "Add to My list";
-    if (b.classList.contains("star")) b.setAttribute("aria-label", `${on ? "Remove" : "Add"} ${SHOWS[byId.get(id)].t} ${on ? "from" : "to"} My list`);
+    const title = byId.has(id) ? SHOWS[byId.get(id)].t : b.dataset.title;
+    if (b.classList.contains("star")) b.setAttribute("aria-label", `${on ? "Remove" : "Add"} ${title} ${on ? "from" : "to"} My list`);
   });
   refresh();
 }
@@ -1366,11 +1511,14 @@ document.addEventListener("click", e => {
     return;
   }
   if (t.dataset.close !== undefined) { closeShow(); return; }
-  if (t.tagName === "A") {        // tabs, show links, guide contents, skip link
+  if (t.tagName === "A") {        // tabs, show links, guide contents, skip link, other years
     const href = t.getAttribute("href") || "";
-    if (href.charAt(0) === "#" && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+    const plainClick = e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+    if (href.charAt(0) === "#" && plainClick) {
       e.preventDefault();
       go(href, t);
+    } else if (HOSTED && plainClick && (t.dataset.year || t.id === "tab-upcoming")) {
+      hop.save();                  // the link itself does the rest
     }
     return;
   }
@@ -1378,10 +1526,21 @@ document.addEventListener("click", e => {
   if (t.classList.contains("ds")) { state.day = t.dataset.day; renderSchedule(); const b = $(`.ds[data-day="${state.day}"]`); if (b) b.focus(); return; }
 });
 $("#sort").addEventListener("change", e => { state.sort = e.target.value; store.set("sort", state.sort); renderShows(); });
-$("#export-mine").addEventListener("click", () => downloadIcs([...state.mine], "my-anime-releases"));
-$("#wk-prev").addEventListener("click", () => { state.week = clampWeek(addDays(state.week, -7)); state.day = null; renderSchedule(); });
-$("#wk-next").addEventListener("click", () => { state.week = clampWeek(addDays(state.week, 7)); state.day = null; renderSchedule(); });
-$("#wk-today").addEventListener("click", () => { state.week = clampWeek(todayKey()); state.day = null; renderSchedule(); });
+$("#export-mine").addEventListener("click", () => downloadIcs(mineHere(), "my-anime-releases"));
+function stepWeek(n, btn) {
+  const to = addDays(state.week, 7 * n);
+  const y = to < MIN_WEEK ? yearBefore() : to > MAX_WEEK ? yearAfter() : 0;
+  if (y) { toYear(y, "#schedule:" + to, {y: window.scrollY, focus: btn.matches(":focus-visible") ? btn.id : ""}); return; }
+  state.week = clampWeek(to); state.day = null; renderSchedule();
+}
+$("#wk-prev").addEventListener("click", e => stepWeek(-1, e.currentTarget));
+$("#wk-next").addEventListener("click", e => stepWeek(1, e.currentTarget));
+$("#wk-today").addEventListener("click", () => {
+  if (homeYear() !== P.year) { toYear(homeYear(), "#schedule"); return; }
+  state.week = clampWeek(todayKey()); state.day = null; renderSchedule();
+});
+document.querySelectorAll(".years a[data-year]").forEach(a => ["pointerenter", "focus", "touchstart"].forEach(ev =>
+  a.addEventListener(ev, () => prefetchYear(+a.dataset.year), {passive: true})));
 let qTimer = 0;
 $("#q").addEventListener("input", e => {
   clearTimeout(qTimer);
@@ -1398,7 +1557,8 @@ document.querySelector(".tabs").addEventListener("keydown", e => {
   const i = tabs.indexOf(document.activeElement); if (i < 0) return;
   e.preventDefault();
   const n = tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
-  n.focus(); n.click();
+  n.focus();
+  if ((n.getAttribute("href") || "").charAt(0) === "#") n.click();   // a tab on another year's page waits for Enter
 });
 // Keyboard: "/" search, arrows change week on the schedule
 document.addEventListener("keydown", e => {
@@ -1422,9 +1582,18 @@ setInterval(() => {
 }, 30e3);
 
 /* ── Start ─────────────────────────────────────────────────────────────── */
+// The site's main address always means now. If it serves a year that isn't today's (New Year's
+// morning before the site republishes, or a time zone already across midnight), move on.
+const onMain = HOSTED && !/\/anime-calendar-\d{4}\.html$/.test(location.pathname);
+if (onMain && homeYear() !== P.year) { leave(yearUrl(homeYear(), location.hash), true); return; }
+if (arrived && arrived.q) { state.q = arrived.q.trim().toLowerCase(); $("#q").value = arrived.q; }
+if (state.status !== "all" && !SHOWS.some((s, i) => ownShow(s) && statusOf(i).st === state.status)) state.status = "all";
+state.plats = new Set([...state.plats].filter(p => P.platforms.includes(p)));
 route(location.hash);
 rendered = true;
+if (arrived) settle();
 })();
 </script>
+<span id="page-ready" hidden></span>
 </body>
 </html>

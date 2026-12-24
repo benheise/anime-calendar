@@ -477,10 +477,24 @@ and nothing put them on a page.
 **Rule: when an update belongs to a year that has no workbook, create that year's workbook
 and record the update in it, in the same run.** Don't park it in a caveat or a report.
 The scheduled sweep and lineup-sweep tasks follow this rule too (their prompts were
-updated on Dec 1). `--new-year` adds a year beside the old one and changes nothing else.
+updated on Dec 1). `--new-year` adds a year beside the old one and never changes the old
+workbook.
+
+**Next year's calendar is started at the beginning of December** (Ben, Dec 23), by the Dec 1
+sweep, even when no January title has been announced yet.
 ```
-python3 build_calendar.py --new-year 2028 --today <today>   # from the latest workbook
+python3 build_calendar.py --new-year 2028 --today <today>   # starts from 2027's workbook
 ```
+**Run it every December even if the workbook is already there.** An announcement can start a
+year early: the Dec 23, 2026 sweep made 2028's for one row (*Slime* S4 cour 5), and it held
+none of the shows that will run into 2028. The command then adds only the titles that are
+missing and leaves the existing rows alone, so running it twice is safe. From Dec 1 `--check`
+warns until the workbook exists and lists every show that runs into it. Until it is topped
+up, both pages show those runs from the older workbook.
+
+It builds the new page and rebuilds the previous year's, so the two link to each other. (Until
+Dec 23 the command defaulted to the 2026 workbook whatever the year, and would have started
+2028 from the wrong one.)
 This is not a destructive rollover: the earlier workbook and page stay as they are, and both
 are built, checked and published. Then add the new rows, run `--fetch-covers --data` on the
 new workbook, commit the workbook and its built page, and add the year's checks (see Tests).
@@ -491,8 +505,8 @@ What `--new-year` does (`new_year()` / `carry_forward()`):
   date, `First episode` the episode it carries, `Episodes` what is left, and only the new
   year's skip / extra / double dates survive. *Psyren* (13 eps) became `Mon · Jan 4`, first
   episode 11, 3 episodes. Its caveat says it was carried over;
-- marks them `Carryover`, rewrites the S/T cooldown formulas, and refuses to overwrite a
-  workbook that already exists.
+- marks them `Carryover` and rewrites the S/T cooldown formulas;
+- if the workbook already exists, adds only the titles it lacks.
 
 **A run that crosses Dec 31 lives in both workbooks** — Dec dates in the old one, Jan
 onwards in the new one. When a sweep changes such a show (a delay, a time, a count), edit
@@ -502,6 +516,36 @@ too. Re-derive them with `carry_forward()` rather than by hand.
 
 On the page, a carried run reads as **Airing now** from its first day ("Ep 11 of 13"),
 because the payload's episode total counts from episode 1 (`First episode` − 1 + `Episodes`).
+
+### The years are linked and must behave as one calendar (Ben, Dec 23)
+
+Each year is its own page, but moving between them should be close to unnoticeable. The build
+finds every workbook in the folder, so links need no upkeep. What holds it together:
+- **Header year switch** (`year_switch()`): this year and its neighbours, at most three. It
+  keeps the view you are in.
+- **Week buttons run on.** Next on the last week opens the following week on next year's page;
+  Previous does the reverse. No dead ends.
+- **The week of New Year's is the same on both pages** (`link_years()`). Before this, each
+  page showed only its own half: 2026's was missing five premieres on Jan 1–3. Each side of
+  Jan 1 comes from that side's workbook, and next year's reaches to Jan 8, so "the next seven
+  days" is complete through Dec 31. Borrowed shows carry `o` (their year) in the payload, are
+  scheduled, and stay out of the directory and counts.
+- **Now lives on one page.** "Up next" and "This week" lead to the year that has today. The
+  main address moves on by itself on Jan 1, even before CI republishes.
+- **What you were doing travels:** filters, My list and settings through `localStorage`;
+  search, scroll position and keyboard focus through a one-use `sessionStorage` note. My list
+  holds every year's stars. (It used to drop the ids a page didn't know, so starring on one
+  year's page erased the other's.)
+- **Search and My list reach across** to the neighbouring years, and saved links to a show or
+  week that is on another year's page open it there.
+
+Links are absolute (`SITE`) in the HTML and made relative only on the published site, because a
+loose file or an embedded preview has no sibling page to open. Keep it that way.
+
+Because each page holds some of its neighbours' data, **changing one workbook changes the pages
+on both sides**: always `make build`, never just the one page. CI's stale-page check catches it.
+`--check` warns when a show that crosses Dec 31 reads differently in the two workbooks; pages
+use the later year's from Jan 1, but fix the stale row.
 
 Undated titles for a later year use `Schedule` = `April 2027`, `Winter 2027` or a bare
 `2027`. A sequel part's platform carries over only when the platform licensed the whole
@@ -680,6 +724,9 @@ snapshot in ET of the build week, so `--today` decides what Quick Look shows.
   script errors, complete directory, every view opens, opens on the expected week).
   `verify.js` stays the current year's page; when the calendar year turns, point
   `verify.js`, `SWEEP_DATE` and the CI step at the new year's workbook and page.
+- `years.js` — checks every pair of consecutive years: the New Year's week matches, the week
+  buttons, switch, "Up next", search, My list and old links lead to the right page, and a
+  preview stays usable. It reads titles and dates from the pages, so it needs no upkeep.
 - CI (`.github/workflows/ci.yml`) runs all of it on every push and PR, and fails if any
   committed `anime-calendar-<year>.html` is not what its workbook and the template build.
   Commit the rebuilt pages with every data change.

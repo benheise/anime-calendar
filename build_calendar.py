@@ -23,7 +23,9 @@ Usage
   python3 build_calendar.py --new-year 2027
         Start the workbook for a new year, anime-calendar-data-2027.xlsx, from the latest one:
         keeps the shows still running into the new year, restarted at their first release
-        of that year (episode numbering carried on), plus every undated title, then builds.
+        of that year (episode numbering carried on), plus every undated title. If that
+        workbook was already started, adds only the shows it lacks. Then builds
+        its page and rebuilds the previous year's, so the two link to each other.
 
   python3 build_calendar.py --data anime-calendar-data-2027.xlsx
         Build a given year's workbook. Each workbook holds one calendar year and builds
@@ -45,12 +47,17 @@ Japan's broadcast clock (the default) is therefore a fixed UTC instant every wee
 has no daylight saving — and moves one hour earlier on US clocks when DST ends. A row
 marked `US-anchored` is a wall-clock time in America/New_York and does not move.
 
+Years. Each page links to every other year whose workbook sits beside its own, and carries
+the neighbouring years' releases around New Year, so the week holding Jan 1 is the same on
+both pages (see link_years).
+
 Requires: Python 3.9+ (zoneinfo) and openpyxl. On Windows also `pip install tzdata`.
 The generated HTML is fully self-contained and still renders a snapshot with JavaScript off.
 """
 
 import argparse
 import codecs
+import copy
 import datetime
 import html as _html
 import json
@@ -131,6 +138,10 @@ OPTIONAL_COLS = ["Skip dates", "Extra dates", "Double dates", "First episode", "
 
 LEGACY_YEAR = 2026          # anime-calendar-data.xlsx predates per-year file names
 YEAR_FILE_RE = re.compile(r"-(\d{4})\.xlsx$")
+BOOK_RE = re.compile(r"^anime-calendar-data(?:-\d{4})?\.xlsx$")
+# Where CI publishes the pages. Year links are absolute, so they also work from a page opened
+# as a loose file or in a preview; on the site itself the script makes them relative.
+SITE = "https://benheise.github.io/anime-calendar/"
 
 
 def workbook_year(path):
@@ -143,6 +154,26 @@ def workbook_for(year, folder="."):
     """Path of the workbook that holds `year`."""
     name = "anime-calendar-data.xlsx" if year == LEGACY_YEAR else f"anime-calendar-data-{year}.xlsx"
     return Path(folder) / name
+
+
+def page_name(year):
+    return f"anime-calendar-{year}.html"
+
+
+def sibling_books(data_path):
+    """{year: path} for every year's workbook in the same folder, `data_path` included."""
+    folder = Path(data_path).parent
+    books = {workbook_year(p): p for p in folder.glob("anime-calendar-data*.xlsx")
+             if BOOK_RE.match(p.name)}
+    books[workbook_year(data_path)] = Path(data_path)
+    return dict(sorted(books.items()))
+
+
+def read_neighbours(data_path, year):
+    """(every year with a workbook, {adjacent year: its rows})."""
+    books = sibling_books(data_path)
+    return (sorted(set(books) | {year}),
+            {y: read_rows(books[y]) for y in (year - 1, year + 1) if y in books})
 
 
 def read_rows(path):
@@ -553,6 +584,40 @@ def check_formulas(path):
     return out
 
 
+def check_years(rows, year, today, years, near):
+    """Warnings about how this year's workbook meets its neighbours."""
+    out, missing = [], []
+    december = today >= datetime.date(year, 12, 1)
+    if year == max(years) and december:
+        out.append(f"it is December and {year + 1} has no workbook yet — start it with "
+                   f"--new-year {year + 1}")
+    nxt = {r["Title"]: r for r in near.get(year + 1, [])}
+    if not nxt:
+        return out
+    jan1 = datetime.date(year + 1, 1, 1)
+    horizon = datetime.date(year + 1, 3, 31)
+    for r in rows:
+        mine = [x for x in releases(r, year, horizon=horizon) if x["day"] >= jan1]
+        if not mine:
+            continue
+        t = r["Title"]
+        if t not in nxt:
+            missing.append(t)
+            continue
+        theirs = [x for x in releases(nxt[t], year + 1, jan1, horizon) if x["day"] >= jan1]
+        a, b = ([(x["day"], x["utc"], x["a"], x["b"]) for x in z] for z in (mine, theirs))
+        if a != b:
+            i = next((i for i, (p, q) in enumerate(zip(a, b)) if p != q), min(len(a), len(b)))
+            show = lambda z: (f"{z[i][0]}{' ' + ep_label(z[i][2], z[i][3]) if z[i][2] else ''}"
+                              if i < len(z) else "nothing more")
+            out.append(f'"{t}": the two workbooks disagree after New Year ({year} says {show(a)}, '
+                       f"{year + 1} says {show(b)}). Pages use {year + 1}'s; fix the stale row")
+    if missing and december:           # before that, the new workbook isn't meant to be complete
+        out.append(f"{len(missing)} show(s) run into {year + 1} but are not in its workbook: "
+                   f"{', '.join(missing)} — add them with --new-year {year + 1}")
+    return out
+
+
 # ---------------------------------------------------------------- payload
 
 
@@ -628,31 +693,110 @@ def check_covers(rows, art):
     return out
 
 
-def build_payload(rows, year, today, art=None):
-    """Everything the page needs, as one JSON-able dict. `art` is covers.json's content."""
+def show_entry(r, year, sid, art=None):
+    """One show as the page's data: everything but its releases."""
+    w = parse_when(r, year)
+    eps = episodes_of(r)
+    if eps and first_episode(r):       # "Ep 11 of 13": count through the series' end
+        eps += first_episode(r) - 1
+    fin = finale_of(r, w, year)
+    s = {"i": sid, "t": r["Title"], "p": r["Platform"], "s": r["Synopsis"], "k": w["kind"]}
+    kind, studio = split_type(r["Type / Studio"])
+    opt = {"ty": kind, "st": studio, "g": genre_list(r["Genres"]), "al": also_on(r),
+           "c": 1 if is_carryover(r) else 0, "u": r["URL"], "n": r["Note"],
+           "e": eps, "ec": 1 if yes(r["Count confirmed"]) else 0,
+           "tc": 1 if yes(r.get("Time confirmed")) else 0,
+           "us": 1 if yes(r["US-anchored"]) else 0, "cv": r["Caveat / likely"],
+           "nt": 1 if not parse_time(r["Time (ET)"]) else 0,
+           "fin": fin.isoformat() if fin else None,
+           "w": r["Schedule"] if w["kind"] == "undated" else None,
+           "num": 1 if is_numbered(r) else 0}
+    opt.update(art_fields(r, art))
+    s.update({k: v for k, v in opt.items() if v})
+    return s
+
+
+def page_ids(rows):
+    """Each row's id on its own year's page, in row order."""
+    taken = set()
+    return [slugify(r["Title"], taken) for r in rows]
+
+
+def link_years(recs, year, win_start, near, art=None):
+    """Complete the weeks around New Year from the neighbouring years' workbooks.
+
+    A page's first and last weeks hold days of two years, but its own workbook only knows the
+    premieres (or endings) of one. Each side of Jan 1 belongs to that side's workbook:
+      - a show in both workbooks takes its releases from the year they fall in;
+      - a show next year's workbook doesn't list (it was started early, for one announcement,
+        and --new-year hasn't topped it up yet) keeps this year's projection on both pages;
+      - a neighbour's show that releases near New Year is added whole, marked "o": its year.
+        The page schedules it, but leaves it out of the directory and the counts.
+    The next year reaches to Jan 8, so "the next seven days" is complete through Dec 31.
+    `recs` is [(show, releases)] and is changed in place. Returns the index of the
+    neighbours' other titles, {year: [[id, title, platform], ...]}, for cross-year search
+    and links to shows this page doesn't have."""
+    mine = {s["t"]: k for k, (s, _) in enumerate(recs)}
+    taken = {s["i"] for s, _ in recs}
+    index = {}
+
+    def add(show, rel, y):
+        show["o"] = y
+        if show["i"] in taken:             # same slug as one of ours: keep its real id for links
+            show["oi"] = show["i"]
+            show["i"] = f'{show["i"]}-{y}'
+        taken.add(show["i"])
+        recs.append((show, rel))
+
+    prev, nxt = near.get(year - 1), near.get(year + 1)
+    if prev:
+        jan1 = datetime.date(year, 1, 1)
+        since = min(win_start, jan1 - datetime.timedelta(days=2))
+        start = window(prev, year - 1)[0]
+        for r, sid in zip(prev, page_ids(prev)):
+            k = mine.get(r["Title"])
+            rel = [x for x in releases(r, year - 1, start) if k is None or x["day"] < jan1]
+            late = [x for x in rel if x["day"] >= since]
+            if k is not None and recs[k][1]:
+                recs[k][1][:] = late + [x for x in recs[k][1] if x["day"] >= jan1]
+            elif late:
+                add(show_entry(r, year - 1, sid, art), rel, year - 1)
+    if nxt:
+        jan1 = datetime.date(year + 1, 1, 1)
+        reach, horizon = datetime.date(year + 1, 1, 8), datetime.date(year + 1, 3, 31)
+        for r, sid in zip(nxt, page_ids(nxt)):
+            rel = [x for x in releases(r, year + 1, jan1, horizon) if x["day"] >= jan1]
+            soon = any(x["day"] <= reach for x in rel)
+            k = mine.get(r["Title"])
+            if k is not None:
+                show, own = recs[k]
+                if soon or any(x["day"] >= jan1 for x in own):
+                    own[:] = [x for x in own if x["day"] < jan1] + rel
+                    theirs = show_entry(r, year + 1, sid)
+                    for f in ("fin", "e", "ec"):      # the run's end is next year's to say
+                        show.pop(f, None)
+                        if f in theirs:
+                            show[f] = theirs[f]
+            elif soon:
+                add(show_entry(r, year + 1, sid, art), rel, year + 1)
+    for y, rows in near.items():
+        index[y] = [[sid, r["Title"], r["Platform"]] for r, sid in zip(rows, page_ids(rows))
+                    if r["Title"] not in mine]
+        for r in rows:
+            if r["Title"] in mine:
+                recs[mine[r["Title"]]][0].setdefault("yy", []).append(y)
+    return index
+
+
+def build_payload(rows, year, today, art=None, near=None, years=None):
+    """Everything the page needs, as one JSON-able dict. `art` is covers.json's content;
+    `near` maps the adjacent years to their rows and `years` lists every year with a page."""
     win_start, win_end = window(rows, year)
-    shows, airs, taken = [], [], set()
-    for i, r in enumerate(rows):
-        w = parse_when(r, year)
-        rel = releases(r, year, win_start)
-        eps = episodes_of(r)
-        if eps and first_episode(r):       # "Ep 11 of 13": count through the series' end
-            eps += first_episode(r) - 1
-        fin = finale_of(r, w, year)
-        s = {"i": slugify(r["Title"], taken), "t": r["Title"], "p": r["Platform"],
-             "s": r["Synopsis"], "k": w["kind"]}
-        kind, studio = split_type(r["Type / Studio"])
-        opt = {"ty": kind, "st": studio, "g": genre_list(r["Genres"]), "al": also_on(r), "c": 1 if is_carryover(r) else 0, "u": r["URL"], "n": r["Note"],
-               "e": eps, "ec": 1 if yes(r["Count confirmed"]) else 0,
-               "tc": 1 if yes(r.get("Time confirmed")) else 0,
-               "us": 1 if yes(r["US-anchored"]) else 0, "cv": r["Caveat / likely"],
-               "nt": 1 if not parse_time(r["Time (ET)"]) else 0,
-               "fin": fin.isoformat() if fin else None,
-               "w": r["Schedule"] if w["kind"] == "undated" else None,
-               "num": 1 if is_numbered(r) else 0}
-        opt.update(art_fields(r, art))
-        s.update({k: v for k, v in opt.items() if v})
-        shows.append(s)
+    recs = [(show_entry(r, year, sid, art), releases(r, year, win_start))
+            for r, sid in zip(rows, page_ids(rows))]
+    index = link_years(recs, year, win_start, near or {}, art)
+    airs = []
+    for i, (_, rel) in enumerate(recs):
         for x in rel:
             when = int(x["utc"].timestamp() * 1000) if x["utc"] else x["day"].isoformat()
             airs.append([i, when, x["a"], x["b"], x["flags"]])
@@ -660,7 +804,9 @@ def build_payload(rows, year, today, art=None):
         "built": today.isoformat(), "year": year, "label": season_label(rows, year),
         "win": [win_start.isoformat(), win_end.isoformat()],
         "platforms": [p for p in PLATFORMS if any(r["Platform"] == p for r in rows)],
-        "shows": shows, "airs": airs, "markers": build_markers(year),
+        "shows": [s for s, _ in recs], "airs": airs, "markers": build_markers(year),
+        "site": SITE, "years": sorted(set(years or []) | {year}),
+        "near": {str(y): v for y, v in sorted(index.items())},
     }
 
 
@@ -736,8 +882,12 @@ def entry_html(show, x_time, a, b, flags, past=False):
         f'<span class="ep-num">{esc(ep)}</span>' if ep else "",
         f'<span class="ep-plat">{esc(PLAT_SHORT.get(p, p))}</span>',
         tags_html(flags, show.get("e"))]))
+    # The static directory only lists this year's shows, so a neighbour's links to its own page.
+    link = f'href="#show:{esc(show["i"])}"' if not show.get("o") else (
+        f'href="{SITE}{page_name(show["o"])}#show:{esc(show.get("oi") or show["i"])}" '
+        'target="_blank" rel="noopener"')
     return (f'<li class="ep{" is-past" if past else ""}{acls}" style="--pc:var({pv}){astyle}">'
-            f'<a class="ep-btn" href="#show:{esc(show["i"])}">{aimg}'
+            f'<a class="ep-btn" {link}>{aimg}'
             f'<span class="ep-time{"" if x_time else " tba"}">{esc(tm)}</span>'
             f'<span class="ep-title">{esc(show["t"])}</span>'
             f'<span class="ep-meta">{meta}</span></a></li>')
@@ -830,6 +980,8 @@ STATUS_ORDER = [("airing", "Airing now"), ("upcoming", "Starting soon"),
 def static_shows(payload, today):
     groups = {k: [] for k, _ in STATUS_ORDER}
     for si, show in enumerate(payload["shows"]):
+        if show.get("o"):          # a neighbouring year's show: listed on its own page
+            continue
         st, nxt = show_status(payload, si, today)
         groups[st].append((show["t"].lower(), row_html(payload, si, st, nxt)))
     out = []
@@ -868,16 +1020,44 @@ def row_html(payload, si, st, nxt):
             f'<span class="dir-when">{esc(sched)}</span></li>')
 
 
+def year_switch(payload):
+    """The year buttons in the header: this year and its neighbours, at most three."""
+    years, y = payload["years"], payload["year"]
+    if len(years) < 2:
+        return ""
+    k = max(0, min(years.index(y) - 1, len(years) - 3))
+    links = "".join(
+        f'<a href="#schedule" aria-current="page">{v}</a>' if v == y else
+        f'<a href="{SITE}{page_name(v)}" data-year="{v}" target="_blank" rel="noopener">{v}</a>'
+        for v in years[k:k + 3])
+    return f'<nav class="years" aria-label="Calendar year">{links}</nav>'
+
+
+def year_links(payload):
+    """The Guide's sentence naming every year's calendar."""
+    years, y = payload["years"], payload["year"]
+    if len(years) < 2:
+        return f"This is the {y} calendar."
+    names = [f"{v} (this one)" if v == y else
+             f'<a href="{SITE}{page_name(v)}" data-year="{v}" target="_blank" rel="noopener">{v}</a>'
+             for v in years]
+    return ("Each year has its own calendar: " + ", ".join(names[:-1]) + " and " + names[-1] + ". "
+            "Switch with the year buttons at the top, or keep going past the last week and the "
+            "next year opens. The week of New Year's is the same on both. My list, filters and "
+            "settings carry over.")
+
+
 # ---------------------------------------------------------------- build
 
 
 TOKENS = ["/*<<PAYLOAD>>*/", "<!--<<STATIC_WEEK>>-->", "<!--<<STATIC_WEEK_RANGE>>-->",
           "<!--<<STATIC_WEEK_COUNT>>-->", "<!--<<STATIC_SHOWS>>-->", "<!--<<LABEL>>-->",
-          "<!--<<BUILT>>-->", "<!--<<BUILT_ISO>>-->", "<!--<<COUNT>>-->"]
+          "<!--<<BUILT>>-->", "<!--<<BUILT_ISO>>-->", "<!--<<COUNT>>-->",
+          "<!--<<YEAR_SWITCH>>-->", "<!--<<YEAR_LINKS>>-->"]
 
 
-def render(rows, template_text, year, today, art=None):
-    payload = build_payload(rows, year, today, art)
+def render(rows, template_text, year, today, art=None, near=None, years=None):
+    payload = build_payload(rows, year, today, art, near, years)
     for token in TOKENS:
         if token not in template_text:
             sys.exit(f"template is missing the {token} placeholder")
@@ -894,7 +1074,9 @@ def render(rows, template_text, year, today, art=None):
            .replace("<!--<<LABEL>>-->", esc(payload["label"]))
            .replace("<!--<<BUILT>>-->", built)
            .replace("<!--<<BUILT_ISO>>-->", today.isoformat())
-           .replace("<!--<<COUNT>>-->", str(len(rows))))
+           .replace("<!--<<COUNT>>-->", str(len(rows)))
+           .replace("<!--<<YEAR_SWITCH>>-->", year_switch(payload))
+           .replace("<!--<<YEAR_LINKS>>-->", year_links(payload)))
     return out, payload
 
 
@@ -910,7 +1092,8 @@ def build(data_path, template_path, out_path, year, today):
         sys.exit(1)
     tpl = Path(template_path).read_text(encoding="utf-8")
     art = load_art(data_path)
-    out, payload = render(rows, tpl, year, today, art)
+    years, near = read_neighbours(data_path, year)
+    out, payload = render(rows, tpl, year, today, art, near, years)
     Path(out_path).write_text(out, encoding="utf-8")
     kinds = {}
     for r in rows:
@@ -920,6 +1103,10 @@ def build(data_path, template_path, out_path, year, today):
     print(f"  {len(rows)} titles · {len(payload['airs'])} releases · "
           f"{round(len(out) / 1024, 1)} KB · {payload['label']}")
     print(f"  schedule kinds: {kinds}")
+    if near:
+        print(f"  linked to {', '.join(map(str, sorted(near)))}; "
+              f"{sum(1 for s in payload['shows'] if s.get('o'))} of their shows complete the "
+              "weeks around New Year")
     print(f"  self-contained: no external data file needed at runtime; {sum(1 for s in payload['shows'] if s.get('im'))} covers load from AniList when reachable")
 
 
@@ -995,20 +1182,48 @@ def carry_forward(r, target_year):
     return out
 
 
-def new_year(src_xlsx, target_year, today):
-    """Start `target_year`'s workbook from the previous year's.
+def add_missing_rows(src, ws, col, plan):
+    """Append the planned rows a workbook started early doesn't have yet, as they are in `src`.
+    Returns the plan for just those rows."""
+    last = max((i for i in range(1, ws.max_row + 1) if ws.cell(i, col["Title"]).value), default=1)
+    have = {ws.cell(i, col["Title"]).value for i in range(2, last + 1)}
+    old = load_workbook(src)["Shows"]
+    names = [c.value for c in old[1]]
+    title = names.index("Title")
+    added = {}
+    for cells in old.iter_rows(min_row=2):
+        t = cells[title].value
+        if not t or t in have or t not in plan:
+            continue
+        last += 1
+        for name, c in zip(names, cells):
+            if name in col:
+                new = ws.cell(last, col[name], c.value)
+                if c.has_style:
+                    new.font, new.fill, new.border = copy.copy(c.font), copy.copy(c.fill), copy.copy(c.border)
+                    new.alignment, new.number_format = copy.copy(c.alignment), c.number_format
+        added[t] = plan[t]
+    return added
 
-    Keeps every show still running on Jan 1 and every undated title, and restarts each
+
+def new_year(src_xlsx, target_year, today):
+    """Start `target_year`'s workbook from the previous year's, or top up one started early.
+
+    Carries over every show still running on Jan 1 and every undated title, and restarts each
     dated run at its first release of the new year: Schedule becomes that date (a "Mon · Jan
     4" read in the new year), First episode the episode it carries, Episodes what is left,
     and only the new year's skip / extra / double dates survive. Weekly carryovers and
     undated rows are copied as they are. Finished rows are dropped, the cooldown formulas
-    are rewritten for the remaining rows, and the source workbook is not touched."""
+    are rewritten for the remaining rows, and the source workbook is not touched.
+
+    A year's workbook can exist before December, created for a single early announcement. Then
+    only the titles it lacks are added; its own rows are never changed, so running this again
+    is safe."""
     src = Path(src_xlsx)
     dst = workbook_for(target_year, src.parent)
-    if dst.exists():
-        sys.exit(f"{dst} already exists — edit it instead of rolling over again")
-    shutil.copy2(src, dst)
+    started = dst.exists()
+    if not started:
+        shutil.copy2(src, dst)
 
     wb = load_workbook(dst)
     ws = wb["Shows"]
@@ -1035,15 +1250,21 @@ def new_year(src_xlsx, target_year, today):
             plan[r["Title"]] = upd
 
     removed = 0
-    for row_i in range(ws.max_row, 1, -1):
-        t = ws.cell(row=row_i, column=col["Title"]).value
-        if t and t not in plan:
-            ws.delete_rows(row_i)
-            removed += 1
+    if started:
+        plan = add_missing_rows(src, ws, col, plan)
+        if not plan:
+            print(f"{dst} already has every show running into {target_year}; nothing to add")
+            return dst
+    else:
+        for row_i in range(ws.max_row, 1, -1):
+            t = ws.cell(row=row_i, column=col["Title"]).value
+            if t and t not in plan:
+                ws.delete_rows(row_i)
+                removed += 1
     note = f"Carried over from the {target_year - 1} workbook on {today.isoformat()}"
     for row_i in range(2, ws.max_row + 1):
         t = ws.cell(row=row_i, column=col["Title"]).value
-        if not t:
+        if not t or t not in plan:
             continue
         upd = plan[t]
         for name, v in upd.items():
@@ -1064,6 +1285,10 @@ def new_year(src_xlsx, target_year, today):
         wb["README"]["A1"] = f"{target_year} Anime Calendar — data store"
     wb.save(dst)
 
+    if started:
+        print(f"Topped up {dst}, which was started early\n  added {len(plan)} show(s) still "
+              f"running into {target_year} or undated: {', '.join(plan)}")
+        return dst
     kept = ws.max_row - 1
     print(f"Created {dst}")
     print(f"  carried over {kept} show(s) still running into {target_year} or undated; "
@@ -1223,14 +1448,15 @@ def report_news(rows, days=21, url=CR_NEWS_RSS, show_unmatched=True):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Build the anime release calendar from the xlsx data store.")
-    ap.add_argument("--data", default="anime-calendar-data.xlsx", help="source workbook")
+    ap.add_argument("--data", help="source workbook (default anime-calendar-data.xlsx; with "
+                    "--new-year, the previous year's workbook)")
     ap.add_argument("--template", default="calendar-template.html", help="HTML template")
     ap.add_argument("--out", help="output HTML (default anime-calendar-<year>.html)")
     ap.add_argument("--year", type=int, help="season year (default: the --today year)")
     ap.add_argument("--today", type=datetime.date.fromisoformat, metavar="YYYY-MM-DD",
                     help="pin the build date (snapshot week and page stamp); default today")
     ap.add_argument("--new-year", type=int, metavar="YYYY",
-                    help="roll the workbook over to a new year, then build it")
+                    help="start (or top up) a new year's workbook, then build it")
     ap.add_argument("--check", action="store_true", help="validate only; write nothing")
     ap.add_argument("--dump-airings", metavar="TITLE",
                     help="print every computed release for titles containing TITLE")
@@ -1247,11 +1473,16 @@ def main(argv=None):
 
     today = a.today or datetime.date.today()
     print(f"build_calendar.py — {today.isoformat()}")
-    data = a.data
+    data = a.data or str(workbook_for(a.new_year - 1 if a.new_year else LEGACY_YEAR))
     year = a.year or workbook_year(data)
     if a.new_year:
-        year = a.new_year
-        data = str(new_year(data, year, today))
+        if not Path(data).exists() or workbook_year(data) != a.new_year - 1:
+            sys.exit(f"--new-year {a.new_year} starts from {a.new_year - 1}'s workbook "
+                     f"({workbook_for(a.new_year - 1).name}), got {data}")
+        old, year = data, a.new_year
+        data = str(new_year(old, year, today))
+        if not a.out:                  # the previous year's page now has a next year to link to
+            build(old, a.template, page_name(year - 1), year - 1, today)
     if not Path(data).exists():
         sys.exit(f"data file not found: {data}")
 
@@ -1275,6 +1506,7 @@ def main(argv=None):
         errors, warnings = validate(rows, year)
         warnings += check_formulas(data)
         warnings += check_covers(rows, load_art(data))
+        warnings += check_years(rows, year, today, *read_neighbours(data, year))
         print(f"checked {len(rows)} rows for season year {year}")
         for w in warnings:
             print(f"  warning: {w}")
@@ -1283,7 +1515,7 @@ def main(argv=None):
         print("OK — no errors" if not errors else f"{len(errors)} error(s)")
         sys.exit(1 if errors else 0)
 
-    build(data, a.template, a.out or f"anime-calendar-{year}.html", year, today)
+    build(data, a.template, a.out or page_name(year), year, today)
 
 
 if __name__ == "__main__":

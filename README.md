@@ -4,15 +4,16 @@
 
 A self-contained web page that shows when new anime episodes release on Crunchyroll,
 HIDIVE, Netflix, Hulu, Prime Video and Disney+ in North America, in the viewer's own
-time zone. There is one page per calendar year: 2026 (Summer and Fall) and 2027, which
-already holds the shows running into the new year and the 2027 titles announced so far.
-The main link shows the current year's page.
+time zone. There is one page per calendar year
+([2026](https://benheise.github.io/anime-calendar/anime-calendar-2026.html),
+[2027](https://benheise.github.io/anime-calendar/anime-calendar-2027.html),
+[2028](https://benheise.github.io/anime-calendar/anime-calendar-2028.html)), linked so they
+read as one calendar. The main link always shows the current year. Next year's calendar is
+started at the beginning of December, or sooner if something is announced for it.
 
-`anime-calendar-2026.html` and `anime-calendar-2027.html` are the finished pages: flat files
-with every release embedded, no server and no external data. Both are published to GitHub
-Pages ([2026](https://benheise.github.io/anime-calendar/anime-calendar-2026.html),
-[2027](https://benheise.github.io/anime-calendar/anime-calendar-2027.html)), and the same
-files also work opened locally or sent as an attachment.
+Each `anime-calendar-<year>.html` is a finished page: a flat file with every release
+embedded, no server and no external data. The files are published to GitHub Pages, and also
+work opened locally or sent as an attachment.
 
 ## What the page does
 
@@ -21,6 +22,10 @@ files also work opened locally or sent as an attachment.
   that are already out, and a Next up strip with countdowns. On a phone it becomes a day
   picker with a single-day list.
 - **Up next.** The next seven days in order, with what came out in the last 24 hours.
+- **One calendar across years.** A year switch in the header keeps the view you are in.
+  The week buttons run on from one year into the next, the week of New Year's is complete on
+  both pages, and your filters, search, starred shows and settings come along. Search also
+  finds titles on the neighbouring years' calendars.
 - **All shows.** Every title grouped by status (airing now, starting soon, date not
   announced, finished), with episode progress and sorting.
 - **Guide.** How to read the schedule, time zones and daylight saving time, labels,
@@ -60,11 +65,12 @@ instant to the viewer's time zone. All scheduling rules live in one place, the b
 | `build_calendar.py` | Validates the workbook, computes releases, builds the page |
 | `calendar-template.html` | Page template: styles, platform colours, rendering |
 | `covers.py`, `covers.json` | Cover art: AniList matching and per-cover overlay measurement; the cached result the build embeds |
-| `anime-calendar-data-2027.xlsx` | The 2027 workbook. One workbook per calendar year; `anime-calendar-data.xlsx` is 2026 |
+| `anime-calendar-data-<year>.xlsx` | Later years' workbooks. One workbook per calendar year; `anime-calendar-data.xlsx` is 2026 |
 | `anime-calendar-<year>.html` | Built output, one per workbook (committed; CI checks each is current and publishes them to Pages) |
 | `tests/test_build.py` | Unit tests for the schedule model, validation and rendering |
 | `verify.js` | Runs the built page in jsdom and checks views, routing, export and placements |
 | `smoke.js` | Year-independent jsdom check run on every other year's page |
+| `years.js` | Checks the links between consecutive years' pages |
 | `CLAUDE.md` | Operating notes for research sweeps: source hierarchy, DST rules, past failures |
 
 ## Usage
@@ -87,7 +93,7 @@ python3 build_calendar.py --dump-airings "Devils' Crest"            # every comp
 python3 build_calendar.py --news                                    # scan Crunchyroll news
 python3 build_calendar.py --fetch-covers                            # match new rows on AniList, measure covers
 python3 build_calendar.py --data anime-calendar-data-2027.xlsx      # build another year's page
-python3 build_calendar.py --new-year 2028                           # start a new year's workbook
+python3 build_calendar.py --new-year 2028                           # start (or top up) 2028 from 2027, link both pages
 ```
 
 ## Publishing

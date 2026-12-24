@@ -35,7 +35,7 @@ const vc = new VirtualConsole();
 vc.on('jsdomError', e => { const m = String(e && e.message || e); if (!/Not implemented/.test(m)) errors.push(m); });
 const [Y, M, D] = todayIso.split('-').map(Number);
 const dom = new JSDOM(html, {
-  url: 'https://calendar.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
+  url: `https://calendar.test/${(html.match(/"year":(\d{4})/) || [])[1] ? `anime-calendar-${html.match(/"year":(\d{4})/)[1]}.html` : ''}`, runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
   beforeParse(win) {
     const Real = win.Date, fixed = new Real(Y, M - 1, D, 10, 0, 0).getTime();
     class FakeDate extends Real {

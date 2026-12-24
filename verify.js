@@ -40,7 +40,7 @@ section('static fallback (scripts off)');
   ok(!/<<[A-Z_]+>>/.test(html), 'no unfilled template placeholders');
   // every static entry links to an existing directory row
   const ids = new Set([...rows].map(r => r.id));
-  const dangling = [...d.querySelectorAll('#week-wrap a.ep-btn')].filter(a => !ids.has(a.getAttribute('href').slice(1)));
+  const dangling = [...d.querySelectorAll('#week-wrap a.ep-btn[href^="#"]')].filter(a => !ids.has(a.getAttribute('href').slice(1)));
   ok(dangling.length === 0, `static entries link to directory rows (${dangling.length} dangling)`);
   const staticArt = d.querySelectorAll('#week-wrap li.ep.has-art img.ep-art');
   ok(staticArt.length > 20, `static snapshot carries cover art (${staticArt.length} slots)`);
@@ -258,7 +258,8 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(ep(w.Sat, 'Black Clover Season 2', 13) && tag(w.Sat, 'Black Clover', /finale/i), 'Black Clover S2 finale Ep 13 Sat Dec 26');
   ok(!has(w.Fri, 'Sgt. Frog'), 'Sgt. Frog cour 1 finished by Dec 25');
   await click('#wk-next'); w = week();
-  ok(text($('#wk-range')) === 'Dec 28 – Jan 3, 2027' && $('#wk-next').disabled, 'last page is the week holding Dec 31');
+  ok(text($('#wk-range')) === 'Dec 28 – Jan 3, 2027' && !$('#wk-next').disabled, 'the week holding Dec 31 is the last one here, and Next runs on into 2027 (see years.js)');
+  ok(has(w.Sun, 'The Kept Man of the Princess Knight') && tag(w.Sun, 'Kept Man', /Premiere/), 'and it includes 2027\'s premieres: The Kept Man of the Princess Knight, Sun Jan 3');
   ok(!has(w.Tue, 'Suikoden'), 'Suikoden off Tue Dec 29 (cour 2 starts Jan 5)');
   ok(has(w.Mon, 'Psyren', '9:30 AM') && ep(w.Mon, 'Psyren', 10) && tag(w.Mon, 'Psyren', /finale/i), 'Psyren ends Mon Dec 28, Ep 10 (was 13 episodes to Jan 18)');
   ok(!has(w.Sat, 'Black Clover') && !has(w.Sun, 'Aoashi'), 'Black Clover and Aoashi off the Jan 2–3 weekend');

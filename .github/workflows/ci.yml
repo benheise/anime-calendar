@@ -74,6 +74,10 @@ jobs:
               || { echo "::error::$page is stale. Run make build and commit the result."; exit 1; }
           done
 
+      # Years are separate pages that must behave as one calendar (CLAUDE.md §7).
+      - name: Links between the years' pages
+        run: node years.js anime-calendar-2*.html
+
       # Publish exactly the committed pages, which the step above just proved are current,
       # each under its own name. index.html (the short URL) is the current year's page.
       - name: Stage the site

@@ -412,8 +412,26 @@ def test_new_year_keeps_running_and_undated_rows_and_fixes_formulas(tmp_path):
     assert rows["Long"]["Episodes"] == 11 and bc.yes(rows["Long"]["Carryover"])
     assert rows["Weekly"]["Skip dates"] == ""
     assert bc.check_formulas(dst) == []
-    with pytest.raises(SystemExit):
-        bc.new_year(src, 2027, D(2026, 12, 1))       # never overwrite an existing year
+    before = dst.read_bytes()
+    bc.new_year(src, 2027, D(2026, 12, 2))           # running it again changes nothing
+    assert dst.read_bytes() == before
+
+
+def test_new_year_tops_up_a_workbook_that_was_started_early(tmp_path):
+    src, dst = tmp_path / "anime-calendar-data.xlsx", tmp_path / "anime-calendar-data-2027.xlsx"
+    _year_book(src, [row(Title="Ended", Schedule="Fri · Oct 2", Episodes=12),
+                     row(Title="Long", Schedule="Mon · Oct 5", Episodes=24),
+                     row(Title="Already there", Schedule="Mon · Oct 5", Episodes=24),
+                     row(Title="Weekly", Schedule="Saturdays", Carryover="yes")])
+    _year_book(dst, [row(Title="Announced early", Platform="TBA", Schedule="April 2027"),
+                     row(Title="Already there", Schedule="Mon · Jan 11", First_episode=15, Episodes=9)])
+    bc.new_year(src, 2027, D(2026, 12, 1))
+    rows = {r["Title"]: r for r in bc.read_rows(dst)}
+    assert list(rows) == ["Announced early", "Already there", "Long", "Weekly"]
+    assert rows["Long"]["Schedule"] == "Mon · Jan 4" and rows["Long"]["First episode"] == 14
+    assert rows["Already there"]["Schedule"] == "Mon · Jan 11"          # its own rows are kept
+    assert "Carried over" not in rows["Already there"]["Caveat / likely"]
+    assert bc.check_formulas(dst) == []
 
 
 def test_static_snapshot_of_a_future_year_shows_its_first_week():
@@ -430,3 +448,124 @@ def test_carried_run_counts_episodes_through_the_series_end_and_reads_as_airing(
     assert bc.show_status(payload, 0, D(2026, 12, 1))[0] == "airing"
     fresh = bc.build_payload([row(Schedule="Mon · Jan 4", Episodes=3)], 2027, D(2026, 12, 1))
     assert bc.show_status(fresh, 0, D(2026, 12, 1))[0] == "upcoming"
+
+
+# ---------------------------------------------------------------- linking the years
+
+
+def linked(year, rows, **near):
+    """The payload of `year` built beside its neighbours: linked(2026, rows, y2027=[...])."""
+    near = {int(k[1:]): v for k, v in near.items()}
+    return bc.build_payload(rows, year, D(2026, 12, 23), None, near, [year, *near])
+
+
+def on_days(payload, first, last):
+    """{(ET date, title, first episode)} released between two dates."""
+    out = set()
+    for si, when, a, _b, _f in payload["airs"]:
+        d = (dt.datetime.fromtimestamp(when / 1000, bc.ET).date() if isinstance(when, int)
+             else D.fromisoformat(when))
+        if first <= d <= last:
+            out.add((d, payload["shows"][si]["t"], a))
+    return out
+
+
+OLD_YEAR = [row(Title="Crosses", Schedule="Wed · Oct 14", Episodes=13),
+            row(Title="Ends Dec 30", Schedule="Wed · Oct 14", Episodes=12),
+            row(Title="Ended in fall", Schedule="Sat · Jul 4", Episodes=12)]
+NEW_YEAR = [row(Title="Crosses", Schedule="Wed · Jan 6", Episodes=1, First_episode=13,
+                Carryover="yes"),
+            row(Title="Starts Jan 2", Schedule="Sat · Jan 2", Episodes=12),
+            row(Title="Starts Jan 8", Schedule="Fri · Jan 8", Episodes=12),
+            row(Title="Starts Jan 9", Schedule="Sat · Jan 9", Episodes=12),
+            row(Title="Later", Schedule="April 2027")]
+
+
+def test_new_year_week_is_the_same_on_both_pages():
+    a = linked(2026, OLD_YEAR, y2027=NEW_YEAR)
+    b = linked(2027, NEW_YEAR, y2026=OLD_YEAR)
+    week = (D(2026, 12, 28), D(2027, 1, 3))
+    assert on_days(a, *week) == on_days(b, *week) == {
+        (D(2026, 12, 30), "Crosses", 12), (D(2026, 12, 30), "Ends Dec 30", 12),
+        (D(2027, 1, 2), "Starts Jan 2", 1)}
+
+
+def test_neighbours_reach_jan_8_and_stay_out_of_the_directory():
+    a = linked(2026, OLD_YEAR, y2027=NEW_YEAR)
+    borrowed = {s["t"]: s["o"] for s in a["shows"] if s.get("o")}
+    assert borrowed == {"Starts Jan 2": 2027, "Starts Jan 8": 2027}       # Jan 9 is past the reach
+    listed = bc.static_shows(a, D(2026, 12, 23))
+    assert listed.count("dir-row") == 3 and "Starts Jan 2" not in listed
+    assert [t for _, t, _ in a["near"]["2027"]] == ["Starts Jan 2", "Starts Jan 8", "Starts Jan 9", "Later"]
+    crosses = next(s for s in a["shows"] if s["t"] == "Crosses")
+    assert crosses["yy"] == [2027]
+    b = linked(2027, NEW_YEAR, y2026=OLD_YEAR)
+    assert [s["t"] for s in b["shows"] if s.get("o")] == ["Ends Dec 30"]
+    assert [t for _, t, _ in b["near"]["2026"]] == ["Ends Dec 30", "Ended in fall"]
+
+
+def test_each_side_of_new_year_follows_its_own_workbook():
+    # 2027 pushed the finale to Jan 13; 2026's row still says Jan 6.
+    moved = [row(Title="Crosses", Schedule="Wed · Jan 13", Episodes=1, First_episode=13,
+                 Carryover="yes")]
+    a = linked(2026, OLD_YEAR[:1], y2027=moved)
+    jan = {d for d, _, _ in on_days(a, D(2027, 1, 1), D(2027, 3, 31))}
+    assert jan == {D(2027, 1, 13)} and a["shows"][0]["fin"] == "2027-01-13"
+    w = bc.check_years(OLD_YEAR[:1], 2026, D(2026, 11, 1), [2026, 2027], {2027: moved})
+    assert len(w) == 1 and "disagree after New Year" in w[0] and "2027-01-06" in w[0]
+    lacking = lambda d: bc.check_years(OLD_YEAR[:1], 2026, d, [2026, 2027], {2027: NEW_YEAR[1:]})
+    assert "Crosses — add them with --new-year 2027" in lacking(D(2026, 12, 1))[0]
+    assert lacking(D(2026, 11, 30)) == []
+    assert bc.check_years(OLD_YEAR, 2026, D(2026, 11, 1), [2026, 2027], {2027: NEW_YEAR}) == []
+
+
+def test_a_year_started_early_still_shows_what_runs_into_it():
+    # 2027's workbook holds one announcement and hasn't been topped up from 2026's yet.
+    early = [row(Title="Announced", Schedule="April 2027")]
+    old = OLD_YEAR + [row(Title="Weekly", Schedule="Fridays", Carryover="yes")]
+    a, b = linked(2026, old, y2027=early), linked(2027, early, y2026=old)
+    week = (D(2026, 12, 28), D(2027, 1, 10))
+    assert on_days(a, *week) == on_days(b, *week)
+    assert {(D(2027, 1, 6), "Crosses", 13), (D(2027, 1, 1), "Weekly", 0)} <= on_days(b, *week)
+    assert [s["t"] for s in b["shows"] if not s.get("o")] == ["Announced"]
+
+
+def test_a_sequel_announced_under_the_same_title_keeps_its_own_entry():
+    # The run ends Dec 30; next year's workbook lists part 2 under the same title, undated.
+    old, new = [row(Title="Same", Schedule="Wed · Oct 14", Episodes=12)], [row(Title="Same", Schedule="April 2027")]
+    b = linked(2027, new, y2026=old)
+    own, guest = b["shows"]
+    assert own["i"] == "same" and not any(x[0] == 0 for x in b["airs"])       # still "date not announced"
+    assert (guest["o"], guest["i"], guest["oi"]) == (2026, "same-2026", "same")
+
+
+def test_december_without_next_years_workbook_warns():
+    at = lambda d, years: bc.check_years([row()], 2027, d, years, {})
+    assert "--new-year 2028" in at(D(2027, 12, 1), [2026, 2027])[0]
+    assert at(D(2027, 11, 30), [2026, 2027]) == [] and at(D(2027, 12, 1), [2027, 2028]) == []
+
+
+def test_year_switch_shows_at_most_three_years():
+    pay = lambda y, years: {"year": y, "years": years}
+    years = lambda y, ys: [int(v) for v in re.findall(r">(\d{4})</a>", bc.year_switch(pay(y, ys)))]
+    assert bc.year_switch(pay(2026, [2026])) == ""
+    assert years(2026, [2026, 2027]) == [2026, 2027]
+    assert years(2026, [2026, 2027, 2028, 2029]) == [2026, 2027, 2028]
+    assert years(2028, [2026, 2027, 2028, 2029]) == [2027, 2028, 2029]
+    assert years(2029, [2026, 2027, 2028, 2029]) == [2027, 2028, 2029]
+    html = bc.year_switch(pay(2027, [2026, 2027]))
+    assert 'aria-current="page">2027<' in html and f'href="{bc.SITE}anime-calendar-2026.html"' in html
+
+
+def test_new_year_command_starts_from_last_years_book_and_links_both_pages(tmp_path, monkeypatch):
+    tpl = Path(bc.__file__).with_name("calendar-template.html")
+    _year_book(tmp_path / "anime-calendar-data.xlsx", [row(Title="Only 2026", Schedule="Wed · Jul 1")])
+    _year_book(tmp_path / "anime-calendar-data-2027.xlsx",
+               [row(Title="Crosses", Schedule="Wed · Nov 24", Episodes=12)])
+    monkeypatch.chdir(tmp_path)
+    bc.main(["--new-year", "2028", "--today", "2027-12-01", "--template", str(tpl)])
+    assert [r["Title"] for r in bc.read_rows(tmp_path / "anime-calendar-data-2028.xlsx")] == ["Crosses"]
+    old, new = ((tmp_path / f"anime-calendar-{y}.html").read_text(encoding="utf-8") for y in (2027, 2028))
+    assert 'data-year="2028"' in old and 'data-year="2027"' in new
+    with pytest.raises(SystemExit):         # 2029 can't start from 2026's workbook
+        bc.main(["--new-year", "2029", "--data", "anime-calendar-data.xlsx", "--template", str(tpl)])

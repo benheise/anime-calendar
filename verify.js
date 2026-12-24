@@ -1,6 +1,6 @@
 // End-to-end check of the built calendar in jsdom.
 //
-//   node verify.js [html] [YYYY-MM-DD]      (default: anime-calendar-2026.html, 2026-12-18)
+//   node verify.js [html] [YYYY-MM-DD]      (default: anime-calendar-2026.html, 2026-12-23)
 //
 // Runs the page with the clock pinned to 10:00 AM US Eastern on the given day, then checks:
 //   1. the no-JS fallback (what iOS Quick Look shows): static week, directory, guide;
@@ -13,7 +13,7 @@ const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
 const file = process.argv[2] || 'anime-calendar-2026.html';
-const todayIso = process.argv[3] || '2026-12-18';
+const todayIso = process.argv[3] || '2026-12-23';
 const html = fs.readFileSync(file, 'utf8');
 
 let fails = 0, passes = 0;
@@ -91,18 +91,25 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(text($('#tz-label')) === 'EST', `time zone label reads EST (got ${text($('#tz-label'))})`);
   ok($$('#filters .chip[data-plat]').length === 1 + JSON.parse(html.match(/"platforms":(\[[^\]]*\])/)[1]).length, 'one chip per platform plus All');
 
-  // ---- this week (clock pinned to Wed Dec 16, 10:00 AM ET)
+  // ---- this week (clock pinned to Wed Dec 23, 10:00 AM ET)
   section(`this week`);
   let w = week();
   const ep = (day, title, n) => { const e = find(day, title); return !!e && new RegExp(`Ep ${n}(?![\\d–])`).test(e.meta); };
   const tag = (day, title, re) => { const e = find(day, title); return !!e && re.test(e.meta); };
   console.log(`  ${w._range} — ${w._meta}`);
-  ok(w._range === 'Dec 14 – 20, 2026', 'opens on the current week');
+  ok(w._range === 'Dec 21 – 27, 2026', 'opens on the current week');
   ok($('section.day.is-today') && $('section.day.is-today').dataset.day === todayIso, 'today column highlighted');
   ok($('#week-wrap .nowline'), 'now line drawn in today\'s column');
   ok(find(w.Wed, 'Paw & Palaces').past, 'releases before now are dimmed');
   ok(!find(w.Fri, 'Firefly Wedding').past, 'releases after now are not dimmed');
   ok(!$('#nextup').hidden, 'Next up strip shown on the current week');
+  // Dec 23 sweep, current week (Dec 21 – 27)
+  ok(!has(w.Sun, 'Aoashi'), 'Aoashi off Sun Dec 27 (S2 Part 1 ended Dec 20; Part 2 in April 2027)');
+  ok(ep(w.Sat, 'Black Clover Season 2', 13) && tag(w.Sat, 'Black Clover', /finale/i), 'Black Clover S2 ends Sat Dec 26, Ep 13 (was 24 back-to-back)');
+  ok(!has(w.Sun, 'From Far Away'), 'From Far Away off Sun Dec 27 (cour 2 from Jan 3)');
+  ok(has(w.Tue, 'Suikoden', '9:30 AM') && has(w.Tue, 'Nia Liston', '7:55 AM'), 'Suikoden and Nia Liston unchanged Tue Dec 22');
+  ok(has(w.Fri, 'Rilakkuma', '8:00 PM'), 'Rilakkuma Fri 8:00 PM (two aired subs agree)');
+  await go('#schedule:2026-12-14'); w = week();
   // Dec 16 sweep
   ok(!has(w.Wed, 'Magic Knight Rayearth'), 'Rayearth off Wed Dec 16 (cour 1 ended with Ep 10 on Dec 9; cour 2 Jan 6)');
   ok(has(w.Tue, 'DARK MACHINE', '12:45 PM') && ep(w.Tue, 'DARK MACHINE', 10), 'DARK MACHINE Tue 12:45 PM, Ep 10 (was 12:55 PM)');
@@ -248,11 +255,14 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(ep(w.Sat, 'Looking For a Zombie', 12) && tag(w.Sat, 'Zombie', /finale/i), 'Zombie ends Sat Dec 26');
   ok(ep(w.Sun, 'Blue Box Season 2', 12) && tag(w.Sun, 'Blue Box', /finale/i), 'Blue Box S2 ends Sun Dec 27');
   ok(!has(w.Sat, 'Romelia'), 'Romelia off from Dec 26 (Part 2 in April 2027)');
-  ok(ep(w.Sat, 'Black Clover Season 2', 13), 'Black Clover S2 Ep 13 Sat Dec 26');
+  ok(ep(w.Sat, 'Black Clover Season 2', 13) && tag(w.Sat, 'Black Clover', /finale/i), 'Black Clover S2 finale Ep 13 Sat Dec 26');
   ok(!has(w.Fri, 'Sgt. Frog'), 'Sgt. Frog cour 1 finished by Dec 25');
   await click('#wk-next'); w = week();
   ok(text($('#wk-range')) === 'Dec 28 – Jan 3, 2027' && $('#wk-next').disabled, 'last page is the week holding Dec 31');
-  ok(!has(w.Tue, 'Suikoden'), 'Suikoden off Tue Dec 29 (year-end break; episode 13 TBA)');
+  ok(!has(w.Tue, 'Suikoden'), 'Suikoden off Tue Dec 29 (cour 2 starts Jan 5)');
+  ok(has(w.Mon, 'Psyren', '9:30 AM') && ep(w.Mon, 'Psyren', 10) && tag(w.Mon, 'Psyren', /finale/i), 'Psyren ends Mon Dec 28, Ep 10 (was 13 episodes to Jan 18)');
+  ok(!has(w.Sat, 'Black Clover') && !has(w.Sun, 'Aoashi'), 'Black Clover and Aoashi off the Jan 2–3 weekend');
+  ok(has(w.Sun, 'From Far Away', '11:00 AM') && ep(w.Sun, 'From Far Away', 13), 'From Far Away cour 2 Sun Jan 3, 11:00 AM, Ep 13');
   ok(ep(w.Wed, 'The Detective Is Already Dead', 13) && tag(w.Wed, 'Detective Is Already Dead', /finale/i), 'Detective Is Already Dead S2 ends Wed Dec 30');
   await go('#schedule'); await click('#wk-today');
 
@@ -300,9 +310,9 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(!$('#upcoming').hidden && $('#schedule').hidden, 'Up next view shown, schedule hidden');
   const heads = $$('#agenda .agenda-h').map(text);
   ok(heads[0] === 'Out in the last 24 hours' && heads[1].startsWith('Today'), `agenda starts with recent, then Today (${heads.slice(0, 2).join(' / ')})`);
-  ok(text($$('#agenda .agenda-day')[1].querySelector('.ag-title')).startsWith('A Certain Dark Item'), 'first upcoming release is A Certain Dark Item');
-  ok(text($('#agenda .agenda-day')).includes("Devils' Crest"), "Devils' Crest under Out in the last 24 hours");
-  ok(text($$('#agenda .agenda-day')[1].querySelector('.ag-cd')) === 'in 30 min', 'countdown reads in 30 min');
+  ok(text($$('#agenda .agenda-day')[1].querySelector('.ag-title')).startsWith('The Prince of Tennis II'), 'first upcoming release is The Prince of Tennis II');
+  ok(text($('#agenda .agenda-day')).includes('Sasaki and Peeps'), 'Sasaki and Peeps under Out in the last 24 hours');
+  ok(text($$('#agenda .agenda-day')[1].querySelector('.ag-cd')) === 'in 1 h', 'countdown reads in 1 h');
 
   // ---- show sheet
   section('show sheet');

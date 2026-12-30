@@ -414,6 +414,21 @@ treat every show crossing Dec 31 as unverified until a delay notice, a cour-2 an
 the platform's winter lineup ("series continuing from fall" lists the return dates) settles it.
 AnimeSchedule's `unaired` entries for those weeks are projections and missed the Beerus break.
 
+The Dec 30 sweep found the break on the Japanese side, not just the platform's: TV schedules on
+Sat Jan 2 / Sun Jan 3, 2027 dropped *Case Closed*, *Star Detective Precure!* and *Marronnier*
+together. AnimeSchedule's per-show pages said "delayed by a week due to the New Year holidays";
+AniList still projected *Case Closed* for Jan 2. When three shows on the same weekend go `delayed`,
+check every other show on those days. A break in January goes in both workbooks' rows, so the
+Dec 31 comparison in `--check` stays clean.
+
+### Topping up next year's workbook early pulls in this year's undated titles
+
+`--new-year 2028` in December 2026 copied every undated 2027 title (*April 2027*, *Fall 2027*,
+*2027*) into the 2028 workbook, where those `Schedule` labels are wrong. It also copied the
+perpetual weekly rows (*Case Closed*, *Rilakkuma*). The Dec 23 and Dec 30 sweeps both reverted the
+2028 workbook to its one announced row. Until `new_year()` skips titles undated in an earlier year,
+review what it adds and keep only the rows that belong to the new year.
+
 ### A previous season's slot is not this season's time
 
 *Twisted-Wonderland: Episode of Savanaclaw* carried 9:45 AM ET "assumed from season 1" for six

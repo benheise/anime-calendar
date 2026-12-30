@@ -1,6 +1,6 @@
 // End-to-end check of the built calendar in jsdom.
 //
-//   node verify.js [html] [YYYY-MM-DD]      (default: anime-calendar-2026.html, 2026-12-23)
+//   node verify.js [html] [YYYY-MM-DD]      (default: anime-calendar-2026.html, 2026-12-30)
 //
 // Runs the page with the clock pinned to 10:00 AM US Eastern on the given day, then checks:
 //   1. the no-JS fallback (what iOS Quick Look shows): static week, directory, guide;
@@ -13,7 +13,7 @@ const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
 const file = process.argv[2] || 'anime-calendar-2026.html';
-const todayIso = process.argv[3] || '2026-12-23';
+const todayIso = process.argv[3] || '2026-12-30';
 const html = fs.readFileSync(file, 'utf8');
 
 let fails = 0, passes = 0;
@@ -32,7 +32,7 @@ section('static fallback (scripts off)');
   const count = Number(text(d.querySelector('.tab-n')));
   console.log(`  ${days.length} days, ${eps.length} releases, ${rows.length} directory rows`);
   ok(days.length === 7, 'static week has 7 days');
-  ok(eps.length > 30, 'static week has releases');
+  ok(eps.length > 10, 'static week has releases (New Year week: most fall shows have ended)');
   ok(rows.length === count && count > 100, `directory lists every title (${rows.length} of ${count})`);
   ok(d.querySelector('#guide h2') && text(d.querySelector('#guide')).includes('Times and time zones'), 'guide is in the page');
   ok(!/Summer 2026 Anime Guide|How to read this<\/h/.test(html), 'old title and footer heading are gone');
@@ -43,7 +43,7 @@ section('static fallback (scripts off)');
   const dangling = [...d.querySelectorAll('#week-wrap a.ep-btn[href^="#"]')].filter(a => !ids.has(a.getAttribute('href').slice(1)));
   ok(dangling.length === 0, `static entries link to directory rows (${dangling.length} dangling)`);
   const staticArt = d.querySelectorAll('#week-wrap li.ep.has-art img.ep-art');
-  ok(staticArt.length > 20, `static snapshot carries cover art (${staticArt.length} slots)`);
+  ok(staticArt.length > 8, `static snapshot carries cover art (${staticArt.length} slots)`);
 }
 
 // ---------------------------------------------------------------- 2. scripted page
@@ -91,19 +91,27 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(text($('#tz-label')) === 'EST', `time zone label reads EST (got ${text($('#tz-label'))})`);
   ok($$('#filters .chip[data-plat]').length === 1 + JSON.parse(html.match(/"platforms":(\[[^\]]*\])/)[1]).length, 'one chip per platform plus All');
 
-  // ---- this week (clock pinned to Wed Dec 23, 10:00 AM ET)
+  // ---- this week (clock pinned to Wed Dec 30, 10:00 AM ET)
   section(`this week`);
   let w = week();
   const ep = (day, title, n) => { const e = find(day, title); return !!e && new RegExp(`Ep ${n}(?![\\d–])`).test(e.meta); };
   const tag = (day, title, re) => { const e = find(day, title); return !!e && re.test(e.meta); };
   console.log(`  ${w._range} — ${w._meta}`);
-  ok(w._range === 'Dec 21 – 27, 2026', 'opens on the current week');
+  ok(w._range === 'Dec 28 – Jan 3, 2027', `opens on the current week (got ${w._range})`);
   ok($('section.day.is-today') && $('section.day.is-today').dataset.day === todayIso, 'today column highlighted');
   ok($('#week-wrap .nowline'), 'now line drawn in today\'s column');
   ok(find(w.Wed, 'Paw & Palaces').past, 'releases before now are dimmed');
-  ok(!find(w.Fri, 'Firefly Wedding').past, 'releases after now are not dimmed');
+  ok(!find(w.Wed, 'The Reincarnated Elf').past, 'releases after now are not dimmed');
   ok(!$('#nextup').hidden, 'Next up strip shown on the current week');
-  // Dec 23 sweep, current week (Dec 21 – 27)
+  // Dec 30 sweep, current week (Dec 28 – Jan 3)
+  ok(ep(w.Tue, 'Battle Spirits', 12) && tag(w.Tue, 'Battle Spirits', /finale/i), 'Battle Spirits ends Tue Dec 29, Ep 12 (was 24 episodes)');
+  ok(has(w.Wed, 'The Reincarnated Elf', '11:00 AM') && tag(w.Wed, 'The Reincarnated Elf', /Premiere/), 'Reincarnated Elf premieres Wed Dec 30, 11:00 AM (aired sub; was Time TBA)');
+  ok(!has(w.Sat, 'Case Closed'), 'Case Closed off Sat Jan 2 (New Year break)');
+  ok(!has(w.Sat, 'Star Detective Precure!'), 'Precure off Sat Jan 2 (New Year break)');
+  ok(!has(w.Sat, 'Marronnier'), 'Marronnier off Sat Jan 2 (New Year break)');
+  ok(has(w.Sat, 'Huo Wang', '5:00 AM') && ep(w.Sat, 'Huo Wang', 5), 'Huo Wang Sat Jan 2, Ep 5');
+  await go('#schedule:2026-12-21'); w = week();
+  // Dec 23 sweep (Dec 21 – 27)
   ok(!has(w.Sun, 'Aoashi'), 'Aoashi off Sun Dec 27 (S2 Part 1 ended Dec 20; Part 2 in April 2027)');
   ok(ep(w.Sat, 'Black Clover Season 2', 13) && tag(w.Sat, 'Black Clover', /finale/i), 'Black Clover S2 ends Sat Dec 26, Ep 13 (was 24 back-to-back)');
   ok(!has(w.Sun, 'From Far Away'), 'From Far Away off Sun Dec 27 (cour 2 from Jan 3)');
@@ -123,10 +131,11 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(!text($('#unscheduled')).includes('Spirit Circle'), 'Spirit Circle no longer undated');
   await go('#schedule:2026-12-21'); w = week();
   console.log(`  ${w._range} — ${w._meta}`);
+  ok(has(w.Sun, 'Spirit Circle', '4:00 AM'), 'Spirit Circle Sun Dec 27, 4:00 AM (aired sub; was Time TBA)');
   ok(has(w.Wed, 'Twisted-Wonderland', '3:00 AM') && tag(w.Wed, 'Twisted-Wonderland', /Premiere/), 'Twisted-Wonderland premieres Wed Dec 23, 3:00 AM (17:00 JST; was 9:45 AM)');
   ok(has(w.Fri, 'GROTESQQQUE', '3:00 AM'), 'GROTESQQQUE (new, Netflix film) Fri Dec 25, 3:00 AM');
   ok(ep(w.Fri, 'A Certain Dark Item', 11) && tag(w.Fri, 'A Certain Dark Item', /finale/i), 'A Certain Dark Item finale Fri Dec 25, Ep 11');
-  ok(has(w.Sun, 'Spirit Circle', 'Time TBA') && find(w.Sun, 'Spirit Circle').meta.includes('Ep 1–7') && tag(w.Sun, 'Spirit Circle', /Premiere/), 'Spirit Circle Sun Dec 27: Crunchyroll, episodes 1–7 at once');
+  ok(find(w.Sun, 'Spirit Circle') && find(w.Sun, 'Spirit Circle').meta.includes('Ep 1–7') && tag(w.Sun, 'Spirit Circle', /Premiere/), 'Spirit Circle Sun Dec 27: Crunchyroll, episodes 1–7 at once');
   ok(ep(w.Sun, 'Beerus', 12) && !tag(w.Sun, 'Beerus', /finale/i), 'DBS Beerus Ep 12 Dec 27 is not a finale');
   ok(!has(w.Wed, 'Magic Knight Rayearth'), 'Rayearth off Wed Dec 23');
   ok(ep(w.Tue, 'Nia Liston', 12), 'Nia Liston Tue Dec 22, Ep 12');
@@ -134,9 +143,7 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   console.log(`  ${w._range} — ${w._meta}`);
   ok(!has(w.Tue, 'Nia Liston'), 'Nia Liston off Tue Dec 29 (New Year break)');
   ok(!has(w.Wed, 'Magic Knight Rayearth'), 'Rayearth off Wed Dec 30');
-  ok(has(w.Wed, 'The Reincarnated Elf', 'Time TBA') && tag(w.Wed, 'The Reincarnated Elf', /Premiere/), 'Reincarnated Elf (new, Crunchyroll) premieres Wed Dec 30, time TBA');
   ok(has(w.Wed, 'Star Gate', 'Time TBA') && tag(w.Wed, 'Star Gate', /Premiere/), 'Star Gate (new, Crunchyroll donghua) premieres Wed Dec 30, time TBA');
-  ok(has(w.Sat, 'Huo Wang', '5:00 AM') && ep(w.Sat, 'Huo Wang', 5), 'Huo Wang Sat Jan 2, Ep 5');
 
   // Dec 1 sweep, held in place
   await go('#schedule:2026-11-30'); w = week();
@@ -269,6 +276,7 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
 
   // ---- filters and search
   section('filters and search');
+  await go('#schedule:2026-12-21');
   await click('#filters .chip[data-plat="Netflix"]');
   w = week();
   const all = Object.keys(w).filter(k => Array.isArray(w[k])).flatMap(k => w[k]);
@@ -289,7 +297,8 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(rows.length === Number(text($('.tab-n'))), 'directory lists every title');
   const groups = $$('#dir-wrap .dir-group').map(g => g.dataset.status);
   ok(groups.join() === 'airing,upcoming,finished', `status groups in order (${groups.join()})`);
-  ok(text($('.dir-group[data-status="upcoming"]')).includes('Spirit Circle'), 'Spirit Circle under Upcoming (dated Dec 27)');
+  ok(text($('.dir-group[data-status="airing"]')).includes('Spirit Circle'), 'Spirit Circle under Airing (premiered Dec 27)');
+  ok(text($('.dir-group[data-status="finished"]')).includes('Battle Spirits'), 'Battle Spirits under Finished (ended Dec 29)');
   ok(text($('.dir-group[data-status="finished"]')).includes('Mao'), 'Mao under Finished');
   ok(!/ · /.test(text($('#dir-wrap'))), 'no middle-dot joined meta strings in the directory');
   await click('#status-seg button[data-status="upcoming"]');
@@ -311,8 +320,8 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(!$('#upcoming').hidden && $('#schedule').hidden, 'Up next view shown, schedule hidden');
   const heads = $$('#agenda .agenda-h').map(text);
   ok(heads[0] === 'Out in the last 24 hours' && heads[1].startsWith('Today'), `agenda starts with recent, then Today (${heads.slice(0, 2).join(' / ')})`);
-  ok(text($$('#agenda .agenda-day')[1].querySelector('.ag-title')).startsWith('The Prince of Tennis II'), 'first upcoming release is The Prince of Tennis II');
-  ok(text($('#agenda .agenda-day')).includes('Sasaki and Peeps'), 'Sasaki and Peeps under Out in the last 24 hours');
+  ok(text($$('#agenda .agenda-day')[1].querySelector('.ag-title')).startsWith('The Reincarnated Elf'), 'first upcoming release is The Reincarnated Elf (11:00 AM)');
+  ok(text($('#agenda .agenda-day')).includes('Paw & Palaces'), 'Paw & Palaces under Out in the last 24 hours');
   ok(text($$('#agenda .agenda-day')[1].querySelector('.ag-cd')) === 'in 1 h', 'countdown reads in 1 h');
 
   // ---- show sheet
@@ -322,7 +331,7 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(dlg.open || dlg.hasAttribute('open'), 'deep link #show:id opens the sheet');
   ok(text($('#sh-title')) === "Devils' Crest", 'sheet title');
   const relRows = $$('#detail .rel li').map(text);
-  ok(relRows[0] && relRows[0].startsWith('Fri Dec 25, 7:00 AM') && relRows[0].endsWith('Ep 9'), `next release row (${relRows[0]})`);
+  ok(relRows[0] && relRows[0].startsWith('Fri Jan 1, 7:00 AM') && relRows[0].endsWith('Ep 10'), `next release row (${relRows[0]})`);
   ok($('#detail a.btn-primary') && /amazon\.com\/s\?k=Devils/.test($('#detail a.btn-primary').href), 'Watch on Prime Video links to a search');
   ok(/Prime exclusive/.test(text($('.sh-status'))), 'note shown under the title');
   ok(!/ · /.test(text($('#detail .facts'))), 'facts list has no middle-dot strings');
@@ -337,8 +346,8 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(ics.text.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0\r\n') && ics.text.endsWith('END:VCALENDAR\r\n'), 'VCALENDAR wrapper with CRLF');
   ok(!/[^\r]\n/.test(ics.text), 'every line ends in CRLF');
   ok(lines.every(l => bytes(l) <= 75), 'no physical line longer than 75 octets');
-  ok(ics.count === 4, `4 upcoming releases exported (got ${ics.count})`);
-  ok(ics.text.includes('DTSTART:20261225T120000Z') && ics.text.includes('SUMMARY:Devils\' Crest (Ep 9)'), 'Dec 25 7:00 AM EST = 12:00Z, Ep 9');
+  ok(ics.count === 3, `3 upcoming releases exported (got ${ics.count})`);
+  ok(ics.text.includes('DTSTART:20270101T120000Z') && ics.text.includes('SUMMARY:Devils\' Crest (Ep 10)'), 'Jan 1 7:00 AM EST = 12:00Z, Ep 10 (from the 2027 workbook)');
   const uids = ics.text.match(/^UID:.*$/gm);
   ok(uids.length === new Set(uids).size, 'UIDs are unique');
   ok(/^DTSTAMP:\d{8}T\d{6}Z$/m.test(ics.text) && /PRODID:/.test(ics.text), 'DTSTAMP and PRODID present');
@@ -350,7 +359,7 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
 
   // ---- settings: time zone and clock
   section('settings');
-  await go('#schedule');
+  await go('#schedule:2026-12-21');
   await click('#tz-btn');
   const sel = $('#tz-select');
   sel.value = 'Asia/Tokyo'; sel.dispatchEvent(new win.Event('change')); await sleep(10);
@@ -373,7 +382,7 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
 
   // ---- cover art
   section('cover art');
-  await go('#schedule');
+  await go('#schedule:2026-12-21');
   const artSlots = $$('#week-wrap li.ep.has-art');
   ok(artSlots.length > 40, `most slots carry cover art (${artSlots.length})`);
   ok(artSlots.every(li => /--scrim:0\.\d+/.test(li.getAttribute('style'))), 'every art slot carries its measured overlay strength');
@@ -386,7 +395,7 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   const victim = artSlots.find(li => text(li.querySelector('.ep-title')) === 'A Certain Dark Item');
   victim.querySelector('img.ep-art').dispatchEvent(new win.Event('error'));
   ok(!victim.classList.contains('has-art') && !victim.querySelector('img'), 'an image that fails to load falls back to the plain slot');
-  await click('#wk-next'); await click('#wk-today');
+  await click('#wk-next'); await click('#wk-prev');
   const again = $$('#week-wrap li.ep').find(li => text(li.querySelector('.ep-title')) === 'A Certain Dark Item');
   ok(again && !again.classList.contains('has-art'), 'a failed image is not retried on re-render');
   await click('#tz-btn');

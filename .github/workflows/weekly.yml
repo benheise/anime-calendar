@@ -1,0 +1,81 @@
+name: Weekly check
+
+# Mondays, on a free GitHub runner, before Claude's weekly review of the calendar:
+#   1. gather: sources.py compares every workbook with AnimeSchedule and AniList and reads
+#      nine days of the three news feeds;
+#   2. test: the repo's own tests, and live.py on the published site.
+# The results are one artifact, `weekly-check`, which the review task downloads. If this
+# hasn't run by then (GitHub often starts scheduled jobs late), the task starts it itself.
+# Nothing here changes the calendar.
+on:
+  schedule:
+    - cron: "4 17 * * 1"
+      timezone: "America/New_York"
+  workflow_dispatch:
+  # On a pull request that touches it, to prove it still runs.
+  pull_request:
+    paths: [sources.py, live.py, .github/workflows/weekly.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-check-${{ github.ref }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: pip install -r requirements.txt && npm ci
+
+      # Each part writes its own report and exit status, so one failing doesn't stop the rest.
+      - name: Gather
+        run: |
+          mkdir report
+          status=0; python sources.py --days 9 > report/sources.txt 2>&1 || status=$?
+          echo "sources=$status" >> report/status.txt
+          cp routes.json report/
+          grep -E "WAS NOT FULLY READ|NOT COVERED|COULD NOT BE READ|Traceback" report/sources.txt || echo "every source read"
+
+      - name: Test the repo
+        run: |
+          status=0; make test > report/tests.txt 2>&1 || status=$?
+          echo "tests=$status" >> report/status.txt
+          tail -3 report/tests.txt
+
+      - name: Test the live site
+        run: |
+          status=0; python live.py > report/live.txt 2>&1 || status=$?
+          echo "live=$status" >> report/status.txt
+          cat report/live.txt
+
+      - name: Save the reports
+        run: |
+          echo "commit=$(git rev-parse HEAD)" >> report/status.txt
+          echo "finished=$(date -u +%FT%TZ)" >> report/status.txt
+          cat report/status.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekly-check
+          path: report/
+          retention-days: 30
+
+      # Fail last, so the reports are saved first. Status 2 from sources.py is a source that
+      # couldn't be fully read, which the review handles; anything else is a crash.
+      - name: Fail if anything is broken
+        run: |
+          . report/status.txt
+          [ "$tests" = 0 ] && [ "$live" = 0 ] && { [ "$sources" = 0 ] || [ "$sources" = 2 ]; }

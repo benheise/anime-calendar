@@ -67,7 +67,8 @@ instant to the viewer's time zone. All scheduling rules live in one place, the b
 | `covers.py`, `covers.json` | Cover art: AniList matching and per-cover overlay measurement; the cached result the build embeds |
 | `anime-calendar-data-<year>.xlsx` | Later years' workbooks. One workbook per calendar year; `anime-calendar-data.xlsx` is 2026 |
 | `anime-calendar-<year>.html` | Built output, one per workbook (committed; CI checks each is current and publishes them to Pages) |
-| `tests/test_build.py` | Unit tests for the schedule model, validation and rendering |
+| `sources.py`, `routes.json` | Checks the calendar against AnimeSchedule, AniList and three news feeds; how AnimeSchedule's pages map to AniList IDs |
+| `tests/` | Unit tests for the schedule model, validation, rendering, covers and source checks |
 | `verify.js` | Runs the built page in jsdom and checks views, routing, export and placements |
 | `smoke.js` | Year-independent jsdom check run on every other year's page |
 | `years.js` | Checks the links between consecutive years' pages |
@@ -90,11 +91,27 @@ Or call the script directly:
 python3 build_calendar.py --check
 python3 build_calendar.py --today 2026-11-06 --out /tmp/page.html   # reproducible build
 python3 build_calendar.py --dump-airings "Devils' Crest"            # every computed release
-python3 build_calendar.py --news                                    # scan Crunchyroll news
 python3 build_calendar.py --fetch-covers                            # match new rows on AniList, measure covers
 python3 build_calendar.py --data anime-calendar-data-2027.xlsx      # build another year's page
 python3 build_calendar.py --new-year 2028                           # start (or top up) 2028 from 2027, link both pages
 ```
+
+## Checking the sources
+
+```sh
+python3 sources.py                       # everything: listings two weeks back and three ahead, news for 21 days
+python3 sources.py --feeds --days 9      # the news feeds only
+```
+
+`sources.py` compares every workbook with [AnimeSchedule](https://animeschedule.net/)'s
+timetables and [AniList](https://anilist.co/)'s airing schedules, and reads the Crunchyroll News,
+What's on Netflix and What's on Disney Plus feeds. It lists wrong days, times, episode numbers
+and endings, breaks, shows missing from the calendar, and news about shows on it. It only
+reports: a person or a sweep decides what to change. It exits with status 2 when a source
+could not be read, so a failure is never mistaken for "no differences".
+
+Crunchyroll's feed holds only its newest 50 stories, so a daily workflow (`feeds.yml`) saves the
+headlines to the [`news` branch](https://github.com/benheise/anime-calendar/tree/news).
 
 ## Publishing
 

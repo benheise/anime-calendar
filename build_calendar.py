@@ -32,9 +32,6 @@ Usage
         anime-calendar-<year>.html; the year comes from the file name (the original
         anime-calendar-data.xlsx is 2026). `--year` overrides it.
 
-  python3 build_calendar.py --news
-        Scan Crunchyroll's news RSS for articles about tracked titles. Reports only.
-
 How the schedule is modelled
 ----------------------------
 The build owns every scheduling rule. For each row it computes the full list of releases
@@ -56,7 +53,6 @@ The generated HTML is fully self-contained and still renders a snapshot with Jav
 """
 
 import argparse
-import codecs
 import copy
 import datetime
 import html as _html
@@ -1299,150 +1295,6 @@ def new_year(src_xlsx, target_year, today):
     return dst
 
 
-# ---------------------------------------------------------------- news monitor
-# Crunchyroll's news RSS is the one first-party feed that returns full article
-# text, and CR carries the large majority of the calendar. This scans it for the
-# two failure modes that silently corrupt the schedule and that no chart site
-# publishes reliably: a run going on hiatus, and a finale landing earlier or
-# later than the episode count implies. It REPORTS ONLY.
-
-CR_NEWS_RSS = "https://cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss"
-
-NEWS_SIGNALS = [
-    ("HIATUS/DELAY", r"\b(hiatus|delayed|postpone[ds]?|pushed back|rescheduled|"
-                     r"on (?:a )?break|will not air|skip(?:ping)? (?:a )?week)\b"),
-    ("FINALE",       r"\b(final episode|finale|last episode|concludes?|comes to a close|"
-                     r"wraps? up|final season)\b"),
-    ("EP COUNT",     r"\b(\d{1,3})\s*(?:total\s*)?episodes?\b"),
-    ("DATE/PREMIERE", r"\b(premieres?|debuts?|begins? streaming|will stream|"
-                      r"streaming (?:on|from)|release date)\b"),
-    ("NEW SEASON",   r"\b(season\s*\d|sequel|second season|third season|new season|"
-                     r"announced for)\b"),
-]
-
-_TAG_RE = re.compile(r"<[^>]+>")
-_WS_RE = re.compile(r"\s+")
-_QUALIFIER_RE = re.compile(
-    r"\s*(?:[-–—:]\s*)?\b(?:season|cour|part|stage|arc)\b\s*\d*\s*$", re.I)
-
-
-def _norm(s):
-    s = _TAG_RE.sub(" ", str(s or ""))
-    s = re.sub(r"[^0-9a-z]+", " ", s.lower())
-    return _WS_RE.sub(" ", s).strip()
-
-
-def _core_title(title):
-    t = str(title or "")
-    prev = None
-    while prev != t:
-        prev = t
-        t = _QUALIFIER_RE.sub("", t)
-    return _norm(t)
-
-
-def fetch_news(url=CR_NEWS_RSS, days=21, timeout=30):
-    """Return [{title, link, published, text}] for items newer than `days`."""
-    import urllib.request
-    from email.utils import parsedate_to_datetime
-    import xml.etree.ElementTree as ET_XML
-
-    req = urllib.request.Request(url, headers={"User-Agent": "anime-calendar-build/2.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        raw = r.read()
-    raw = raw.lstrip(codecs.BOM_UTF8).lstrip()
-    root = ET_XML.fromstring(raw)
-    CONTENT = "{http://purl.org/rss/1.0/modules/content/}encoded"
-    cutoff = datetime.datetime.now(UTC) - datetime.timedelta(days=days)
-    items = []
-    for it in root.iter("item"):
-        title = (it.findtext("title") or "").strip()
-        link = (it.findtext("link") or "").strip()
-        body = it.findtext(CONTENT) or it.findtext("description") or ""
-        when = None
-        pd = it.findtext("pubDate")
-        if pd:
-            try:
-                when = parsedate_to_datetime(pd)
-                if when.tzinfo is None:
-                    when = when.replace(tzinfo=UTC)
-            except (TypeError, ValueError):
-                when = None
-        if when and when < cutoff:
-            continue
-        items.append({"title": title, "link": link, "published": when,
-                      "text": _norm(title + " " + body)})
-    return items
-
-
-def scan_news(rows, items):
-    """Match feed items to calendar rows. Returns (hits, unmatched, skipped)."""
-    # Word-boundary regex, not substring: a bare `in` test is how "Mao" once matched
-    # "Maomao" inside another show's synopsis.
-    matchers, skipped = [], []
-    for r in rows:
-        core = _core_title(r["Title"])
-        if len(core) < 5:
-            skipped.append(r["Title"])
-            continue
-        matchers.append((r, core, re.compile(r"\b" + re.escape(core) + r"\b")))
-    hits, matched_items = {}, set()
-    for idx, item in enumerate(items):
-        for r, core, pat in matchers:
-            if not pat.search(item["text"]):
-                continue
-            matched_items.add(idx)
-            sigs = [(label, m.group(0)) for label, rx in NEWS_SIGNALS
-                    for m in [re.search(rx, item["text"], re.I)] if m]
-            hits.setdefault(r["Title"], []).append({"item": item, "signals": sigs})
-    unmatched = [item for idx, item in enumerate(items) if idx not in matched_items and
-                 re.search(r"\b(anime|season|episode|premiere|simulcast|streaming)\b",
-                           item["text"], re.I)]
-    return hits, unmatched, skipped
-
-
-def report_news(rows, days=21, url=CR_NEWS_RSS, show_unmatched=True):
-    try:
-        items = fetch_news(url, days=days)
-    except Exception as e:                # network is optional; never break a build
-        print(f"  news: could not fetch feed ({e.__class__.__name__}: {e})")
-        return 1
-    print(f"  fetched {len(items)} item(s) from the last {days} day(s)\n")
-    hits, unmatched, skipped = scan_news(rows, items)
-
-    def weight(entries):
-        labels = {lb for e in entries for lb, _ in e["signals"]}
-        return (("HIATUS/DELAY" in labels) * 2) + ("FINALE" in labels)
-
-    if not hits:
-        print("  no tracked titles mentioned in this window.")
-    for title in sorted(hits, key=lambda t: -weight(hits[t])):
-        entries = hits[title]
-        labels = sorted({lb for e in entries for lb, _ in e["signals"]})
-        flag = "  <-- REVIEW" if {"HIATUS/DELAY", "FINALE"} & set(labels) else ""
-        print(f"  {title}{flag}")
-        for e in entries:
-            when = e["item"]["published"]
-            when = when.strftime("%Y-%m-%d") if when else "?"
-            tags = ", ".join(f"{lb}:{v}" for lb, v in e["signals"]) or "mention"
-            print(f"      [{when}] {e['item']['title'][:76]}")
-            print(f"              {tags}")
-            if e["item"]["link"]:
-                print(f"              {e['item']['link']}")
-        print()
-    if show_unmatched and unmatched:
-        print(f"  {len(unmatched)} anime-related article(s) matched no tracked title "
-              f"(possible additions):")
-        for item in unmatched[:15]:
-            when = item["published"]
-            when = when.strftime("%Y-%m-%d") if when else "?"
-            print(f"      [{when}] {item['title'][:84]}")
-    if skipped:
-        print(f"\n  not monitored (title too short to match safely): {', '.join(skipped)}")
-    print("\n  Nothing was written. Confirm anything above before editing the workbook.")
-    return 0
-
-
 # ---------------------------------------------------------------- cli
 
 
@@ -1460,11 +1312,6 @@ def main(argv=None):
     ap.add_argument("--check", action="store_true", help="validate only; write nothing")
     ap.add_argument("--dump-airings", metavar="TITLE",
                     help="print every computed release for titles containing TITLE")
-    ap.add_argument("--news", action="store_true",
-                    help="scan Crunchyroll's news feed for schedule changes; reports only")
-    ap.add_argument("--news-days", type=int, default=21, metavar="N",
-                    help="how far back to scan with --news (default 21)")
-    ap.add_argument("--news-url", default=CR_NEWS_RSS, help="override the news feed URL")
     ap.add_argument("--fetch-covers", action="store_true",
                     help="match new rows on AniList and cache their covers in covers.json")
     ap.add_argument("--refresh", action="store_true",
@@ -1486,10 +1333,6 @@ def main(argv=None):
     if not Path(data).exists():
         sys.exit(f"data file not found: {data}")
 
-    if a.news:
-        rows = read_rows(data)
-        print(f"scanning news for {len(rows)} tracked titles\n")
-        sys.exit(report_news(rows, days=a.news_days, url=a.news_url))
     if a.dump_airings:
         dump_airings(read_rows(data), year, a.dump_airings)
         return

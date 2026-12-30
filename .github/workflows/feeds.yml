@@ -1,0 +1,54 @@
+name: Save the Crunchyroll feed
+
+# Crunchyroll's news feed holds only its newest 50 stories, about four days' worth in a busy
+# week, and can't be paged back. This adds them to an archive every day, so a sweep two weeks
+# later still sees every headline (sources.py reads it). The archive is crunchyroll.json on
+# the `news` branch: headlines and links only, the last 120 days. The other two feeds page
+# back, so they need no archive.
+on:
+  schedule:
+    - cron: "41 10 * * *"
+  workflow_dispatch:
+  # On a pull request that touches it, do everything but the push.
+  pull_request:
+    paths: [sources.py, .github/workflows/feeds.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: save-feed
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install "openpyxl>=3.1"
+
+      - name: Get the archive
+        run: |
+          if git fetch origin news; then
+            git worktree add -B news ../news origin/news
+          else
+            git worktree add --detach ../news
+            cd ../news && git checkout --orphan news && git rm -rfq .
+          fi
+
+      - name: Add today's stories
+        run: python sources.py --save-feed ../news/crunchyroll.json
+
+      - name: Save it
+        if: github.event_name != 'pull_request'
+        working-directory: ../news
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add crunchyroll.json
+          git commit -qm "Crunchyroll feed, $(date -u +%F)"
+          git push origin HEAD:news

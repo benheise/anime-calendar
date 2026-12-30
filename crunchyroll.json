@@ -1,0 +1,551 @@
+{
+ "feed": "https://cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss",
+ "saved": "2026-12-30T19:54:49+00:00",
+ "gaps": [],
+ "items": [
+  {
+   "id": "https://crunchyroll.com/news/features/2026/12/30/favorite-video-games-2026-crunchyroll-news",
+   "title": "Year in Review: Our Favorite Video Games, Moments & More From 2026",
+   "link": "https://crunchyroll.com/news/features/2026/12/30/favorite-video-games-2026-crunchyroll-news",
+   "published": "2026-12-30T16:00:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/29/mobile-suit-gundam-battle-operation-2-announces-end-of-service",
+   "title": "Mobile Suit Gundam Battle Operation 2 Announces End of Service",
+   "link": "https://crunchyroll.com/news/latest/2026/12/29/mobile-suit-gundam-battle-operation-2-announces-end-of-service",
+   "published": "2026-12-29T20:03:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/features/2026/12/29/favorite-anime-donghua-crunchyroll-news-2026",
+   "title": "Year in Review: Our Favorite Anime, Donghua, Moments & More From 2026",
+   "link": "https://crunchyroll.com/news/features/2026/12/29/favorite-anime-donghua-crunchyroll-news-2026",
+   "published": "2026-12-29T17:00:00+00:00",
+   "shows": [],
+   "about": [
+    "Re:ZERO – Starting Life in Another World Season 4 Part 2"
+   ],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/29/nia-liston-the-merciless-maiden-cour-2-anime-trailer-cast-theme-songs",
+   "title": "Nia Liston: The Merciless Maiden Cour 2 Anime Trailer Arrives with Cast Additions, New Theme Songs",
+   "link": "https://crunchyroll.com/news/latest/2026/12/29/nia-liston-the-merciless-maiden-cour-2-anime-trailer-cast-theme-songs",
+   "published": "2026-12-29T13:47:00+00:00",
+   "shows": [
+    "Nia Liston, the Merciless Maiden"
+   ],
+   "about": [],
+   "signals": [
+    "DATE"
+   ]
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/29/fhana-japanese-band-hiatus-2027",
+   "title": "Japanese Band fhána to Go on Hiatus in 2027",
+   "link": "https://crunchyroll.com/news/latest/2026/12/29/fhana-japanese-band-hiatus-2027",
+   "published": "2026-12-29T01:41:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": [
+    "DELAY"
+   ]
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/29/the-apothecary-diaries-the-late-ladys-treasure-number-3-3rd-weekend-japan-box-office",
+   "title": "Japan Box Office: The Apothecary Diaries: The Late Lady's Treasure Stays at No. 3 in 3rd Weekend",
+   "link": "https://crunchyroll.com/news/latest/2026/12/29/the-apothecary-diaries-the-late-ladys-treasure-number-3-3rd-weekend-japan-box-office",
+   "published": "2026-12-29T01:01:00+00:00",
+   "shows": [
+    "The Apothecary Diaries Season 3"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/28/psyren-anime-kagetora-rescue-arc-3-episode-airing-march-28-2027",
+   "title": "PSYREN Anime Announces 3 Episode Broadcast on March 28, 2027",
+   "link": "https://crunchyroll.com/news/latest/2026/12/28/psyren-anime-kagetora-rescue-arc-3-episode-airing-march-28-2027",
+   "published": "2026-12-28T19:19:00+00:00",
+   "shows": [
+    "Psyren"
+   ],
+   "about": [],
+   "signals": [
+    "DATE",
+    "COUNT"
+   ]
+  },
+  {
+   "id": "https://crunchyroll.com/news/quizzes/2026/12/28/anime-crosswords-puzzles-vol-87",
+   "title": "Crunchyroll News Puzzles Vol. 87: Letter Writing and Input Text",
+   "link": "https://crunchyroll.com/news/quizzes/2026/12/28/anime-crosswords-puzzles-vol-87",
+   "published": "2026-12-28T15:00:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/28/next-gridman-project-anime-announced",
+   "title": "NEXT GRIDMAN PROJECT Anime Announced",
+   "link": "https://crunchyroll.com/news/latest/2026/12/28/next-gridman-project-anime-announced",
+   "published": "2026-12-28T13:14:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/28/ruridragon-anime-1st-teaser-trailer-fall-2027-premiere-ruri-casting-kyoto-animation-staff",
+   "title": "RuriDragon Anime Gets 1st Teaser Trailer, Fall 2027 Premiere",
+   "link": "https://crunchyroll.com/news/latest/2026/12/28/ruridragon-anime-1st-teaser-trailer-fall-2027-premiere-ruri-casting-kyoto-animation-staff",
+   "published": "2026-12-28T10:52:00+00:00",
+   "shows": [
+    "RuriDragon"
+   ],
+   "about": [],
+   "signals": [
+    "DATE"
+   ]
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/28/ace-of-the-diamond-anime-finale-manga-author-special-illustration",
+   "title": "Ace of the Diamond Manga Author Celebrates act II -Second Season- Cour 2 Anime Finale with Special Illustration",
+   "link": "https://crunchyroll.com/news/latest/2026/12/28/ace-of-the-diamond-anime-finale-manga-author-special-illustration",
+   "published": "2026-12-28T01:53:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": [
+    "ENDING",
+    "DATE"
+   ]
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/28/unitium-new-voice-actor-unit-debut-song-iolite-music-video",
+   "title": "New Voice Actor Unit UNiTiUM Releases Debut Song \"IOLITE\" Music Video",
+   "link": "https://crunchyroll.com/news/latest/2026/12/28/unitium-new-voice-actor-unit-debut-song-iolite-music-video",
+   "published": "2026-12-28T00:55:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": [
+    "DATE"
+   ]
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/27/hideshi-hino-horror-manga-author-passes-away-at-80",
+   "title": "Hideshi Hino, Legendary Horror Manga Author, Passes Away at 80",
+   "link": "https://crunchyroll.com/news/latest/2026/12/27/hideshi-hino-horror-manga-author-passes-away-at-80",
+   "published": "2026-12-27T23:55:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/27/spirit-circle-anime-new-cast-additions-creditless-ending-video",
+   "title": "Spirit Circle Anime Shares New Cast Additions, Creditless Ending Video",
+   "link": "https://crunchyroll.com/news/latest/2026/12/27/spirit-circle-anime-new-cast-additions-creditless-ending-video",
+   "published": "2026-12-27T14:47:00+00:00",
+   "shows": [
+    "Spirit Circle"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/27/charisma-anime-main-trailer",
+   "title": "Charisma Anime Shares Main Trailer",
+   "link": "https://crunchyroll.com/news/latest/2026/12/27/charisma-anime-main-trailer",
+   "published": "2026-12-27T14:16:00+00:00",
+   "shows": [
+    "Charisma"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/27/millennium-family-anime-april-2027-broadcast-trailer",
+   "title": "Millennium Family Anime Reveals April 2027 Broadcast in New Trailer",
+   "link": "https://crunchyroll.com/news/latest/2026/12/27/millennium-family-anime-april-2027-broadcast-trailer",
+   "published": "2026-12-27T09:23:00+00:00",
+   "shows": [
+    "Millennium Family"
+   ],
+   "about": [],
+   "signals": [
+    "DATE"
+   ]
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/27/blue-box-season-3-anime-announced",
+   "title": "Blue Box Season 3 Anime Announced",
+   "link": "https://crunchyroll.com/news/latest/2026/12/27/blue-box-season-3-anime-announced",
+   "published": "2026-12-27T08:20:00+00:00",
+   "shows": [
+    "Blue Box Season 2"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/26/black-clover-final-season-production-announced",
+   "title": "Black Clover Final Season Anime Production Announced",
+   "link": "https://crunchyroll.com/news/latest/2026/12/26/black-clover-final-season-production-announced",
+   "published": "2026-12-26T15:02:00+00:00",
+   "shows": [
+    "Black Clover Season 2",
+    "Black Clover Final Season"
+   ],
+   "about": [],
+   "signals": [
+    "ENDING"
+   ]
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/26/you-and-i-are-polar-opposites-and-the-ramparts-of-ice-release-collab-visual-celebrating-series-finales",
+   "title": "You and I Are Polar Opposites and The Ramparts of Ice Anime Collab Visual Celebrates Series Finales",
+   "link": "https://crunchyroll.com/news/latest/2026/12/26/you-and-i-are-polar-opposites-and-the-ramparts-of-ice-release-collab-visual-celebrating-series-finales",
+   "published": "2026-12-26T14:54:00+00:00",
+   "shows": [
+    "You and I Are Polar Opposites Season 2",
+    "The Ramparts of Ice Season 2",
+    "The Ramparts of Ice"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/26/cosmic-princess-kaguya-spinoff-anime-adaptation-live-concert-and-more",
+   "title": "Cosmic Princess Kaguya! Anime Film Announces Spinoff Anime Adaptation, Live Concert and More",
+   "link": "https://crunchyroll.com/news/latest/2026/12/26/cosmic-princess-kaguya-spinoff-anime-adaptation-live-concert-and-more",
+   "published": "2026-12-26T14:46:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/26/a-tale-of-the-secret-saint-season-2-anime-announced",
+   "title": "A Tale of the Secret Saint Season 2 Anime Announced",
+   "link": "https://crunchyroll.com/news/latest/2026/12/26/a-tale-of-the-secret-saint-season-2-anime-announced",
+   "published": "2026-12-26T13:56:00+00:00",
+   "shows": [
+    "A Tale of the Secret Saint"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/26/from-far-away-and-red-river-anime-collaboration-visual",
+   "title": "From Far Away and Red River Anime Collab for New Visual",
+   "link": "https://crunchyroll.com/news/latest/2026/12/26/from-far-away-and-red-river-anime-collaboration-visual",
+   "published": "2026-12-26T13:51:00+00:00",
+   "shows": [
+    "Red River",
+    "From Far Away"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/26/mobile-suit-gundam-rg-xarx-zero-anime-trailer-cast-mobile-suit-details",
+   "title": "Mobile Suit Gundam RG XARX-ZERO Anime Shares New Trailer, Cast and Mobile Suit Details",
+   "link": "https://crunchyroll.com/news/latest/2026/12/26/mobile-suit-gundam-rg-xarx-zero-anime-trailer-cast-mobile-suit-details",
+   "published": "2026-12-26T13:43:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/26/the-vermilion-mask-anime-first-cour-finale-illustration",
+   "title": "The Vermilion Mask Anime Shares First Cour Finale Illustration",
+   "link": "https://crunchyroll.com/news/latest/2026/12/26/the-vermilion-mask-anime-first-cour-finale-illustration",
+   "published": "2026-12-26T12:46:00+00:00",
+   "shows": [
+    "The Vermilion Mask"
+   ],
+   "about": [],
+   "signals": [
+    "ENDING"
+   ]
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/26/murcielago-anime-hinako-tozakura-character-trailer",
+   "title": "MURCIÉLAGO Anime Introduces Hinako Tozakura in New Character Trailer",
+   "link": "https://crunchyroll.com/news/latest/2026/12/26/murcielago-anime-hinako-tozakura-character-trailer",
+   "published": "2026-12-26T12:41:00+00:00",
+   "shows": [
+    "MURCIÉLAGO"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/26/my-dress-up-darling-season-2-anime-opening-song-collab-music-video-spira-spica",
+   "title": "Spira Spica Shares My Dress-Up Darling Season 2 Anime Opening Song Collab Music Video",
+   "link": "https://crunchyroll.com/news/latest/2026/12/26/my-dress-up-darling-season-2-anime-opening-song-collab-music-video-spira-spica",
+   "published": "2026-12-26T02:04:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/26/voice-actor-hina-aoki-new-music-video-arena-a5",
+   "title": "Voice Actor Hina Aoki Drops New Music Video \"Arena A5\"",
+   "link": "https://crunchyroll.com/news/latest/2026/12/26/voice-actor-hina-aoki-new-music-video-arena-a5",
+   "published": "2026-12-26T01:16:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/26/are-you-a-jirai-girl-chihara-san-anime-music-project-6th-music-video-sayonara-princess",
+   "title": "Are You a Jirai Girl, Chihara-san? Anime Music Project Releases 6th Music Video \"Sayonara Princess\"",
+   "link": "https://crunchyroll.com/news/latest/2026/12/26/are-you-a-jirai-girl-chihara-san-anime-music-project-6th-music-video-sayonara-princess",
+   "published": "2026-12-26T00:34:00+00:00",
+   "shows": [
+    "Are You a Jirai Girl, Chihara-san?"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/26/ghost-meets-gal-season-2-anime-announced-for-2027",
+   "title": "Ghost Meets Gal! Season 2 Anime Announced for 2027",
+   "link": "https://crunchyroll.com/news/latest/2026/12/26/ghost-meets-gal-season-2-anime-announced-for-2027",
+   "published": "2026-12-26T00:30:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/25/a-certain-scientific-railgun-gun-f-season-4-anime-special-title-video",
+   "title": "A Certain Scientific Railgun Gun Season 4 Anime Reveals Official Title in Special Video",
+   "link": "https://crunchyroll.com/news/latest/2026/12/25/a-certain-scientific-railgun-gun-f-season-4-anime-special-title-video",
+   "published": "2026-12-25T17:32:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/25/firefly-wedding-season-2-anime-announced-for-2027",
+   "title": "Firefly Wedding Season 2 Anime Announced for 2027",
+   "link": "https://crunchyroll.com/news/latest/2026/12/25/firefly-wedding-season-2-anime-announced-for-2027",
+   "published": "2026-12-25T15:53:00+00:00",
+   "shows": [
+    "Firefly Wedding",
+    "Firefly Wedding Season 2"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/25/the-vermilion-mask-anime-collaboration-music-video",
+   "title": "The Vermilion Mask Anime Shares Collaboration Music Video",
+   "link": "https://crunchyroll.com/news/latest/2026/12/25/the-vermilion-mask-anime-collaboration-music-video",
+   "published": "2026-12-25T15:40:00+00:00",
+   "shows": [
+    "The Vermilion Mask"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/25/sometimes-even-reality-is-a-lie-anime-teaser-visual",
+   "title": "Sometimes Even Reality Is a Lie! Anime Reveals Teaser Visual",
+   "link": "https://crunchyroll.com/news/latest/2026/12/25/sometimes-even-reality-is-a-lie-anime-teaser-visual",
+   "published": "2026-12-25T15:06:00+00:00",
+   "shows": [
+    "Sometimes Even Reality Is a Lie!"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/25/2026-anime-holiday-christmas-visuals-illustrations-roundup",
+   "title": "ROUNDUP: Anime Celebrate 2026 Holiday Season with Festive Visuals and Illustrations",
+   "link": "https://crunchyroll.com/news/latest/2026/12/25/2026-anime-holiday-christmas-visuals-illustrations-roundup",
+   "published": "2026-12-25T13:56:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/25/i-got-a-cheat-skill-in-another-world-and-became-unrivaled-in-the-real-world-too-2nd-season-anime-key-visual",
+   "title": "I Got a Cheat Skill in Another World and Became Unrivaled in The Real World, Too 2nd Season Anime Releases New Key Visual",
+   "link": "https://crunchyroll.com/news/latest/2026/12/25/i-got-a-cheat-skill-in-another-world-and-became-unrivaled-in-the-real-world-too-2nd-season-anime-key-visual",
+   "published": "2026-12-25T11:25:00+00:00",
+   "shows": [
+    "I Got a Cheat Skill in Another World and Became Unrivaled in The Real World, Too 2nd Season"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/25/promise-me-the-spotlight-anime-trailer",
+   "title": "Promise Me the Spotlight Anime Takes Center Stage in New Trailer",
+   "link": "https://crunchyroll.com/news/latest/2026/12/25/promise-me-the-spotlight-anime-trailer",
+   "published": "2026-12-25T10:50:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/25/the-cat-and-the-dragon-season-2-anime-key-visual",
+   "title": "The Cat and the Dragon Season 2 Anime Releases New Key Visual",
+   "link": "https://crunchyroll.com/news/latest/2026/12/25/the-cat-and-the-dragon-season-2-anime-key-visual",
+   "published": "2026-12-25T10:10:00+00:00",
+   "shows": [
+    "The Cat and the Dragon",
+    "The Cat and the Dragon Season 2"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/25/i-lost-my-adventurers-license-but-its-fine-because-i-have-an-adorable-daughter-now-anime-ending-theme-song-trailer",
+   "title": "I Lost My Adventurer's License, but It's Fine Because I Have an Adorable Daughter Now Anime Previews Ending Theme Song in New Trailer",
+   "link": "https://crunchyroll.com/news/latest/2026/12/25/i-lost-my-adventurers-license-but-its-fine-because-i-have-an-adorable-daughter-now-anime-ending-theme-song-trailer",
+   "published": "2026-12-25T09:40:00+00:00",
+   "shows": [
+    "I Lost My Adventurer's License, but It's Fine Because I Have an Adorable Daughter Now"
+   ],
+   "about": [],
+   "signals": [
+    "LINEUP"
+   ]
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/25/seven-seas-entertainment-12-days-of-licenses-titles",
+   "title": "Seven Seas Entertainment Reveals New Manga, Light Novels and More in Licensing Event",
+   "link": "https://crunchyroll.com/news/latest/2026/12/25/seven-seas-entertainment-12-days-of-licenses-titles",
+   "published": "2026-12-25T03:54:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": [
+    "LINEUP"
+   ]
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/25/mera-death-the-strange-love-between-me-and-the-reaper-anime-trailer-3-theme-songs",
+   "title": "Mera × Death: The Strange Love Between Me and the Reaper Anime Releases New Trailer Featuring Theme Songs",
+   "link": "https://crunchyroll.com/news/latest/2026/12/25/mera-death-the-strange-love-between-me-and-the-reaper-anime-trailer-3-theme-songs",
+   "published": "2026-12-25T01:01:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/25/otaku-vampires-love-bite-anime-kana-ichinose-hina-alucard-cast",
+   "title": "Otaku Vampire's Love Bite Anime Casts Kana Ichinose as Hina Alucard",
+   "link": "https://crunchyroll.com/news/latest/2026/12/25/otaku-vampires-love-bite-anime-kana-ichinose-hina-alucard-cast",
+   "published": "2026-12-25T00:55:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/24/otherworldly-munchkin-lets-speedrun-the-dungeon-with-only-1-hp-anime-new-cast-members",
+   "title": "Otherworldly Munchkin: Let's Speedrun the Dungeon with Only 1 HP! Anime Adds 2 New Cast Members",
+   "link": "https://crunchyroll.com/news/latest/2026/12/24/otherworldly-munchkin-lets-speedrun-the-dungeon-with-only-1-hp-anime-new-cast-members",
+   "published": "2026-12-24T13:13:00+00:00",
+   "shows": [
+    "Otherworldly Munchkin: Let's Speedrun the Dungeon with Only 1 HP!"
+   ],
+   "about": [],
+   "signals": [
+    "LINEUP"
+   ]
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/24/arcanadea-anime-unveils-main-trailer",
+   "title": "ARCANADEA Anime Unveils Main Trailer",
+   "link": "https://crunchyroll.com/news/latest/2026/12/24/arcanadea-anime-unveils-main-trailer",
+   "published": "2026-12-24T12:27:00+00:00",
+   "shows": [
+    "ARCANADEA"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/24/the-demons-are-planning-something-good-anime-april-2027-broadcast-teaser-trailer",
+   "title": "The Demons Are Planning Something Good Anime Reveals April 2027 Broadcast in Teaser Trailer",
+   "link": "https://crunchyroll.com/news/latest/2026/12/24/the-demons-are-planning-something-good-anime-april-2027-broadcast-teaser-trailer",
+   "published": "2026-12-24T09:23:00+00:00",
+   "shows": [
+    "The Demons Are Planning Something Good"
+   ],
+   "about": [],
+   "signals": [
+    "DATE"
+   ]
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/24/fall-in-love-you-false-angels-anime-april-2027-premiere",
+   "title": "Fall in Love, You False Angels Anime Confirms April 2027 Premiere",
+   "link": "https://crunchyroll.com/news/latest/2026/12/24/fall-in-love-you-false-angels-anime-april-2027-premiere",
+   "published": "2026-12-24T03:26:00+00:00",
+   "shows": [
+    "Fall in Love, You False Angels"
+   ],
+   "about": [],
+   "signals": [
+    "DATE"
+   ]
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/24/voice-actor-nobuhiko-okamoto-new-music-video-akakute-aoi",
+   "title": "Voice Actor Nobuhiko Okamoto Shares New Music Video \"Akakute, Aoi\"",
+   "link": "https://crunchyroll.com/news/latest/2026/12/24/voice-actor-nobuhiko-okamoto-new-music-video-akakute-aoi",
+   "published": "2026-12-24T02:17:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/24/nia-liston-the-merciless-maiden-anime-collab-song-music-video-tsunomaki-watame",
+   "title": "Tsunomaki Watame Releases Nia Liston: The Merciless Maiden Anime Collab Song Music Video",
+   "link": "https://crunchyroll.com/news/latest/2026/12/24/nia-liston-the-merciless-maiden-anime-collab-song-music-video-tsunomaki-watame",
+   "published": "2026-12-24T01:29:00+00:00",
+   "shows": [
+    "Nia Liston, the Merciless Maiden"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/24/latair-the-earth-short-anime-season-2-march-2027",
+   "title": "Latair the Earth Short Anime Season 2 Slated for March 2027",
+   "link": "https://crunchyroll.com/news/latest/2026/12/24/latair-the-earth-short-anime-season-2-march-2027",
+   "published": "2026-12-24T00:50:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/23/so-whats-wrong-with-getting-reborn-as-a-goblin-ive-been-killing-slimes-for-300-years-anime-collab-visual",
+   "title": "So What's Wrong with Getting Reborn as a Goblin? Anime Shares Collab Image with I've Been Killing Slimes for 300 Years",
+   "link": "https://crunchyroll.com/news/latest/2026/12/23/so-whats-wrong-with-getting-reborn-as-a-goblin-ive-been-killing-slimes-for-300-years-anime-collab-visual",
+   "published": "2026-12-23T17:08:00+00:00",
+   "shows": [
+    "So What's Wrong with Getting Reborn as a Goblin?"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/interviews/2026/12/23/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-anime-staff-newtype-interview",
+   "title": "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life Staff on the Anime's \"No Smoothing\" Policy",
+   "link": "https://crunchyroll.com/news/interviews/2026/12/23/the-laid-off-cheat-granting-mage-enjoys-a-second-lease-on-life-anime-staff-newtype-interview",
+   "published": "2026-12-23T17:00:00+00:00",
+   "shows": [
+    "The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life"
+   ],
+   "about": [],
+   "signals": []
+  }
+ ]
+}

@@ -5,7 +5,7 @@ SWEEP_DATE ?= 2026-12-30
 # anime-calendar-data-<year>.xlsx, each building anime-calendar-<year>.html.
 BOOKS := $(sort $(wildcard anime-calendar-data*.xlsx))
 
-.PHONY: build check test unit verify install clean covers sources
+.PHONY: build check test unit verify install clean covers sources live
 
 build:
 	@for b in $(BOOKS); do $(PY) build_calendar.py --data $$b || exit 1; done
@@ -33,6 +33,10 @@ test: unit check verify
 # What the listings and news feeds say that the calendar doesn't (needs network). Reports only.
 sources:
 	$(PY) sources.py
+
+# Is the published site the committed one, and does it work? (needs network)
+live:
+	$(PY) live.py
 
 # Match new rows on AniList and measure their covers (needs network). Review what it prints.
 covers:

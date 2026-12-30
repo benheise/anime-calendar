@@ -44,6 +44,22 @@ gone before anyone looked. `.github/workflows/feeds.yml` now saves it every day 
 the feed and the archive together. If it says the daily save has stopped, look at that workflow.
 What's on Netflix and What's on Disney Plus page back, so they need no archive.
 
+### The weekly check: GitHub gathers, Claude reviews, then QA (Ben, Dec 30)
+
+1. **Mondays, 5:04 PM ET:** `.github/workflows/weekly.yml` runs on a free GitHub runner. It runs
+   `sources.py` for nine days, `make test`, and `live.py` on the published site, and saves
+   everything as one artifact, `weekly-check` (`sources.txt`, `tests.txt`, `live.txt`,
+   `status.txt`, `routes.json`; kept 30 days).
+2. **5:31 PM ET:** the weekly review task reads those reports, applies what they settle, and
+   publishes. GitHub starts scheduled jobs late, so if today's run isn't there the task starts it
+   (`workflow_dispatch`) and waits. The two never depend on the clock being right.
+3. **QA, after publishing:** `python3 live.py`, plus a second look at each changed row against its
+   source.
+
+The job turns red when a test or the live site fails, so a problem still shows on GitHub in a
+week when the review can't run. A source that couldn't be fully read doesn't turn it red; it is
+in `sources.txt`, and the review handles it.
+
 ---
 
 ## 1. Source hierarchy
@@ -738,6 +754,7 @@ python3 build_calendar.py --dump-airings "Title"   # what the page will show for
 python3 build_calendar.py --fetch-covers   # new rows: match on AniList, measure covers (review output)
 python3 build_calendar.py                  # rebuild the HTML
 make test                                  # pytest + --check + build pinned + verify.js
+python3 live.py                            # after the deploy: is the published site right, and working?
 ```
 
 ### Architecture (since the Nov 6 redesign)
@@ -777,6 +794,10 @@ snapshot in ET of the build week, so `--today` decides what Quick Look shows.
 - `years.js` — checks every pair of consecutive years: the New Year's week matches, the week
   buttons, switch, "Up next", search, My list and old links lead to the right page, and a
   preview stays usable. It reads titles and dates from the pages, so it needs no upkeep.
+- `live.py` — the only check of the **published** site: every page is the committed one, the main
+  address serves this year's, it opens on this week without errors, the years link up, the build
+  isn't stale (over 20 days means the sweeps stopped), and covers due in the next two weeks load.
+  Run it after every deploy.
 - CI (`.github/workflows/ci.yml`) runs all of it on every push and PR, and fails if any
   committed `anime-calendar-<year>.html` is not what its workbook and the template build.
   Commit the rebuilt pages with every data change.

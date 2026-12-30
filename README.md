@@ -68,6 +68,7 @@ instant to the viewer's time zone. All scheduling rules live in one place, the b
 | `anime-calendar-data-<year>.xlsx` | Later years' workbooks. One workbook per calendar year; `anime-calendar-data.xlsx` is 2026 |
 | `anime-calendar-<year>.html` | Built output, one per workbook (committed; CI checks each is current and publishes them to Pages) |
 | `sources.py`, `routes.json` | Checks the calendar against AnimeSchedule, AniList and three news feeds; how AnimeSchedule's pages map to AniList IDs |
+| `live.py` | Checks the published site: right pages, right year, working, not stale, covers loading |
 | `tests/` | Unit tests for the schedule model, validation, rendering, covers and source checks |
 | `verify.js` | Runs the built page in jsdom and checks views, routing, export and placements |
 | `smoke.js` | Year-independent jsdom check run on every other year's page |
@@ -112,6 +113,10 @@ could not be read, so a failure is never mistaken for "no differences".
 
 Crunchyroll's feed holds only its newest 50 stories, so a daily workflow (`feeds.yml`) saves the
 headlines to the [`news` branch](https://github.com/benheise/anime-calendar/tree/news).
+
+Every Monday at 5:04 PM Eastern, `weekly.yml` runs `sources.py`, the tests and `live.py` on a
+GitHub-hosted runner and saves the reports as an artifact. A scheduled review then reads them,
+updates the calendar if something changed, and checks the live site again.
 
 ## Publishing
 

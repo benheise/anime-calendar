@@ -15,6 +15,37 @@ A broadcast time is not a stream time. A lineup post is not the final lineup.
 
 ---
 
+## Start every sweep with `sources.py` (Ben, Dec 30)
+
+```
+python3 sources.py                  # AnimeSchedule, AniList and the three news feeds, against every workbook
+python3 sources.py --feeds --days 9 # the feeds only: the weekly check
+```
+Until Dec 30 every sweep wrote its own throwaway code to diff the calendar against
+AnimeSchedule and AniList, and built the title map by hand. It is now one tested script. **Run
+it, don't rewrite it.** If it misses something, fix it there and add a test.
+
+- It **reports only**. Its findings are leads; the rules below still decide what to change. It
+  marks which differences rest on aired episodes and which on projections (§1), and which rows
+  hold a time Ben observed.
+- Work through every section of the output. "None" is a result; **"NOT FULLY READ" or "NOT
+  COVERED" is not.** Check that source or those dates by hand and say so in the report.
+- `routes.json` maps AnimeSchedule's page names to AniList IDs, which is how shows are matched.
+  The script adds new ones; commit it. To record a decision, add `"skip": "why"` (on a
+  supported platform's list, but not available here) or `"row": "Calendar title"` (force a
+  match) to the entry.
+- It can't see HIDIVE's or Prime Video's announcements, or the Anime UK News thread. Search
+  those by hand every sweep (§3, §4).
+
+**The Crunchyroll feed forgets.** It holds its newest 50 stories: 7 days in a quiet week, about
+4 in a busy one, and it can't be paged back. Sweeps are two weeks apart, so most stories were
+gone before anyone looked. `.github/workflows/feeds.yml` now saves it every day to
+`crunchyroll.json` on the `news` branch (headlines and links, 120 days), and `sources.py` reads
+the feed and the archive together. If it says the daily save has stopped, look at that workflow.
+What's on Netflix and What's on Disney Plus page back, so they need no archive.
+
+---
+
 ## 1. Source hierarchy
 
 For each fact, prefer in this order. Do not stop at the first source that answers.
@@ -170,8 +201,8 @@ only one has moved, note it in the caveat and re-check next sweep (*DARK MACHINE
 
 `animeschedule.net/sub?year=2026&week=NN` is the SUB-only timetable; each entry carries a
 `data-route` (the per-show slug), its status class and an ISO `<time datetime>` in the
-site's default Central time. The sheet's `URL` column mostly does not hold those slugs, so a
-diff needs a row → route map built by hand (the romaji title is the slug).
+site's default Central time. `sources.py` reads this page and matches slugs to rows through
+the AniList link on each show page (`routes.json`).
 
 ### Only an observed airing is really reliable
 
@@ -305,10 +336,10 @@ it was missed through two subsequent sweeps because nothing ever read HIDIVE's o
 
 - **Crunchyroll** — `crunchyroll.com/news/seasonal-lineup/` (JS-rendered; use a reprint).
   News RSS *is* directly fetchable: `cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss`
-  (~4-day window; via WebFetch, and from the shell since Nov 19)
+  (newest 50 stories, with full article text; `sources.py` adds the daily archive)
 - **HIDIVE** — `news.hidive.com` (JS-rendered SPA, no RSS; use comicbook.com or Anime UK News)
-- **Netflix** — whats-on-netflix.com, ANN
-- **Disney+ / Hulu** — whatsondisneyplus.com (carries titles CR does not)
+- **Netflix** — whats-on-netflix.com (feed read by `sources.py`), ANN
+- **Disney+ / Hulu** — whatsondisneyplus.com (feed read by `sources.py`; carries titles CR does not)
 - **Prime Video** — ANN / LiveChart licence notes
 - **Best single cross-platform stop:** the Anime UK News forum "Autumn 20XX Simulcast
   Line-up" thread — it caught HIDIVE, Netflix and Disney+ gaps in one pass
@@ -683,6 +714,7 @@ identity is never carried by colour alone.
 
 ```
 make install                               # once: pip install -r requirements.txt && npm ci
+python3 sources.py                         # first: what the listings and feeds say that the calendar doesn't
 python3 build_calendar.py --check          # validate; fix every error, read every warning
 #   --data anime-calendar-data-2027.xlsx    # any command, for another year's workbook
 #   make build / make check / make covers   # every year's workbook at once
@@ -713,6 +745,9 @@ snapshot in ET of the build week, so `--today` decides what Quick Look shows.
   crossings, validation messages, formula checks, rendering. Add a test when `releases()`
   or `validate()` changes. They don't depend on the sheet's data, except one test that
   the live sheet validates.
+- `tests/test_sources.py` — `sources.py` on small synthetic pages and feeds, no network: reading a
+  timetable, matching, what counts as a difference, archive gaps, and that an unreadable page
+  is reported as a failure rather than "no differences".
 - `verify.js` — runs the built page in jsdom with the clock pinned to 10:00 AM ET on the
   sweep date and `TZ=America/New_York`. Checks the no-JS fallback, views and routing,
   filters, search, My list, the show sheet, settings (Tokyo, 24-hour), .ics format (CRLF,
@@ -767,9 +802,9 @@ back gracefully (system fonts, plain slots).
 ## 9. Environment
 
 - Shell network is allowlisted, and the list changes between sessions. On Nov 19 the shell
-  reached AnimeSchedule (timetables and per-show pages, so diffs can be scripted),
-  AniList's GraphQL API, the Crunchyroll RSS feed, and Wikipedia's API (but 429s after a
-  few calls). Check with one `curl -w '%{http_code}'` before planning around it. When
+  reached AnimeSchedule, AniList's GraphQL API, the Crunchyroll RSS feed, and Wikipedia's API
+  (but 429s after a few calls); on Dec 30 also What's on Netflix's and What's on Disney Plus'
+  feeds. `sources.py` says when it can't reach one. For anything else, check with one `curl -w '%{http_code}'` before planning around it. When
   the shell is refused, **WebFetch reaches sites the shell cannot**; don't retry with curl.
 - Send the generic User-Agent `anime-release-calendar/2.0 (+https://github.com/benheise/anime-calendar)`
   to third-party APIs, never anything personal.

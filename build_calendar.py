@@ -304,7 +304,9 @@ def parse_when(r, year):
         mon, day = m.group(2), int(m.group(3))
         if mon in MONTHS and 1 <= day <= 31:
             start = datetime.date(year, MONTHS[mon], day)
-            film = bool(re.search(r"\bfilm\b", str(r["Type / Studio"]), re.I))
+            # The kind only: "BENTEN Film", "MAHO FILM" and "bones film" are studios.
+            kind = str(r["Type / Studio"]).rsplit(" · ", 1)[0]
+            film = bool(re.search(r"\bfilm\b", kind, re.I))
             return {"kind": "once" if film else "dated", "start": start, "film": film,
                     "wd": WD[start.weekday()], "declared": DAYMAP.get(m.group(1))}
     m = ONCE_RE.match(d)

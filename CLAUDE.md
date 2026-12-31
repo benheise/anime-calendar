@@ -112,6 +112,10 @@ already up on **Thu Dec 31, 9:30 AM EST**, four days ahead of Japanese TV, as Cr
 said on Dec 21. Before a premiere week, check each show's own Crunchyroll page: it states "Series
 premiere starts <date>", and a web search for the title brings that line up even though the page
 itself needs JavaScript. That date beats the lineup post.
+*Red Riding Hood* was the same (Jan 11 on TV, Jan 3 on its series page), so do this for the whole
+premiere month, not only the first week: one search restricted to `crunchyroll.com` for "Series
+premiere starts January" returned ten pages at once. An AnimeSchedule show-page note ("Streamed
+three days earlier…") is the prompt to check, but it often means Prime Video **in Japan**.
 
 ### The broadcast-vs-stream trap (cost: 10+ wrong times)
 
@@ -361,6 +365,8 @@ it was missed through two subsequent sweeps because nothing ever read HIDIVE's o
   News RSS *is* directly fetchable: `cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss`
   (newest 50 stories, with full article text; `sources.py` adds the daily archive)
 - **HIDIVE** — `news.hidive.com` (JS-rendered SPA, no RSS; use comicbook.com or Anime UK News)
+  Its "Watch <season> Simulcasts" post states each show's time in EST and UTC, and is updated as
+  shows are added. The page needs JavaScript, but a web search for it brings the times up.
 - **Netflix** — whats-on-netflix.com (feed read by `sources.py`), ANN
 - **Disney+ / Hulu** — whatsondisneyplus.com (feed read by `sources.py`; carries titles CR does not)
 - **Prime Video** — ANN / LiveChart licence notes
@@ -669,6 +675,9 @@ Every slot shows the show's AniList cover behind its text. Three pieces:
 - A second cour has its own entry. *Ace of the Diamond … Cour 2* and *Elegy for the
   Henchmen Part 2* need the Part 2 IDs (213658, 213506), not cour 1's, even though cour 1's
   title scores higher.
+- The previous part isn't this one. The January 2027 series *BanG Dream! MyGO!!!!! // Ave Mujica* sat
+  on the calendar under the name and ID of *Prima Aurora*, the October 2026 film before it. Check the
+  entry's format and start date, not only its name.
 - A same-name older work isn't the show. *Dreamland* matched a 2018 film; the 2026 French
   series isn't on AniList at all. The score penalises an old start year for a new row.
 - AniList's search misses on curly apostrophes, parenthesised alt titles ("Sgt. Frog
@@ -718,6 +727,10 @@ an hour from every row **not** marked `US-anchored`. Two rules follow:
      summer time by Nov 1, so the ET time is the same before and after. Mark `US-anchored`
      so the page does not subtract an hour.
    - Unknown → leave the default and flag it; the first post-DST episode settles it.
+   - Don't use `US-anchored` as a shortcut to "show the EST time as it is" on a show that follows
+     Japan. It looks right until US clocks change again in March, and then it is an hour early.
+     *Devils' Crest* and *Suikoden* were both marked that way. Store the EDT reference (EST + 1 hour)
+     and leave the row unanchored; the "starts after DST ends" warning from `--check` is then expected.
 2. **A time copied from an EST source for a show starting after DST would be shifted an
    extra hour.** Devils' Crest was entered as "10:01 AM EST" and would have displayed 9:01.
    `--check` now warns on any unanchored row whose run starts after DST ends.
@@ -781,6 +794,11 @@ ET date, exact UTC instant (or a date when the time is TBA), episode range, flag
 it converts instants to the viewer's time zone with `Intl` and groups them by local day and
 hour. Before Nov 6 the rules existed twice (Python validation, JS rendering) and drifted.
 If a placement is wrong, fix `releases()` or the data, never the template.
+
+A row is a film (one release) only when the **kind** in `Type / Studio` says so. Until Dec 31 the
+check read the studio too, so weekly shows from BENTEN Film, MAHO FILM and bones film were tagged
+"Film" and stopped after one episode. After adding rows, run `--dump-airings` on a few: a weekly
+show with a single release is wrong.
 
 The page has four views — Schedule (hour-banded week), Up next, All shows, Guide — plus a
 show sheet with an .ics export. The no-JS fallback (`static_week()`, `static_shows()`) is a

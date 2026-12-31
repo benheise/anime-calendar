@@ -135,6 +135,14 @@ def test_released_single_episode_is_not_a_batch():
 def test_film_is_a_single_release():
     out = rel(row(Schedule="Fri · Oct 16", Type__Studio="Film · Studio X"))
     assert len(out) == 1 and flags(out[0]) == {"film"}
+    assert len(rel(row(Schedule="Fri · Oct 16", Type__Studio="Feature film · bones film"))) == 1
+
+
+def test_a_studio_called_film_is_not_a_film():
+    # Dec 31: three weekly shows from "BENTEN Film", "MAHO FILM" and "bones film" stopped after one episode.
+    for kind in ("New series (manga) · BENTEN Film", "New series (light novel) · MAHO FILM", "Sequel (S2) · bones film"):
+        out = rel(row(Schedule="Fri · Oct 16", Type__Studio=kind))
+        assert len(out) == bc.DEFAULT_EPISODES and "film" not in flags(out[0]), kind
 
 
 # ---------------------------------------------------------------- carryovers and numbering

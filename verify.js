@@ -106,6 +106,10 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   // Dec 30 sweep, current week (Dec 28 – Jan 3)
   ok(ep(w.Tue, 'Battle Spirits', 12) && tag(w.Tue, 'Battle Spirits', /finale/i), 'Battle Spirits ends Tue Dec 29, Ep 12 (was 24 episodes)');
   ok(has(w.Wed, 'The Reincarnated Elf', '11:00 AM') && tag(w.Wed, 'The Reincarnated Elf', /Premiere/), 'Reincarnated Elf premieres Wed Dec 30, 11:00 AM (aired sub; was Time TBA)');
+  // Seen by Ben in the Crunchyroll app, Dec 31
+  ok(has(w.Wed, 'Star Gate', '9:00 PM') && ep(w.Wed, 'Star Gate', '1–2') && tag(w.Wed, 'Star Gate', /Premiere/), 'Star Gate premieres Wed Dec 30, 9:00 PM, Ep 1–2 (was Time TBA, Ep 1)');
+  ok(has(w.Thu, 'The Fledgling Demon Lord', '9:30 AM') && tag(w.Thu, 'The Fledgling Demon Lord', /Premiere/), 'Fledgling Demon Lord premieres Thu Dec 31, 9:30 AM (was Mon Jan 4)');
+  ok(has(w.Thu, 'Wazamonogatari Karen Ogre', '8:30 AM') && tag(w.Thu, 'Wazamonogatari Karen Ogre', /All 2 episodes/), 'MONOGATARI special Thu Dec 31, 8:30 AM, both parts');
   ok(!has(w.Sat, 'Case Closed'), 'Case Closed off Sat Jan 2 (New Year break)');
   ok(!has(w.Sat, 'Star Detective Precure!'), 'Precure off Sat Jan 2 (New Year break)');
   ok(!has(w.Sat, 'Marronnier'), 'Marronnier off Sat Jan 2 (New Year break)');
@@ -143,7 +147,6 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   console.log(`  ${w._range} — ${w._meta}`);
   ok(!has(w.Tue, 'Nia Liston'), 'Nia Liston off Tue Dec 29 (New Year break)');
   ok(!has(w.Wed, 'Magic Knight Rayearth'), 'Rayearth off Wed Dec 30');
-  ok(has(w.Wed, 'Star Gate', 'Time TBA') && tag(w.Wed, 'Star Gate', /Premiere/), 'Star Gate (new, Crunchyroll donghua) premieres Wed Dec 30, time TBA');
 
   // Dec 1 sweep, held in place
   await go('#schedule:2026-11-30'); w = week();

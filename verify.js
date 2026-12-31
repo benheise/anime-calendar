@@ -114,6 +114,9 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(!has(w.Sat, 'Star Detective Precure!'), 'Precure off Sat Jan 2 (New Year break)');
   ok(!has(w.Sat, 'Marronnier'), 'Marronnier off Sat Jan 2 (New Year break)');
   ok(has(w.Sat, 'Huo Wang', '5:00 AM') && ep(w.Sat, 'Huo Wang', 5), 'Huo Wang Sat Jan 2, Ep 5');
+  // Dec 31 sweep
+  ok(has(w.Sun, 'Red Riding Hood') && tag(w.Sun, 'Red Riding Hood', /Premiere/) && !tag(w.Sun, 'Red Riding Hood', /Film/), 'Red Riding Hood premieres Sun Jan 3 (was Mon Jan 11), and is a series, not a film');
+  ok(has(w.Fri, "Devils' Crest", '7:00 AM') && ep(w.Fri, "Devils' Crest", 10), "Devils' Crest Fri Jan 1, 7:00 AM, Ep 10 (now unanchored)");
   await go('#schedule:2026-12-21'); w = week();
   // Dec 23 sweep (Dec 21 – 27)
   ok(!has(w.Sun, 'Aoashi'), 'Aoashi off Sun Dec 27 (S2 Part 1 ended Dec 20; Part 2 in April 2027)');
@@ -349,7 +352,8 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   ok(ics.text.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0\r\n') && ics.text.endsWith('END:VCALENDAR\r\n'), 'VCALENDAR wrapper with CRLF');
   ok(!/[^\r]\n/.test(ics.text), 'every line ends in CRLF');
   ok(lines.every(l => bytes(l) <= 75), 'no physical line longer than 75 octets');
-  ok(ics.count === 3, `3 upcoming releases exported (got ${ics.count})`);
+  ok(ics.count > 10, `the rest of Devils' Crest is exported, past the old 12-episode guess (got ${ics.count})`);
+  ok(ics.text.includes('DTSTART:20270319T120000Z'), 'and stays at 21:00 JST after US clocks change: Mar 19, 8:00 AM EDT = 12:00Z');
   ok(ics.text.includes('DTSTART:20270101T120000Z') && ics.text.includes('SUMMARY:Devils\' Crest (Ep 10)'), 'Jan 1 7:00 AM EST = 12:00Z, Ep 10 (from the 2027 workbook)');
   const uids = ics.text.match(/^UID:.*$/gm);
   ok(uids.length === new Set(uids).size, 'UIDs are unique');

@@ -106,6 +106,13 @@ Crunchyroll sub follows. A listing one day early is often this, not an error —
 the same shape as Overgeared's Prime-Video-Japan early stream. Check for an early-stream
 note before "correcting" a date.
 
+**It works the other way too: the platform's lineup post can carry the TV date.** *The Fledgling
+Demon Lord's Starter Shop* sat on Mon Jan 4 because Crunchyroll's Dec 15 lineup said so. It was
+already up on **Thu Dec 31, 9:30 AM EST**, four days ahead of Japanese TV, as Crunchyroll News had
+said on Dec 21. Before a premiere week, check each show's own Crunchyroll page: it states "Series
+premiere starts <date>", and a web search for the title brings that line up even though the page
+itself needs JavaScript. That date beats the lineup post.
+
 ### The broadcast-vs-stream trap (cost: 10+ wrong times)
 
 LiveChart's time is when it airs on Japanese TV. The Crunchyroll sub lands **30–90 minutes
@@ -496,8 +503,17 @@ He watches these on the actual platforms. He has been right **every single time*
 Victoria of Many Faces, Chainsmoker Cat, Tomb Raider King, Ramparts of Ice, Overgeared,
 HIDIVE's lineup, Exiled Heavy Knight's time, Slime, Magic Repo Man's date, and its time,
 A Certain Dark Item's time, Paw & Palaces (its premiere time, then its weekly Wednesday slot),
-Broken Saintess's platform, and Devils' Crest's premiere day (Nov 6) and its title. When he says "some shows are still on the wrong day", the Nov 6
+Broken Saintess's platform, Devils' Crest's premiere day (Nov 6) and its title, and Fledgling Demon
+Lord's premiere day, Star Gate's double premiere and the missing MONOGATARI special (Dec 31). When he says "some shows are still on the wrong day", the Nov 6
 sweep found two: Devils' Crest and Genso Suikoden.
+
+**Reading his Crunchyroll "New Episodes" screenshots (Dec 31).** Times are his local ones (ET), and
+subs and dubs get separate cards, so check the label before setting a time from one. "Episodes
+1-2" is a run of episodes. "2 Episodes" is a count of items: on a "Dubs" card it can be one episode
+in two languages, and on *MONOGATARI Series* it was a two-part special. "Chinese Dub" on a donghua
+is the original audio. A show inside a bigger series (*Wazamonogatari Karen Ogre*) appears under
+the series' name. Specials like that one are in no seasonal lineup, so a card with no row on the
+calendar is a missing title, not noise.
 
 When his observation conflicts with a source, **the source is wrong.** Fix the data first,
 then work out which source misled and write the lesson down here.

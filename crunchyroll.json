@@ -1,8 +1,66 @@
 {
  "feed": "https://cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss",
- "saved": "2026-12-30T19:54:49+00:00",
+ "saved": "2026-12-31T18:12:50+00:00",
  "gaps": [],
  "items": [
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/31/jack-of-all-trades-party-of-none-season-2-anime-july-2027-premiere",
+   "title": "Jack-of-All-Trades, Party of None Season 2 Anime Premieres in July 2027",
+   "link": "https://crunchyroll.com/news/latest/2026/12/31/jack-of-all-trades-party-of-none-season-2-anime-july-2027-premiere",
+   "published": "2026-12-31T16:13:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": [
+    "DATE"
+   ]
+  },
+  {
+   "id": "https://crunchyroll.com/news/features/2026/12/31/best-anime-moments-2026",
+   "title": "10 Best Anime Moments of 2026 to Ring in the New Year",
+   "link": "https://crunchyroll.com/news/features/2026/12/31/best-anime-moments-2026",
+   "published": "2026-12-31T16:00:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/31/fate-extra-record-game-opening-movie-theme-song",
+   "title": "Fate/EXTRA Record Game Shares Opening Movie, Theme Song Details, Anime Short",
+   "link": "https://crunchyroll.com/news/latest/2026/12/31/fate-extra-record-game-opening-movie-theme-song",
+   "published": "2026-12-31T16:00:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/announcements/2026/12/31/monogatari-series-off-monster-season-wazamonogatari-karen-ogre-anime-stream-crunchyroll",
+   "title": "MONOGATARI Series OFF & MONSTER Season Wazamonogatari Karen Ogre Anime Available to Stream on Crunchyroll",
+   "link": "https://crunchyroll.com/news/announcements/2026/12/31/monogatari-series-off-monster-season-wazamonogatari-karen-ogre-anime-stream-crunchyroll",
+   "published": "2026-12-31T15:24:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/31/the-worlds-finest-assassin-gets-reincarnated-in-another-world-as-an-aristocrat-season-2-anime-lugh-maha-character-trailer",
+   "title": "The World's Finest Assassin Gets Reincarnated in Another World as an Aristocrat Season 2 Anime Highlights Lugh and Maha in New Character Trailer",
+   "link": "https://crunchyroll.com/news/latest/2026/12/31/the-worlds-finest-assassin-gets-reincarnated-in-another-world-as-an-aristocrat-season-2-anime-lugh-maha-character-trailer",
+   "published": "2026-12-31T14:57:00+00:00",
+   "shows": [
+    "The World's Finest Assassin Gets Reincarnated in Another World as an Aristocrat Season 2"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2026/12/31/monogatari-series-off-monster-season-anime-special-episode-yoimonogatari",
+   "title": "MONOGATARI Series OFF & MONSTER Season Anime Announces Yoimonogatari: Mayoi Snail Special Episode",
+   "link": "https://crunchyroll.com/news/latest/2026/12/31/monogatari-series-off-monster-season-anime-special-episode-yoimonogatari",
+   "published": "2026-12-31T13:30:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
   {
    "id": "https://crunchyroll.com/news/features/2026/12/30/favorite-video-games-2026-crunchyroll-news",
    "title": "Year in Review: Our Favorite Video Games, Moments & More From 2026",

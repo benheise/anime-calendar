@@ -145,6 +145,14 @@ def test_a_studio_called_film_is_not_a_film():
         assert len(out) == bc.DEFAULT_EPISODES and "film" not in flags(out[0]), kind
 
 
+def test_a_dub_is_told_from_the_audio_a_subtitled_release_carries():
+    for s in ("English Dub", "SimulDub", "Dubs", "dubbed in Spanish", "Same-Day English Dub"):
+        assert bc.is_dub(s), s
+    for s in ("Donghua (Japanese dub)", "Donghua (Japanese-dubbed)", "Chinese Dub", "Mandarin dub",
+              "The Anime Dubbed “Best of the Year”", "Dublin Nights", "Subtitled", "", None):
+        assert not bc.is_dub(s), s
+
+
 # ---------------------------------------------------------------- carryovers and numbering
 
 def test_carryover_weekly_is_unnumbered_and_stops_at_its_end():
@@ -267,6 +275,8 @@ def test_valid_row_passes():
 
 @pytest.mark.parametrize("kw, needle", [
     ({"Platform": "Continuing"}, "retired"),
+    ({"Title": "Blue Box Season 2 (English Dub)"}, "dubs are not tracked"),
+    ({"Type / Studio": "Sequel (dubbed) · Studio X"}, "dubs are not tracked"),
     ({"Platform": "YouTube"}, "unknown platform"),
     ({"Also_on": "TBA"}, "Also on"),
     ({"Time_ET": "11am"}, "Time (ET)"),

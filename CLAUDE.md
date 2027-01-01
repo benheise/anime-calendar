@@ -289,6 +289,28 @@ Ring*, *Now That I Can Control Reality With a Mouse Cursor*), iQIYI (donghua), a
 unavailable in your region". An OceanVeil title getting an English dub (Student Council,
 Nov 7) is still OceanVeil — Aniplex of America produces the dub *for* OceanVeil.
 
+### Dubs are not tracked (Ben, Jan 1)
+
+The calendar lists subtitled releases only. Dubs tend to arrive **1 to 3 weeks after the subtitled
+episode** (a few come the same day), so they keep filling Crunchyroll's "New Episodes" row after a
+show's run has ended.
+
+- Never add a row, an episode, a date or a platform for a dub, and never take a time from one.
+- A dub still coming out doesn't extend a run, reopen a finished one or mean a title is missing. On
+  Jan 1 *The Apothecary Diaries* S3, *The Iceblade Sorcerer* II and *The Exiled Heavy Knight* all had
+  new dub cards, one to two weeks after their subtitled runs ended.
+- **One thing a dub does prove: the subtitled episode is already out.** If a dub appears for an
+  episode the calendar has in the future, the calendar is late: check the sub. *The Fledgling Demon
+  Lord's Starter Shop* was caught that way on Dec 31, from a dub card, four days early.
+- Read a story that mentions a dub for what it says about the subtitled release ("January 9
+  premiere, same-day English dub") and ignore the rest. Leave dubs out of sweep reports.
+- The audio the subtitled release itself carries isn't a dub in this sense: "Chinese Dub" on a
+  donghua (*Star Gate*), or the Japanese dub of *Paw & Palaces*. Those are tracked.
+
+`--check` rejects a row whose title or type names a dub. `sources.py` marks such text `(DUB)` but
+hides nothing: a first version moved dub headlines out of the leads, and a review showed it would
+have buried real premiere dates and delays. Both use `is_dub()` in `build_calendar.py`.
+
 ### Crunchyroll News covering a show is not Crunchyroll streaming it
 
 *Genso Suikoden* was a Crunchyroll row for a month. Crunchyroll News had run its visuals
@@ -514,12 +536,12 @@ Lord's premiere day, Star Gate's double premiere and the missing MONOGATARI spec
 sweep found two: Devils' Crest and Genso Suikoden.
 
 **Reading his Crunchyroll "New Episodes" screenshots (Dec 31).** Times are his local ones (ET), and
-subs and dubs get separate cards, so check the label before setting a time from one. "Episodes
+subs and dubs get separate cards. Set times from the "Subtitled" ones; for a "Dubs" card see §2. "Episodes
 1-2" is a run of episodes. "2 Episodes" is a count of items: on a "Dubs" card it can be one episode
 in two languages, and on *MONOGATARI Series* it was a two-part special. "Chinese Dub" on a donghua
 is the original audio. A show inside a bigger series (*Wazamonogatari Karen Ogre*) appears under
-the series' name. Specials like that one are in no seasonal lineup, so a card with no row on the
-calendar is a missing title, not noise.
+the series' name. Specials like that one are in no seasonal lineup, so a "Subtitled" or original-audio
+card with no row on the calendar is a missing title, not noise.
 
 When his observation conflicts with a source, **the source is wrong.** Fix the data first,
 then work out which source misled and write the lesson down here.

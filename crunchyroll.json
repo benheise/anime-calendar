@@ -1,14 +1,58 @@
 {
  "feed": "https://cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss",
- "saved": "2026-12-31T18:12:50+00:00",
+ "saved": "2027-01-01T18:32:34+00:00",
  "gaps": [],
  "items": [
+  {
+   "id": "https://crunchyroll.com/news/latest/2027/1/1/laid-back-camp-season-4-anime-april-1-2027-premiere-japan",
+   "title": "Laid-Back Camp Season 4 Anime Premieres on April 1, 2027",
+   "link": "https://crunchyroll.com/news/latest/2027/1/1/laid-back-camp-season-4-anime-april-1-2027-premiere-japan",
+   "published": "2027-01-01T16:38:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": [
+    "DATE"
+   ]
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2027/1/1/everyones-darling-has-a-secret-anime-key-visual-ending-theme-song",
+   "title": "Everyone's Darling Has a Secret Anime Shares Idol-Filled Key Visual, Second Ending Theme Song",
+   "link": "https://crunchyroll.com/news/latest/2027/1/1/everyones-darling-has-a-secret-anime-key-visual-ending-theme-song",
+   "published": "2027-01-01T15:45:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2027/1/1/2027-anime-new-year-illustrations-roundup",
+   "title": "ROUNDUP: Ram into 2027 with Over 100 Anime New Year's Visuals and Illustrations",
+   "link": "https://crunchyroll.com/news/latest/2027/1/1/2027-anime-new-year-illustrations-roundup",
+   "published": "2027-01-01T14:00:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2027/1/1/mushoku-tensei-jobless-reincarnation-season-3-cour-2-anime-july-2027-visual",
+   "title": "Mushoku Tensei: Jobless Reincarnation Season 3 Cour 2 Anime Premieres in July 2027",
+   "link": "https://crunchyroll.com/news/latest/2027/1/1/mushoku-tensei-jobless-reincarnation-season-3-cour-2-anime-july-2027-visual",
+   "published": "2027-01-01T13:35:00+00:00",
+   "shows": [
+    "Mushoku Tensei: Jobless Reincarnation Season 3"
+   ],
+   "about": [],
+   "signals": [
+    "DATE"
+   ]
+  },
   {
    "id": "https://crunchyroll.com/news/latest/2026/12/31/jack-of-all-trades-party-of-none-season-2-anime-july-2027-premiere",
    "title": "Jack-of-All-Trades, Party of None Season 2 Anime Premieres in July 2027",
    "link": "https://crunchyroll.com/news/latest/2026/12/31/jack-of-all-trades-party-of-none-season-2-anime-july-2027-premiere",
    "published": "2026-12-31T16:13:00+00:00",
-   "shows": [],
+   "shows": [
+    "Jack-of-All-Trades, Party of None Season 2"
+   ],
    "about": [],
    "signals": [
     "DATE"
@@ -312,7 +356,9 @@
    "title": "Mobile Suit Gundam RG XARX-ZERO Anime Shares New Trailer, Cast and Mobile Suit Details",
    "link": "https://crunchyroll.com/news/latest/2026/12/26/mobile-suit-gundam-rg-xarx-zero-anime-trailer-cast-mobile-suit-details",
    "published": "2026-12-26T13:43:00+00:00",
-   "shows": [],
+   "shows": [
+    "Mobile Suit Gundam RG XARX-ZERO"
+   ],
    "about": [],
    "signals": []
   },

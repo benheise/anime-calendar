@@ -117,6 +117,8 @@ const anywhere = (w, title) => Object.keys(w).some(k => Array.isArray(w[k]) && f
   // Dec 31 sweep
   ok(has(w.Sun, 'Red Riding Hood') && tag(w.Sun, 'Red Riding Hood', /Premiere/) && !tag(w.Sun, 'Red Riding Hood', /Film/), 'Red Riding Hood premieres Sun Jan 3 (was Mon Jan 11), and is a series, not a film');
   ok(has(w.Fri, "Devils' Crest", '7:00 AM') && ep(w.Fri, "Devils' Crest", 10), "Devils' Crest Fri Jan 1, 7:00 AM, Ep 10 (now unanchored)");
+  // Jan 1, seen by Ben
+  ok(has(w.Fri, 'The Final-Boss Prince', '9:30 AM') && tag(w.Fri, 'The Final-Boss Prince', /Premiere/), 'The Final-Boss Prince premieres Fri Jan 1, 9:30 AM (was time TBA)');
   await go('#schedule:2026-12-21'); w = week();
   // Dec 23 sweep (Dec 21 – 27)
   ok(!has(w.Sun, 'Aoashi'), 'Aoashi off Sun Dec 27 (S2 Part 1 ended Dec 20; Part 2 in April 2027)');

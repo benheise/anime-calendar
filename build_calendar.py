@@ -293,6 +293,17 @@ def is_numbered(r):
 # ---------------------------------------------------------------- schedule model
 
 
+_DUB = re.compile(r"(?<!\bJapanese[ -])(?<!\bChinese[ -])(?<!\bMandarin[ -])(?<!\bKorean[ -])"
+                  r"\b(?:simul)?dub(?:s|bed)?\b(?!\s*[“‘\"'])", re.I)
+
+
+def is_dub(text):
+    """Does this name a dub? Dubs aren't tracked: they follow the subtitled episodes, usually by 1 to
+    3 weeks. An East Asian track is the audio the subtitled release carries ("Chinese Dub" on a
+    donghua, the Japanese dub of Paw & Palaces), so it doesn't count."""
+    return bool(_DUB.search(str(text or "")))
+
+
 def parse_when(r, year):
     """Classify a row's Schedule. Kinds: dated / once / weekly / multi / undated / unparsed."""
     d = str(r["Schedule"]).strip()
@@ -471,6 +482,9 @@ def validate(rows, year):
             errors.append(f'row {i}: duplicate title "{t}" (also row {seen[t]})')
         else:
             seen[t] = i
+        if is_dub(t) or is_dub(r["Type / Studio"]):
+            errors.append(f'row {i} "{t}": dubs are not tracked — the calendar lists subtitled '
+                          f'releases only (CLAUDE.md §2)')
         if r["Platform"] == "Continuing":
             errors.append(f'row {i} "{t}": Platform "Continuing" is retired — set the real '
                           f'platform and put yes in Carryover')

@@ -268,3 +268,24 @@ def test_one_feed_failing_does_not_hide_the_others():
     with pytest.raises(so.SourceError, match="down"):
         so.check_feeds({"Blue Box": show("Blue Box")}, NOW, 9, get, out.append)
     assert any("COULD NOT BE READ" in x for x in out) and any("Blue Box Joins Netflix" in x for x in out)
+
+
+def test_dub_stories_are_labelled_and_never_hidden():
+    titles = ["Blue Box Season 2 Anime Reveals January 9 Premiere, Same-Day English Dub",
+              "Blue Box Season 2 Delayed, English Dub Also Affected",
+              "Crunchyroll Reveals Winter 2027 English Dub Lineup"]
+    def get(url, data=None):
+        if url == so.CR_ARCHIVE:
+            return b'{"items": []}'
+        if "crunchyrollsvc" not in url:
+            return rss(("z", "x", ago(1), ""), ("y", "x", ago(30), ""))
+        return rss(*[(t, t, ago(1), "") for t in titles], ("d", "x", ago(30), ""),
+                   ("w", "Weekly News", ago(2), "The Blue Box finale airs March 27, and the English dub follows."))
+    out = []
+    so.check_feeds({"Blue Box": show("Blue Box")}, NOW, 9, get, out.append)
+    text = "\n".join(out)
+    for t in titles:
+        assert t + "  (DUB)" in text, t
+    assert "[DATE]" in text and "[DELAY]" in text       # still leads, with their signals
+    assert "the English dub follows”  (DUB)" in text         # the subtitled finale's date is kept
+    assert "Dubs aren't tracked" in text

@@ -665,8 +665,13 @@ def check_feeds(shows, now, days, get=fetch, log=print):
             log(f"  {name}: COULD NOT BE READ ({e})")
     items = sorted((i for i in items if i["published"] >= since), key=lambda i: i["published"], reverse=True)
 
+    # Labelled, not filtered: a headline or sentence about a dub often dates the subtitled
+    # release as well ("January 9 premiere, same-day English dub").
+    def dub(text):
+        return "  (DUB)" if bc.is_dub(text) else ""
+
     def line(i, tail=""):
-        return f"    {et(i['published']):%b %d}  {i['title']}{tail}"
+        return f"    {et(i['published']):%b %d}  {i['title']}{dub(i['title'])}{tail}"
 
     def section(head, group, body):
         log(f"\n  {head}: {len(group) or 'none'}")
@@ -677,13 +682,16 @@ def check_feeds(shows, now, days, get=fetch, log=print):
         log(line(i))
         log(f"            {', '.join(i['shows'])}" + (f"  [{', '.join(i['signals'])}]" if i["signals"] else ""))
         for s in key_sentences(i):
-            log(f"            “{s}”")
+            log(f"            “{s}”{dub(s)}")
         log(f"            {i['link']}")
 
     def brief(i):
         log(line(i))
         log(f"            {i['link']}")
 
+    if any(bc.is_dub(i["title"]) or any(map(bc.is_dub, i["about"].values())) for i in items):
+        log("\n  (DUB) marks text about a dub. Dubs aren't tracked: use only what it says about the "
+            "subtitled release.")
     named = [i for i in items if i["shows"]]
     section("ABOUT SHOWS ON THE CALENDAR", named, full)
     rest = [i for i in items if not i["shows"]]
@@ -695,7 +703,7 @@ def check_feeds(shows, now, days, get=fetch, log=print):
     def aside(i):
         log(line(i))
         for t, s in i["about"].items():
-            log(f"            {t}" + (f": “{s}”" if s else ""))
+            log(f"            {t}" + (f": “{s}”{dub(s)}" if s else ""))
         log(f"            {i['link']}")
     section("DELAYS OR ENDINGS MENTIONED INSIDE OTHER STORIES", passing, aside)
     other = [i for i in rest if i not in lineup and i not in passing and _ANIME.search(i["title"])]

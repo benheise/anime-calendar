@@ -350,12 +350,14 @@ def test_payload_release_encoding():
     assert timed[0][1] == int(dt.datetime(Y, 10, 2, 15, 0, tzinfo=UTC).timestamp() * 1000)
 
 
-def test_live_sheet_validates():
-    """The checked-in sheet must build: no errors, and every row on a supported platform."""
-    rows = bc.read_rows(ROOT / "anime-calendar-data.xlsx")
-    errs, _ = bc.validate(rows, Y)
+@pytest.mark.parametrize("book", sorted(p.name for p in ROOT.glob("anime-calendar-data*.xlsx")))
+def test_live_sheet_validates(book):
+    """Every checked-in workbook must build: no errors, and every row on a supported platform."""
+    path = ROOT / book
+    rows = bc.read_rows(path)
+    errs, _ = bc.validate(rows, bc.workbook_year(path))
     assert errs == []
-    assert bc.check_formulas(ROOT / "anime-calendar-data.xlsx") == []
+    assert bc.check_formulas(path) == []
 
 
 # ---------------------------------------------------------------- one workbook per year

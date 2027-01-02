@@ -77,6 +77,12 @@ ET = ZoneInfo("America/New_York")
 EDT = datetime.timezone(datetime.timedelta(hours=-4))
 UTC = datetime.timezone.utc
 
+
+def today_et(now=None):
+    """Today's date in US Eastern time, where the calendar lives. The machine's own date is
+    UTC on CI and in the cloud, so after 7 PM Eastern it is already tomorrow there."""
+    return (now or datetime.datetime.now(UTC)).astimezone(ET).date()
+
 MNAME = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 MONTHS = {m: i + 1 for i, m in enumerate(MNAME)}
 WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -1334,7 +1340,7 @@ def main(argv=None):
                     help="with --fetch-covers: re-download and re-measure every cover")
     a = ap.parse_args(argv)
 
-    today = a.today or datetime.date.today()
+    today = a.today or today_et()
     print(f"build_calendar.py — {today.isoformat()}")
     data = a.data or str(workbook_for(a.new_year - 1 if a.new_year else LEGACY_YEAR))
     year = a.year or workbook_year(data)

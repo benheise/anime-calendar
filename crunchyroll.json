@@ -1,14 +1,50 @@
 {
  "feed": "https://cr-news-api-service.prd.crunchyrollsvc.com/v1/en-US/rss",
- "saved": "2027-01-01T18:32:34+00:00",
+ "saved": "2027-01-02T17:06:10+00:00",
  "gaps": [],
  "items": [
+  {
+   "id": "https://crunchyroll.com/news/latest/2027/1/2/monogatari-series-off-monster-season-wazamonogatari-karen-ogre-anime-creditless-ending-video",
+   "title": "MONOGATARI Series OFF & MONSTER Season Wazamonogatari Karen Ogre Anime Shares Creditless Ending Video",
+   "link": "https://crunchyroll.com/news/latest/2027/1/2/monogatari-series-off-monster-season-wazamonogatari-karen-ogre-anime-creditless-ending-video",
+   "published": "2027-01-02T17:00:00+00:00",
+   "shows": [],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/latest/2027/1/2/the-cat-and-the-dragon-season-2-anime-creditless-opening-ending",
+   "title": "The Cat and the Dragon Season 2 Anime Shares Creditless Opening and Ending Videos",
+   "link": "https://crunchyroll.com/news/latest/2027/1/2/the-cat-and-the-dragon-season-2-anime-creditless-opening-ending",
+   "published": "2027-01-02T13:26:00+00:00",
+   "shows": [
+    "The Cat and the Dragon",
+    "The Cat and the Dragon Season 2"
+   ],
+   "about": [],
+   "signals": []
+  },
+  {
+   "id": "https://crunchyroll.com/news/announcements/2027/1/2/the-fledgling-demon-lords-starter-shop-anime-english-dub-now-streaming-on-crunchyroll",
+   "title": "The Fledgling Demon Lord's Starter Shop English Dub Now Streaming on Crunchyroll",
+   "link": "https://crunchyroll.com/news/announcements/2027/1/2/the-fledgling-demon-lords-starter-shop-anime-english-dub-now-streaming-on-crunchyroll",
+   "published": "2027-01-02T04:00:00+00:00",
+   "shows": [
+    "The Fledgling Demon Lord's Starter Shop"
+   ],
+   "about": [],
+   "signals": [
+    "LINEUP"
+   ]
+  },
   {
    "id": "https://crunchyroll.com/news/latest/2027/1/1/laid-back-camp-season-4-anime-april-1-2027-premiere-japan",
    "title": "Laid-Back Camp Season 4 Anime Premieres on April 1, 2027",
    "link": "https://crunchyroll.com/news/latest/2027/1/1/laid-back-camp-season-4-anime-april-1-2027-premiere-japan",
    "published": "2027-01-01T16:38:00+00:00",
-   "shows": [],
+   "shows": [
+    "Laid-Back Camp Season 4"
+   ],
    "about": [],
    "signals": [
     "DATE"
@@ -19,7 +55,9 @@
    "title": "Everyone's Darling Has a Secret Anime Shares Idol-Filled Key Visual, Second Ending Theme Song",
    "link": "https://crunchyroll.com/news/latest/2027/1/1/everyones-darling-has-a-secret-anime-key-visual-ending-theme-song",
    "published": "2027-01-01T15:45:00+00:00",
-   "shows": [],
+   "shows": [
+    "Everyone's Darling Has a Secret"
+   ],
    "about": [],
    "signals": []
   },

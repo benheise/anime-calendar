@@ -1,6 +1,8 @@
 # Common tasks. `make` builds; `make test` runs everything CI runs.
 PY ?= python3
-SWEEP_DATE ?= 2026-12-30
+SWEEP_DATE ?= 2027-01-01
+# The current year's workbook, checked in detail by verify.js; every other year gets smoke.js.
+VERIFY_BOOK ?= anime-calendar-data-2027.xlsx
 # One workbook per calendar year: anime-calendar-data.xlsx is 2026, later years are
 # anime-calendar-data-<year>.xlsx, each building anime-calendar-<year>.html.
 BOOKS := $(sort $(wildcard anime-calendar-data*.xlsx))
@@ -17,10 +19,10 @@ unit:
 	$(PY) -m pytest -q
 
 verify:
-	$(PY) build_calendar.py --today $(SWEEP_DATE) --out /tmp/anime-calendar-verify.html
+	$(PY) build_calendar.py --data $(VERIFY_BOOK) --today $(SWEEP_DATE) --out /tmp/anime-calendar-verify.html
 	node verify.js /tmp/anime-calendar-verify.html $(SWEEP_DATE)
-	@for b in $(filter-out anime-calendar-data.xlsx,$(BOOKS)); do \
-	  y=$${b#anime-calendar-data-}; y=$${y%.xlsx}; \
+	@for b in $(filter-out $(VERIFY_BOOK),$(BOOKS)); do \
+	  y=$${b#anime-calendar-data-}; y=$${y%.xlsx}; [ $$b = anime-calendar-data.xlsx ] && y=2026; \
 	  $(PY) build_calendar.py --data $$b --today $(SWEEP_DATE) --out /tmp/anime-calendar-$$y-verify.html >/dev/null && \
 	  node smoke.js /tmp/anime-calendar-$$y-verify.html $(SWEEP_DATE) || exit 1; done
 	@rm -rf /tmp/anime-calendar-years && mkdir -p /tmp/anime-calendar-years

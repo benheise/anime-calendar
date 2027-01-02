@@ -841,12 +841,14 @@ snapshot in ET of the build week, so `--today` decides what Quick Look shows.
   filters, search, My list, the show sheet, settings (Tokyo, 24-hour), .ics format (CRLF,
   75-octet folding, UIDs), then **sweep placements**: the right weekday and displayed ET
   time for every row a sweep changed, plus finished shows being absent. Add an assertion
-  for each row a sweep changes and bump `SWEEP_DATE` in the Makefile and `ci.yml`.
+  for each row a sweep changes and bump `SWEEP_DATE` in the Makefile and in `ci.yml`'s job `env:`.
   Weeks run **Mon–Sun**, so Nov 2–8 is one week.
 - `smoke.js` — the year-independent jsdom check for every other year's page (loads, no
   script errors, complete directory, every view opens, opens on the expected week).
   `verify.js` stays the current year's page; when the calendar year turns, point
-  `verify.js`, `SWEEP_DATE` and the CI step at the new year's workbook and page.
+  `verify.js` (its defaults and week assertions), `SWEEP_DATE` and `VERIFY_BOOK` (Makefile and
+  `ci.yml`'s job `env:`) at the new year's workbook and page. Done for 2027 on Jan 1: the 2026
+  page now gets `smoke.js`.
 - `years.js` — checks every pair of consecutive years: the New Year's week matches, the week
   buttons, switch, "Up next", search, My list and old links lead to the right page, and a
   preview stays usable. It reads titles and dates from the pages, so it needs no upkeep.

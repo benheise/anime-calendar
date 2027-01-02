@@ -18,6 +18,10 @@ permissions:
 jobs:
   build-and-verify:
     runs-on: ubuntu-latest
+    env:
+      # The current year (verify.js) and the pinned sweep date. Keep in step with the Makefile.
+      VERIFY_BOOK: anime-calendar-data-2027.xlsx
+      SWEEP_DATE: 2027-01-01
     steps:
       - uses: actions/checkout@v4
 
@@ -48,18 +52,18 @@ jobs:
       # verify.js asserts placements as of the sweep date, so build and check
       # against that pinned date rather than the day CI happens to run.
       - name: Build with a pinned date
-        run: python build_calendar.py --today 2026-12-30 --out "$RUNNER_TEMP/calendar.html"
+        run: python build_calendar.py --data "$VERIFY_BOOK" --today "$SWEEP_DATE" --out "$RUNNER_TEMP/calendar.html"
 
       - name: Verify the page in jsdom
-        run: node verify.js "$RUNNER_TEMP/calendar.html" 2026-12-30
+        run: node verify.js "$RUNNER_TEMP/calendar.html" "$SWEEP_DATE"
 
       - name: Smoke-test every other year's page
         run: |
-          for b in anime-calendar-data-*.xlsx; do
-            [ -e "$b" ] || continue
-            y=${b#anime-calendar-data-}; y=${y%.xlsx}
-            python build_calendar.py --data "$b" --today 2026-12-30 --out "$RUNNER_TEMP/calendar-$y.html"
-            node smoke.js "$RUNNER_TEMP/calendar-$y.html" 2026-12-30
+          for b in anime-calendar-data*.xlsx; do
+            [ "$b" = "$VERIFY_BOOK" ] && continue   # verify.js covers the current year
+            y=${b#anime-calendar-data-}; y=${y%.xlsx}; [ "$b" = anime-calendar-data.xlsx ] && y=2026
+            python build_calendar.py --data "$b" --today "$SWEEP_DATE" --out "$RUNNER_TEMP/calendar-$y.html"
+            node smoke.js "$RUNNER_TEMP/calendar-$y.html" "$SWEEP_DATE"
           done
 
       - name: Committed pages are up to date with the workbooks and template

@@ -589,3 +589,10 @@ def test_new_year_command_starts_from_last_years_book_and_links_both_pages(tmp_p
     assert 'data-year="2028"' in old and 'data-year="2027"' in new
     with pytest.raises(SystemExit):         # 2029 can't start from 2026's workbook
         bc.main(["--new-year", "2029", "--data", "anime-calendar-data.xlsx", "--template", str(tpl)])
+
+
+def test_default_build_date_is_eastern():
+    """A build at 7:47 PM EST on Jan 1 (00:47 UTC Jan 2) is dated Jan 1, not Jan 2."""
+    late = dt.datetime(2027, 1, 2, 0, 47, tzinfo=UTC)
+    assert bc.today_et(late) == D(2027, 1, 1)
+    assert bc.today_et(dt.datetime(2027, 1, 2, 5, 1, tzinfo=UTC)) == D(2027, 1, 2)
